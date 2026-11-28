@@ -5,30 +5,32 @@ Asked by the user: "we also have constant epigenetics influencing it. like methy
 did we consider that too?" -> "we need to do this and also we need to consider the masking of genes and also how
 protein and dna bind, where the dna splitting is prohibited or dna polymerase can't attach".
 Data: EPI_ENCODE (epibank.py): six histone marks per 25 kb bin in K562, HCT116, GM12878, IMR-90, HepG2; methylation of
-CpGs (WGBS) and replication timing (Repli-seq) in K562, GM12878, IMR-90, HepG2; every clear CTCF motif of the genome.
-Plus the layers of G19-G22. Halves (house rule): DEV = odd autosomes (all fitting, previews, trial), EXAM = even
-autosomes (scored once). Gain rule: one-sided sign test p < 0.05 AND median gain >= +0.01. Map score as in G21 / G22.
-THE MARK-TO-ZONE RECIPE: per 25 kb bin, the share covered by each of the six marks (and the methylation level), running
-mean over 9 bins, standardised within the cell type; a ridge regression fitted ONCE on the DEV chromosomes of K562
-against K562's measured zone value (first eigenvector, G16) gives a zone value from marks alone. It is then used in
-every cell type with that cell's own marks ('7 marks' = six + methylation; '6 marks' where methylation is missing).
-VERSION 3 of the simulator = version 2 (G22) with this zone value in place of the one-mark zone (H3K27ac); the motors
-and stop signs are unchanged; one number (kappa3) fitted on DEV regions of K562.
+CpGs (WGBS) and replication timing (Repli-seq) in K562, GM12878, IMR-90, HepG2; methylation per bin in HCT116 (Blattler
+et al. 2014); every clear CTCF motif of the genome. Plus the layers of G19-G22. Halves (house rule): DEV = odd autosomes
+(all fitting, previews, trial), EXAM = even autosomes (scored once). Gain rule: one-sided sign test p < 0.05 AND median
+gain >= +0.01. Map score as in G21 / G22.
+VERSION 3 of the simulator = version 2 (G22) with its one-mark zone replaced by three 'like sticks with like' terms:
+contact x exp(ka z_ac,i z_ac,j + ke z_me1,i z_me1,j + km z_meth,i z_meth,j), where z = the share of a 25 kb bin covered
+by H3K27ac peaks, by H3K4me1 peaks, and the methylation level of its CpGs (each: running mean over 9 bins, standardised
+within the cell type, then within the window). The three strengths are fitted ONCE on the DEV regions of K562 and used
+in every cell type with that cell's own tracks; motors and stop signs are unchanged. The choice of tracks was made on
+DEV (ledger note G23): blending all six histone marks and methylation into one zone value, or giving all seven their
+own term, did not beat version 2; activity + methylation did, in the other cell types.
 
 CLAIMS (declared before the EXAM run; thresholds set after the DEV preview; ids G23-*):
  MARKS AND METHYLATION SET THE ZONES
- G23-Z1 VERSION 3 DRAWS BETTER MAPS THAN VERSION 2 (K562, EXAM regions). PASS: gain rule on score(V3) - score(V2).
-        Controls: V3 with its zone track moved 20 Mb along the chromosome must not pass; planted (measured map replaced
-        by the V3 map x log-normal noise SD 0.05) must pass.
- G23-Z2 THE RECIPE LEARNED IN K562 WORKS IN OTHER CELL TYPES (GM12878, IMR-90, HepG2: 7 marks; HCT116: 6 marks). Per cell
-        type: gain rule on score(V3) - score(V2) over EXAM regions. PASS: at least 3 of the 4.
-        Controls (per cell type, same count rule): shifted zone track must not pass; planted must pass.
- G23-Z3 METHYLATION ADDS TO THE HISTONE MARKS (K562, GM12878, IMR-90, HepG2). Per cell type: gain rule on score(V3 with
-        7 marks) - score(V3 with 6 marks). PASS: at least 3 of the 4.
-        Controls: the methylation track moved 20 Mb before the recipe is applied must not pass; planted must pass.
+ G23-Z1 VERSION 3 DRAWS BETTER MAPS THAN VERSION 2 IN K562 (EXAM regions). PASS: gain rule on score(V3) - score(V2).
+        Controls: V3 with its three tracks moved 20 Mb along the chromosome must not pass; planted (measured map
+        replaced by the V3 map x log-normal noise SD 0.05) must pass.
+ G23-Z2 AND IN THE OTHER CELL TYPES, WITH THE STRENGTHS FITTED IN K562 (GM12878, IMR-90, HepG2, HCT116). Per cell type: gain
+        rule on score(V3) - score(V2) over EXAM regions. PASS: at least 3 of the 4.
+        Controls (per cell type, same count rule): tracks moved 20 Mb must not pass; planted must pass.
+ G23-Z3 THE METHYLATION TERM ADDS (all five cell types). Per cell type: gain rule on score(V3) - score(V3 with the
+        methylation strength set to 0). PASS: at least 3 of the 5.
+        Controls (same count rule): the methylation track moved 20 Mb must not pass; planted must pass.
  G23-Z4 DESTROY THE MOTOR, AGAIN (HCT116 RAD21 degron): each simulator matches its own cell best, with version 3. Whole V3
-        and V3 without motors (zones only) against the untreated map and the map without cohesin (thinned to equal
-        depth). PASS: gain rule on score(whole, untreated) - score(no motors, untreated) AND on
+        and V3 without motors (zones only; HCT116 methylation from Blattler 2014) against the untreated map and the map
+        without cohesin (thinned to equal depth). PASS: gain rule on score(whole, untreated) - score(no motors, untreated) AND on
         score(no motors, no cohesin) - score(whole, no cohesin).   (G22-B2 failed on the second half.)
         Controls: another region's measured maps must not pass; planted maps must pass.
  G23-Z5 DESTROY THE STOP SIGNS, AGAIN (HCT116 CTCF degron): as Z4 with 'no stop signs'.   (G22-B1 failed likewise.)
@@ -71,12 +73,13 @@ CLAIMS (declared before the EXAM run; thresholds set after the DEV preview; ids 
         replication timing, fitted on the DEV chromosomes of K562, applied to GM12878, IMR-90 and HepG2 with their own
         marks. Per cell type: median r over EXAM chromosomes >= {T_R2} AND gain rule on r - r(number of genes). PASS: all 3.
         Controls: the marks moved 100 bins must not pass; planted must pass.
- REPORTED: the recipes' weights (which marks mean open / closed, early / late); zones-only scores; AUCs per mark for L1;
+ REPORTED: the fitted strengths; how well a ridge regression from all marks predicts the large zones (first eigenvector)
+        of K562 on EXAM chromosomes, with and without methylation; zones-only scores; AUCs per mark for L1;
         on-share by mask inside the open zone; looped off genes whose switch gained activity (woken, by mask); bound
         share by methylation level; binding AUCs with openness; scores with measured signs and with none.
 NOT: methylation and binding are measured in the same cells at one time, so 'goes with' is not 'causes' (a bound
 protein also keeps its site unmethylated); no methylation data for HCT116; demethylation over time is not measured here
-(no time course of WGBS); replication timing is a 1D summary, origins are not located; one mark-to-zone recipe from one
+(no time course of WGBS); replication timing is a 1D summary, origins are not located; the zone strengths come from one
 cell type; cancer or immortalised cell lines except IMR-90.
 
 Run: python3 -I rem/atlas/epitest.py fit | preview | declare | test [--trial]
@@ -118,7 +121,9 @@ AUTO = [str(c) for c in range(1, 23)]
 SM, SHIFT = 4, 800                                    # running mean over +-4 bins; control shift of 800 bins (20 Mb)
 WG = ("k562", "gm12878", "imr90", "hepg2")            # cell types with methylation and replication timing
 OTHER4 = ("gm12878", "imr90", "hepg2", "hct116")
-KAPPAS = (0.05, 0.1, 0.2, 0.4)
+ZCELLS = ("k562",) + OTHER4
+TRACKS = ("H3K27ac", "H3K4me1", "methylation")
+GRID3 = (0.0, 0.03, 0.06, 0.12, 0.25)
 
 
 def code_sha():
@@ -212,7 +217,7 @@ def load():
     X6, XM = {}, {}
     for k in ("k562", "hct116", "gm12878", "imr90", "hepg2"):
         X6[k] = smooth_z(EP[f"cov_{k}"], ix)
-        if k in WG:
+        if f"wgbs_{k}_bin_reads" in EP.files:
             r = EP[f"wgbs_{k}_bin_reads"].astype(float); m = np.where(r > 0, EP[f"wgbs_{k}_bin_meth"] / np.maximum(r, 1), np.nan); XM[k] = np.where(np.isfinite(m), m, np.nanmean(m))
     D.update(X6=X6, XM=XM, marks=[str(m) for m in EP["mark_names"]])
     D["pk"] = {m: Cum(EP[f"peaks_k562_{m}_chrom"], EP[f"peaks_k562_{m}_start"], EP[f"peaks_k562_{m}_stop"]) for m in D["marks"]}
@@ -230,21 +235,22 @@ def recipes(D, dev):
     return dict(r6=Ridge(alpha=1.0).fit(D["X6"]["k562"][d], y), r7=Ridge(alpha=1.0).fit(x7(D, "k562")[d], y))
 
 
-def track(D, rec, k, seven=None, shift_meth=0):
-    seven = (k in WG) if seven is None else seven
-    return rec["r7"].predict(x7(D, k, shift_meth)) if seven else rec["r6"].predict(D["X6"][k])
+def chan(D, k, shift=0, shift_meth=0):
+    """the three tracks of version 3 per 25 kb bin: H3K27ac cover, H3K4me1 cover, methylation (smoothed, standardised)."""
+    xm = rollc(D["XM"][k], D["ix"], shift_meth) if shift_meth else D["XM"][k]; X = np.c_[D["X6"][k][:, 0], D["X6"][k][:, 1], smooth_z(xm, D["ix"])]
+    return rollc(X, D["ix"], shift) if shift else X
 
 
-def zf3(D, k, tr, kappa):
-    c, b0 = D["reg"][k]; z = tr[D["boff"][c] + b0:D["boff"][c] + b0 + NB]; z = (z - z.mean()) / (z.std() + 1e-9); return np.exp(kappa * np.outer(z, z))
+def zf3(D, r, X, kap):
+    c, b0 = D["reg"][r]; Z = X[D["boff"][c] + b0:D["boff"][c] + b0 + NB]; Z = (Z - Z.mean(0)) / (Z.std(0) + 1e-9); return np.exp((Z * np.asarray(kap)) @ Z.T)
 
 
-def with_zone(D, base, tr, kappa):
-    return {k: M * zf3(D, k, tr, kappa) for k, M in base.items()}
+def with_zone(D, base, X, kap):
+    return {r: M * zf3(D, r, X, kap) for r, M in base.items()}
 
 
 def params():
-    P, P1 = f2.params(); return P, dict(P, kappa=0.0), float(json.load(open(FIT3))["kappa3"])
+    P, P1 = f2.params(); return P, dict(P, kappa=0.0), [float(x) for x in json.load(open(FIT3))["kap"]]
 
 
 def measured(D, k):
@@ -252,40 +258,38 @@ def measured(D, k):
 
 
 # ---------------------------------------------------------------- zones (Z1 - Z5)
-def zone_claims(D, dev, exam, rng, rec, P, P0, k3):
-    out, rep, base = {}, {}, {}; ix = D["ix"]; count = lambda v: int(sum(v))
+def zone_claims(D, dev, exam, rng, P, P0, kap):
+    out, rep, base, X = {}, {}, {}, {}; count = lambda v: int(sum(v)); nom = [kap[0], kap[1], 0.0]
     v2 = lambda k: {r: M * f2.zfac(D, k, r, P) for r, M in base[k].items()}
-    for k in ("k562",) + OTHER4:
-        base[k] = f2.maps(D, k, exam, P0, rng)
+    for k in ZCELLS:
+        base[k] = f2.maps(D, k, exam, P0, rng); X[k] = chan(D, k)
     # Z1
-    tr = track(D, rec, "k562"); M = measured(D, "k562"); m2, m3 = v2("k562"), with_zone(D, base["k562"], tr, k3); s2, s3 = scores(m2, M), scores(m3, M)
-    z1 = paired(s3, s2); z1.update(median_v2=z1.pop("median_comparison"), median_v3=z1.pop("median_score"), median_v3_zones_alone=med(scores({r: f2.plain(P) * zf3(D, r, tr, k3) for r in m3}, M)),
-                                   median_v3_six_marks=med(scores(with_zone(D, base["k562"], track(D, rec, "k562", seven=False), k3), M)))
-    pl = planted(m3, rng); out["G23-Z1"] = ctl(z1, paired(scores(with_zone(D, base["k562"], rollc(tr, ix, SHIFT), k3), M), s2)["passed"], paired(scores(m3, pl), scores(m2, pl))["passed"])
+    M = measured(D, "k562"); m2, m3 = v2("k562"), with_zone(D, base["k562"], X["k562"], kap); s2, s3 = scores(m2, M), scores(m3, M)
+    z1 = paired(s3, s2); z1.update(median_v2=z1.pop("median_comparison"), median_v3=z1.pop("median_score"), median_v3_zones_alone=med(scores({r: f2.plain(P) * zf3(D, r, X["k562"], kap) for r in m3}, M)))
+    pl = planted(m3, rng); out["G23-Z1"] = ctl(z1, paired(scores(with_zone(D, base["k562"], chan(D, "k562", shift=SHIFT), kap), M), s2)["passed"], paired(scores(m3, pl), scores(m2, pl))["passed"])
     # Z2
-    cells, neg, plc = {}, [], []; whole3 = None
+    cells, neg, plc = {}, [], []
     for k in OTHER4:
-        tr = track(D, rec, k); M = measured(D, k); m2, m3 = v2(k), with_zone(D, base[k], tr, k3); s2, s3 = scores(m2, M), scores(m3, M); r = paired(s3, s2)
+        M = measured(D, k); m2, m3 = v2(k), with_zone(D, base[k], X[k], kap); s2, s3 = scores(m2, M), scores(m3, M); r = paired(s3, s2)
         r.update(median_v2=r.pop("median_comparison"), median_v3=r.pop("median_score")); cells[k] = r; pl = planted(m3, rng)
-        neg.append(paired(scores(with_zone(D, base[k], rollc(tr, ix, SHIFT), k3), M), s2)["passed"]); plc.append(paired(scores(m3, pl), scores(m2, pl))["passed"])
-        if k == "hct116":
-            whole3, tr_h = m3, tr
+        neg.append(paired(scores(with_zone(D, base[k], chan(D, k, shift=SHIFT), kap), M), s2)["passed"]); plc.append(paired(scores(m3, pl), scores(m2, pl))["passed"])
     out["G23-Z2"] = ctl(dict(cells=cells, cells_passed=count(c["passed"] for c in cells.values()), passed=bool(count(c["passed"] for c in cells.values()) >= 3)), count(neg) >= 3, count(plc) >= 3)
     # Z3
     cells, neg, plc = {}, [], []
-    for k in WG:
-        M = measured(D, k); m7, m6 = with_zone(D, base[k], track(D, rec, k, seven=True), k3), with_zone(D, base[k], track(D, rec, k, seven=False), k3); s7, s6 = scores(m7, M), scores(m6, M)
-        r = paired(s7, s6); r.update(median_six=r.pop("median_comparison"), median_seven=r.pop("median_score")); cells[k] = r; pl = planted(m7, rng)
-        neg.append(paired(scores(with_zone(D, base[k], track(D, rec, k, seven=True, shift_meth=SHIFT), k3), M), s6)["passed"]); plc.append(paired(scores(m7, pl), scores(m6, pl))["passed"])
+    for k in ZCELLS:
+        M = measured(D, k); m7, m6 = with_zone(D, base[k], X[k], kap), with_zone(D, base[k], X[k], nom); s7, s6 = scores(m7, M), scores(m6, M)
+        r = paired(s7, s6); r.update(median_without=r.pop("median_comparison"), median_with=r.pop("median_score")); cells[k] = r; pl = planted(m7, rng)
+        neg.append(paired(scores(with_zone(D, base[k], chan(D, k, shift_meth=SHIFT), kap), M), s6)["passed"]); plc.append(paired(scores(m7, pl), scores(m6, pl))["passed"])
     out["G23-Z3"] = ctl(dict(cells=cells, cells_passed=count(c["passed"] for c in cells.values()), passed=bool(count(c["passed"] for c in cells.values()) >= 3)), count(neg) >= 3, count(plc) >= 3)
     # Z4, Z5 (HCT116)
-    FH, E = D["FH"], D["E"]; eq = lambda U, A: ({k: thin(U[k], min(float(U[k].sum()), float(A[k].sum())), rng) for k in whole3}, {k: thin(A[k], min(float(U[k].sum()), float(A[k].sum())), rng) for k in whole3})
-    nomotor = {k: f2.plain(P) * zf3(D, k, tr_h, k3) for k in whole3}; out["G23-Z4"], _ = broken(whole3, nomotor, *eq(FH["maps_untreated"], FH["maps_auxin"]), rng)
-    nosign = with_zone(D, f2.maps(D, "hct116", exam, dict(P0, c=0.0, w=0.0), rng), tr_h, k3); out["G23-Z5"], _ = broken(whole3, nosign, *eq(E["maps_hct116_ctcf_untreated"], E["maps_hct116_ctcf_auxin"]), rng)
-    rep["recipe_weights"] = dict(marks=D["marks"] + ["methylation"], six=[float(x) for x in rec["r6"].coef_], seven=[float(x) for x in rec["r7"].coef_])
-    d = np.isin(D["bc"], exam) & np.isfinite(D["e1_25"]); rep["recipe_r_k562_exam"] = dict(six=spearman(track(D, rec, "k562", seven=False)[d], D["e1_25"][d]), seven=spearman(track(D, rec, "k562")[d], D["e1_25"][d]),
-                                                                                         h3k27ac_alone=spearman(D["X6"]["k562"][d, 0], D["e1_25"][d]))
-    return out, rep, base["k562"]
+    FH, E = D["FH"], D["E"]; Xh = X["hct116"]; whole3 = with_zone(D, base["hct116"], Xh, kap)
+    eq = lambda U, A: ({k: thin(U[k], min(float(U[k].sum()), float(A[k].sum())), rng) for k in whole3}, {k: thin(A[k], min(float(U[k].sum()), float(A[k].sum())), rng) for k in whole3})
+    nomotor = {k: f2.plain(P) * zf3(D, k, Xh, kap) for k in whole3}; out["G23-Z4"], _ = broken(whole3, nomotor, *eq(FH["maps_untreated"], FH["maps_auxin"]), rng)
+    nosign = with_zone(D, f2.maps(D, "hct116", exam, dict(P0, c=0.0, w=0.0), rng), Xh, kap); out["G23-Z5"], _ = broken(whole3, nosign, *eq(E["maps_hct116_ctcf_untreated"], E["maps_hct116_ctcf_auxin"]), rng)
+    rec = recipes(D, dev); d = np.isin(D["bc"], exam) & np.isfinite(D["e1_25"]); rep["strengths"] = dict(zip(TRACKS, kap))
+    rep["big_zones_from_marks_r_k562"] = dict(six_marks=spearman(rec["r6"].predict(D["X6"]["k562"])[d], D["e1_25"][d]), six_marks_and_methylation=spearman(rec["r7"].predict(x7(D, "k562"))[d], D["e1_25"][d]),
+                                              h3k27ac_alone=spearman(D["X6"]["k562"][d, 0], D["e1_25"][d]), methylation_alone=spearman(smooth_z(D["XM"]["k562"], D["ix"])[d], D["e1_25"][d]))
+    return out, rep, X["k562"]
 
 
 # ---------------------------------------------------------------- loops without stop signs (L1)
@@ -419,7 +423,7 @@ def custom_maps(D, chroms, P, rng, signs):
     return out
 
 
-def p3(D, S, dev, exam, rng, P, P0, k3, tr, base):
+def p3(D, S, dev, exam, rng, P, P0, kap, Xk):
     y = S["bound_k562"]; d = np.isin(S["chrom"], dev); nocpg = ~np.isfinite(S["meth_k562"]); me = np.nan_to_num(S["meth_k562"]); M = measured(D, "k562")
     feats = dict(sequence=S["score"][:, None], sequence_methylation=np.c_[S["score"], me, nocpg], sequence_methylation_openness=np.c_[S["score"], me, nocpg, S["open"]]); share = float(y[d].mean())
     prob = {k: logit(X[d], y[d]).predict_proba(X)[:, 1] for k, X in feats.items()}; e = np.isin(S["chrom"], exam); aucs = {k: auc(y[e], v[e]) for k, v in prob.items()}
@@ -429,7 +433,7 @@ def p3(D, S, dev, exam, rng, P, P0, k3, tr, base):
         for c in exam:
             m = np.nonzero(S["chrom"] == c)[0]; n = max(int(round(share * len(m))), 1); top = m[np.argsort(-pr[m])[:n]]; out[c] = (S["pos"][top], S["strand"][top], P["c"] * f2.rank(pr[top]))
         return out
-    z = lambda mm: with_zone(D, mm, tr, k3); mc = z(custom_maps(D, exam, P0, rng, signs(prob["sequence_methylation_openness"]))); ma = z(custom_maps(D, exam, P0, rng, signs(prob["sequence"])))
+    z = lambda mm: with_zone(D, mm, Xk, kap); mc = z(custom_maps(D, exam, P0, rng, signs(prob["sequence_methylation_openness"]))); ma = z(custom_maps(D, exam, P0, rng, signs(prob["sequence"])))
     mr = z(custom_maps(D, exam, P0, rng, signs(rng.random(len(y))))); sc, sa, sr = scores(mc, M), scores(ma, M), scores(mr, M); r = paired(sc, sa)
     meas = med(scores(z(f2.maps(D, "k562", exam, dict(P0, w=0.0), rng)), M)); none = med(scores(z(f2.maps(D, "k562", exam, dict(P0, c=0.0, w=0.0), rng)), M))
     r.update(median_marks_signs=r.pop("median_score"), median_sequence_signs=r.pop("median_comparison"), median_random_motif_signs=med(sr), median_measured_strong_signs=meas, median_no_signs=none,
@@ -473,18 +477,22 @@ def r_claims(D, dev, exam, rng):
 
 # ---------------------------------------------------------------- fit, evaluate
 def fit():
-    t0 = time.time(); D = load(); rng = np.random.default_rng(SEED + 1); P, P1 = f2.params(); P0 = dict(P, kappa=0.0); rec = recipes(D, DEV); M = measured(D, "k562")
-    base = f2.maps(D, "k562", DEV, P0, rng, R_=10, snaps=100, max_snaps=600); tr7, tr6 = track(D, rec, "k562"), track(D, rec, "k562", seven=False); rows = []
-    v2 = med(scores({r: m * f2.zfac(D, "k562", r, P) for r, m in base.items()}, M)); print("fit v2", round(v2, 4), f"({time.time() - t0:.0f}s)", flush=True)
-    for k in KAPPAS:
-        rows.append(dict(kappa3=k, seven=med(scores(with_zone(D, base, tr7, k), M)), six=med(scores(with_zone(D, base, tr6, k), M)))); print("fit", rows[-1], flush=True)
-    best = max(rows, key=lambda r: r["seven"]); json.dump(dict(kappa3=best["kappa3"], v2=v2, grid=rows, fitted_on="DEV (odd autosomes), K562", seed=SEED + 1), open(FIT3, "w"), indent=1); print("chosen", best)
+    t0 = time.time(); D = load(); rng = np.random.default_rng(SEED + 1); P, P1 = f2.params(); P0 = dict(P, kappa=0.0); M = measured(D, "k562"); X = chan(D, "k562")
+    base = f2.maps(D, "k562", DEV, P0, rng, R_=10, snaps=100, max_snaps=600); v2 = med(scores({r: m * f2.zfac(D, "k562", r, P) for r, m in base.items()}, M)); kap = [0.0, 0.0, 0.0]; best = med(scores(base, M)); log = []
+    for _ in range(2):
+        for m in range(3):
+            for v in GRID3:
+                q = list(kap); q[m] = v; sc = med(scores(with_zone(D, base, X, q), M)); log.append(dict(kap=q, map=sc))
+                if sc > best + 1e-4:
+                    best, kap = sc, q
+        print("fit pass", kap, round(best, 4), f"({time.time() - t0:.0f}s)", flush=True)
+    json.dump(dict(kap=kap, tracks=TRACKS, v2=v2, v3=best, log=log, fitted_on="DEV (odd autosomes), K562", seed=SEED + 1), open(FIT3, "w"), indent=1); print("chosen", dict(zip(TRACKS, kap)), "v3", round(best, 4), "v2", round(v2, 4))
 
 
 def evaluate(dev, exam, rng):
-    D = load(); P, P0, k3 = params(); rec = recipes(D, dev); out, rep, base = zone_claims(D, dev, exam, rng, rec, P, P0, k3); rep.update(params=P, kappa3=k3)
+    D = load(); P, P0, kap = params(); out, rep, Xk = zone_claims(D, dev, exam, rng, P, P0, kap); rep.update(params=P)
     out["G23-L1"] = l1(D, exam, rng); out["G23-M1"] = m1(D, dev, exam, rng); out["G23-M2"] = m2(D, exam, rng); S = sites(D)
-    out["G23-P1"] = p1(S, dev, exam, rng); out["G23-P2"] = p2(S, exam, rng); out["G23-P3"] = p3(D, S, dev, exam, rng, P, P0, k3, track(D, rec, "k562"), base)
+    out["G23-P1"] = p1(S, dev, exam, rng); out["G23-P2"] = p2(S, exam, rng); out["G23-P3"] = p3(D, S, dev, exam, rng, P, P0, kap, Xk)
     out["G23-R1"], out["G23-R2"], rep["example_track"] = r_claims(D, dev, exam, rng)
     for cid in CLAIMS:
         ok = out[cid]["controls"]["ok"]; out[cid]["gate"] = dict(real=out[cid]["passed"], controls_ok=ok, verdict=("PASS" if out[cid]["passed"] else "FAIL") if ok else "VOID (controls)")

@@ -1,12 +1,13 @@
 {
  "added": "2026-11-28",
- "facts_written": 5,
+ "facts_written": 6,
  "layers": {
-  "LAYER-EPI_RAW_MARKS": "LAYER-EPI_RAW_MARKS/2167cef947502195d4e3",
-  "LAYER-EPI_RAW_WGBS": "LAYER-EPI_RAW_WGBS/8fbd3b8df2c15496a23a",
-  "LAYER-EPI_RAW_REPLI": "LAYER-EPI_RAW_REPLI/c355183cc7266c915520",
-  "LAYER-EPI_RAW_MOTIF": "LAYER-EPI_RAW_MOTIF/6a07b7f0ca970bf54cc7",
-  "LAYER-EPI_ENCODE": "LAYER-EPI_ENCODE/3664ab69634a70fdc8d6"
+  "LAYER-EPI_RAW_MARKS": "LAYER-EPI_RAW_MARKS/f3ce021a743d0cb67c15",
+  "LAYER-EPI_RAW_WGBS": "LAYER-EPI_RAW_WGBS/61da19c04960b46f320d",
+  "LAYER-EPI_RAW_REPLI": "LAYER-EPI_RAW_REPLI/b92d2699974e03ab36a8",
+  "LAYER-EPI_RAW_WGBS_HCT116": "LAYER-EPI_RAW_WGBS_HCT116/df7968d5b7783894833c",
+  "LAYER-EPI_RAW_MOTIF": "LAYER-EPI_RAW_MOTIF/9a6dee37c748cd1736bd",
+  "LAYER-EPI_ENCODE": "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
  },
  "build": {
   "bins": 115009,
@@ -34,6 +35,10 @@
    "motif_sites_with_cpg": 366807,
    "promoters_with_cpg": 18877,
    "timing_bins": 26748
+  },
+  "hct116": {
+   "genome_methylation": 0.7485957145690918,
+   "source": "Blattler 2014, GSM1465024 (local only)"
   },
   "mark_cover": {
    "k562": [
