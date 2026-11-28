@@ -12,8 +12,9 @@ gain >= +0.01. Map score as in G21 / G22.
 VERSION 3 of the simulator = version 2 (G22) with its one-mark zone replaced by three 'like sticks with like' terms:
 contact x exp(ka z_ac,i z_ac,j + ke z_me1,i z_me1,j + km z_meth,i z_meth,j), where z = the share of a 25 kb bin covered
 by H3K27ac peaks, by H3K4me1 peaks, and the methylation level of its CpGs (each: running mean over 9 bins, standardised
-within the cell type, then within the window). The three strengths are fitted ONCE on the DEV regions of K562 and used
-in every cell type with that cell's own tracks; motors and stop signs are unchanged. The choice of tracks was made on
+within the cell type, then within the window). The three strengths are fitted ONCE on the DEV regions of K562 (result:
+H3K27ac 0, H3K4me1 0.06, methylation 0.06 -- H3K4me1 carries the activity term) and used in every cell type with that
+cell's own tracks; motors and stop signs are unchanged. The choice of tracks was made on
 DEV (ledger note G23): blending all six histone marks and methylation into one zone value, or giving all seven their
 own term, did not beat version 2; activity + methylation did, in the other cell types.
 
@@ -63,7 +64,8 @@ CLAIMS (declared before the EXAM run; thresholds set after the DEV preview; ids 
  G23-P3 THE SIMULATOR CAN RUN WITHOUT MEASURING THE PROTEIN (K562). Stop signs chosen from DNA sequence + marks: a logistic
         model (motif score, methylation, openness = ATAC signal at the site; fitted on DEV sites) ranks all motifs of a
         chromosome; the top share (the share bound on DEV) become stop signs, strength = rank. PASS: gain rule on
-        score(V3 with these signs) - score(V3 with signs chosen by motif score alone) over EXAM regions.
+        score(V3 with these signs) - score(V3 with no stop signs) over EXAM regions AND these signs keep >= {T_P3} of the
+        gain that the measured strong stop signs give (medians).
         Controls: the same number of signs drawn at random from the motifs must not pass; planted must pass.
  WHERE AND WHEN DNA IS COPIED   (replication timing per 100 kb, high = copied early)
  G23-R1 THE OPEN ZONE IS COPIED FIRST (K562). Per EXAM chromosome: Spearman r between the measured zone value and
@@ -73,7 +75,7 @@ CLAIMS (declared before the EXAM run; thresholds set after the DEV preview; ids 
         replication timing, fitted on the DEV chromosomes of K562, applied to GM12878, IMR-90 and HepG2 with their own
         marks. Per cell type: median r over EXAM chromosomes >= {T_R2} AND gain rule on r - r(number of genes). PASS: all 3.
         Controls: the marks moved 100 bins must not pass; planted must pass.
- REPORTED: the fitted strengths; how well a ridge regression from all marks predicts the large zones (first eigenvector)
+ REPORTED: the fitted strengths; P3 with signs chosen by motif score alone, and marks against sequence alone; how well a ridge regression from all marks predicts the large zones (first eigenvector)
         of K562 on EXAM chromosomes, with and without methylation; zones-only scores; AUCs per mark for L1;
         on-share by mask inside the open zone; looped off genes whose switch gained activity (woken, by mask); bound
         share by methylation level; binding AUCs with openness; scores with measured signs and with none.
@@ -98,7 +100,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 R = lambda *p: os.path.normpath(os.path.join(HERE, "..", "..", *p))
 TRIAL = "--trial" in sys.argv
-T_M2 = T_R1 = T_R2 = None                             # set after the DEV preview, before declaring
+T_M2, T_P3, T_R1, T_R2 = 0.02, 0.5, 0.6, 0.6          # set after the DEV preview (DEV values 0.044; 0.76; 0.83; 0.82-0.88), before declaring
 
 
 def _load(name):
@@ -434,11 +436,16 @@ def p3(D, S, dev, exam, rng, P, P0, kap, Xk):
             m = np.nonzero(S["chrom"] == c)[0]; n = max(int(round(share * len(m))), 1); top = m[np.argsort(-pr[m])[:n]]; out[c] = (S["pos"][top], S["strand"][top], P["c"] * f2.rank(pr[top]))
         return out
     z = lambda mm: with_zone(D, mm, Xk, kap); mc = z(custom_maps(D, exam, P0, rng, signs(prob["sequence_methylation_openness"]))); ma = z(custom_maps(D, exam, P0, rng, signs(prob["sequence"])))
-    mr = z(custom_maps(D, exam, P0, rng, signs(rng.random(len(y))))); sc, sa, sr = scores(mc, M), scores(ma, M), scores(mr, M); r = paired(sc, sa)
-    meas = med(scores(z(f2.maps(D, "k562", exam, dict(P0, w=0.0), rng)), M)); none = med(scores(z(f2.maps(D, "k562", exam, dict(P0, c=0.0, w=0.0), rng)), M))
-    r.update(median_marks_signs=r.pop("median_score"), median_sequence_signs=r.pop("median_comparison"), median_random_motif_signs=med(sr), median_measured_strong_signs=meas, median_no_signs=none,
-             share_of_measured_gain_kept=float((med(sc) - none) / max(meas - none, 1e-9)), binding_auc=aucs, share_of_motifs_bound_dev=share, signs_used=int(sum(len(v[0]) for v in signs(prob["sequence"]).values())))
-    pl = planted(mc, rng); return ctl(r, paired(sr, sa)["passed"], paired(scores(mc, pl), scores(ma, pl))["passed"])
+    mr = z(custom_maps(D, exam, P0, rng, signs(rng.random(len(y))))); mm = z(f2.maps(D, "k562", exam, dict(P0, w=0.0), rng)); mn = z(f2.maps(D, "k562", exam, dict(P0, c=0.0, w=0.0), rng))
+
+    def run(M_, mc_):
+        sc, sn, sm = scores(mc_, M_), scores(mn, M_), scores(mm, M_); r = paired(sc, sn); kept = float((med(sc) - med(sn)) / max(med(sm) - med(sn), 1e-9)); r["passed"] = bool(r["passed"] and kept >= T_P3)
+        return r, kept, sc
+    r, kept, sc = run(M, mc); sa = scores(ma, M); vs = paired(sc, sa)
+    r.update(median_marks_signs=r.pop("median_score"), median_no_signs=r.pop("median_comparison"), median_sequence_signs=med(sa), median_random_motif_signs=med(scores(mr, M)), median_measured_strong_signs=med(scores(mm, M)),
+             share_of_measured_gain_kept=kept, marks_vs_sequence=dict(sign_p=vs["sign_p"], median_gain=vs["median_gain"]), binding_auc=aucs, share_of_motifs_bound_dev=share,
+             signs_used=int(sum(len(v[0]) for v in signs(prob["sequence"]).values())))
+    return ctl(r, run(M, mr)[0]["passed"], run(planted(mc, rng), mc)[0]["passed"])
 
 
 # ---------------------------------------------------------------- DNA copying (R1, R2)
@@ -501,8 +508,6 @@ def evaluate(dev, exam, rng):
 
 def preview():
     """DEV only: six DEV chromosomes for fitting, the other five scored -- to set the thresholds."""
-    global T_M2, T_R1, T_R2
-    T_M2, T_R1, T_R2 = (T_M2 if T_M2 is not None else -1.0), (T_R1 if T_R1 is not None else -1.0), (T_R2 if T_R2 is not None else -1.0)
     out, rep = evaluate(DEV[:6], DEV[6:], np.random.default_rng(SEED + 2))
     for cid in CLAIMS:
         print(cid, json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in out[cid].items() if k != "gate"}, default=float)[:1500])
@@ -514,7 +519,7 @@ def _read():
 
 
 def claim_text(cid):
-    doc = __doc__.format(T_M2=T_M2, T_R1=T_R1, T_R2=T_R2)
+    doc = __doc__.format(T_M2=T_M2, T_P3=T_P3, T_R1=T_R1, T_R2=T_R2)
     t = doc.split(" " + cid)[1].split(" G23-")[0].split(" REPORTED:")[0]
     for h in ("MARKS AND METHYLATION SET THE ZONES", "LOOPS WITHOUT STOP SIGNS", "MASKED GENES", "HOW PROTEIN AND DNA BIND", "WHERE AND WHEN DNA IS COPIED"):
         t = t.split("\n " + h)[0]
@@ -522,7 +527,7 @@ def claim_text(cid):
 
 
 def declare():
-    assert None not in (T_M2, T_R1, T_R2), "set the thresholds first"
+    assert None not in (T_M2, T_P3, T_R1, T_R2), "set the thresholds first"
     have = {r["id"] for r in _read() if r["op"] == "declare"}
     with open(LEDGER, "a") as f:
         for cid in CLAIMS:
