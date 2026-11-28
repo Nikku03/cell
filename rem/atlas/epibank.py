@@ -17,9 +17,12 @@ unless said; each file is read as data:
   repli    Repli-seq (Hansen et al. 2010; UW): share of each stretch copied in G1b, S1, S2, S3, S4, G2 (hg19) -> one
            timing value per 50 kb bin (0.917 G1b + 0.750 S1 + 0.583 S2 + 0.417 S3 + 0.250 S4 + 0 G2; high = early), lifted
            to hg38 with the UCSC chain (bin centres) and averaged in 100 kb bins. K562, GM12878, IMR-90, HepG2.
-Layer: EPI_ENCODE (npz).
+  wgbs_hct116  ENCODE has no WGBS of HCT116, so for the bins only: Blattler et al. 2014 Genome Biology 15:469 (GEO
+           GSE60106, sample GSM1465024 'HCT116 whole genome bisulfite sequence'; hg19, lifted to hg38 per CpG; no
+           licence stated -> local only): methylated reads, reads, CpGs per 25 kb bin.
+Layer: EPI_ENCODE (npz; kept in the local cache).
 
-Run: python3 -I rem/atlas/epibank.py motifs | marks | wgbs | repli | build | bank      (committed before it ran)
+Run: python3 -I rem/atlas/epibank.py motifs | marks | wgbs | wgbs_hct116 | repli | build | bank      (committed before it ran)
 """
 
 from __future__ import annotations
@@ -53,6 +56,8 @@ RT_W = dict(G1b=0.917, S1=0.750, S2=0.583, S3=0.417, S4=0.250, G2=0.0)
 CHAIN = "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz"
 AUTO, BIN = f2b.AUTO, 25000
 PAD_MOTIF, PAD_PROM = 20, 500
+cbb.SRC["blattler2014"] = ("Blattler et al. 2014 Genome Biology: WGBS of HCT116 (GEO GSE60106)", "https://doi.org/10.1186/s13059-014-0469-0", "no licence stated (local only)")
+cbb.LOCAL_ONLY.add("blattler2014")
 cbb.SRC["encode_epi"] = ("ENCODE: histone ChIP-seq peaks, WGBS and Repli-seq of K562, HCT116, GM12878, IMR-90, HepG2", "https://www.encodeproject.org", "ENCODE: free use")
 
 
@@ -219,6 +224,26 @@ def wgbs():
         tot = A["bin"].sum(0); print("wgbs", k, acc, rows, "rows; genome methylation", round(float(tot[0] / tot[1]), 3), "motif sites with CpGs", int((A["motif"][:, 2] > 0).sum()), f"({time.time() - t0:.0f}s)", flush=True)
 
 
+HCT_WGBS = ("https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM1465nnn/GSM1465024/suppl/"
+            "GSM1465024_ResultCount_C166TACXX_1_WIT1251A53.hg19_rCRSchrm.fa.realign.mdups.recal.cpg.filtered.sort.CG.6plus2.bed.gz")
+
+
+def wgbs_hct116():
+    import pandas as pd
+    d = os.path.join(RAW, "wgbs_hct116"); os.makedirs(os.path.join(d, "raw"), exist_ok=True); tmp = os.path.join(d, "raw", "GSM1465024_HCT116_WGBS.hg19.bed.gz"); bc, bs, off = bins(); ch = chain(); Ln = lengths()
+    if not os.path.exists(tmp):
+        xb.fetch(HCT_WGBS, tmp)
+    A = np.zeros((len(bc), 3)); rows = lost = 0
+    for df in pd.read_csv(tmp, sep="\t", header=None, skiprows=1, usecols=[0, 1, 6, 7], dtype={0: str, 1: np.int64, 6: np.float64, 7: np.float64}, chunksize=4_000_000):
+        rows += len(df); cc = df[0].str.replace("chr", "", regex=False).values; pos, pct, cov = df[1].values, df[6].values, df[7].values
+        for c in pd.unique(cc):
+            if c in off:
+                m = cc == c; q = lift(ch[c], pos[m]); ok = (q >= 0) & (q < Ln[c]); lost += int((~ok).sum()); w = cov[m][ok]
+                np.add.at(A, off[c] + q[ok] // BIN, np.stack([w * pct[m][ok] / 100.0, w, np.ones(int(ok.sum()))], 1))
+    np.savez_compressed(os.path.join(RAW, "wgbs", "hct116.npz"), **{f"bin_{q}": A[:, j].astype(np.float32) for j, q in enumerate(("meth", "reads", "cpgs"))})
+    print("wgbs hct116 (Blattler 2014)", rows, "rows;", lost, "not lifted; genome methylation", round(float(A[:, 0].sum() / A[:, 1].sum()), 3), flush=True)
+
+
 # ---------------------------------------------------------------- replication timing
 def chain():
     p = os.path.join(RAW, "repli", "hg19ToHg38.over.chain.gz")
@@ -278,6 +303,10 @@ def build():
         out[f"rt_{k}"] = np.load(os.path.join(RAW, "repli", k + ".npz"))["rt"]
         info[k] = dict(genome_methylation=float(W["bin_meth"].sum() / W["bin_reads"].sum()), motif_sites_with_cpg=int((W["motif_cpgs"] > 0).sum()), promoters_with_cpg=int((W["prom_cpgs"] > 0).sum()),
                        timing_bins=int(np.isfinite(out[f"rt_{k}"]).sum()))
+    H = np.load(os.path.join(RAW, "wgbs", "hct116.npz"))
+    for f in H.files:
+        out[f"wgbs_hct116_{f}"] = H[f]
+    info["hct116"] = dict(genome_methylation=float(H["bin_meth"].sum() / H["bin_reads"].sum()), source="Blattler 2014, GSM1465024 (local only)")
     info["mark_cover"] = {k: [round(float(x), 4) for x in C[f"cov_{k}"].mean(0)] for k in CELLS}
     info["files"] = dict(marks=json.load(open(os.path.join(RAW, "marks", "files.json"))), wgbs=json.load(open(os.path.join(RAW, "wgbs", "files.json"))), repli=REPLI)
     np.savez_compressed(os.path.join(cbb.LAY, "epi_encode.npz"), **out); json.dump(info, open(os.path.join(RAW, "build_info.json"), "w"), indent=1); print(json.dumps({k: v for k, v in info.items() if k != "files"})[:900])
@@ -288,6 +317,7 @@ def bank():
     raws = [cbb.layer_fact("EPI_RAW_MARKS", 1, "encode_epi", os.path.join(RAW, "marks"), "downloaded peak files; coverage per bin", "-", "as published"),
             cbb.layer_fact("EPI_RAW_WGBS", 1, "encode_epi", os.path.join(RAW, "wgbs"), "methylated reads / reads per bin, motif site, promoter", "-", "read counts"),
             cbb.layer_fact("EPI_RAW_REPLI", 1, "encode_epi", os.path.join(RAW, "repli"), "replication timing per 100 kb bin (hg38)", "-", "0 late - 1 early"),
+            cbb.layer_fact("EPI_RAW_WGBS_HCT116", 1, "blattler2014", os.path.join(RAW, "wgbs_hct116", "raw"), "downloaded table (hg19)", "-", "percent methylated; reads"),
             cbb.layer_fact("EPI_RAW_MOTIF", 1, "encode_epi", os.path.join(RAW, "motif"), "clear CTCF motifs in the genome", "-", "log2-odds")]
     a = cbb.layer_fact("EPI_ENCODE", 1, "encode_epi", os.path.join(cbb.LAY, "epi_encode.npz"), "6 marks x 5 cell types per 25 kb bin; methylation and replication timing for 4; genome-wide CTCF motifs", "-",
                        "fraction; read counts; timing", inputs=tuple(r.ref for r in raws), tier="derived")
@@ -296,4 +326,4 @@ def bank():
 
 
 if __name__ == "__main__":
-    {"motifs": motifs, "marks": marks, "wgbs": wgbs, "repli": repli, "build": build, "bank": bank}[sys.argv[1]]()
+    {"motifs": motifs, "marks": marks, "wgbs": wgbs, "wgbs_hct116": wgbs_hct116, "repli": repli, "build": build, "bank": bank}[sys.argv[1]]()
