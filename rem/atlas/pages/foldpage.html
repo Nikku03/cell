@@ -81,9 +81,9 @@ a{color:var(--blue)}
 
 <div class="wrap">
 <header style="display:flex;flex-direction:column;gap:12px">
-  <div class="mono small muted">K562 · HCT116 · THP-1 · A549 · GM12878 · IMR-90 · HepG2 &nbsp;|&nbsp; tests G16–G22</div>
+  <div class="mono small muted">K562 · HCT116 · THP-1 · A549 · GM12878 · IMR-90 · HepG2 &nbsp;|&nbsp; tests G16–G23</div>
   <h1>How a chromosome folds</h1>
-  <p class="lede">Two metres of DNA fold inside each cell by a few simple rules. We tested each rule on real measurements, then built a simulator from the rules alone and checked it against DNA it had never seen. Version 2 puts the zone rule into the maps, adds a 3D model, and is tested on cells where one part was destroyed, on microscope images and on three more cell types.</p>
+  <p class="lede">Two metres of DNA fold inside each cell by a few simple rules. We tested each rule on real measurements, then built a simulator from the rules alone and checked it against DNA it had never seen. Version 2 puts the zone rule into the maps, adds a 3D model, and is tested on cells where one part was destroyed, on microscope images and on three more cell types. Version 3 adds the layer above the DNA: chemical marks and methylation.</p>
 </header>
 
 <section aria-label="The rules">
@@ -92,6 +92,7 @@ a{color:var(--blue)}
     <div class="rule"><span class="k">Zones</span><b>Like sticks with like.</b><span>Active, open DNA gathers with other open DNA, and closed with closed. This needs no motor.</span></div>
     <div class="rule"><span class="k">Change</span><b>Activity moves first.</b><span>When a cell gets a signal, genes switch and the DNA opens. Loops and zones are redrawn afterwards.</span></div>
     <div class="rule"><span class="k">Effect</span><b>Loops work by contact.</b><span>A loop brings a distant switch next to a gene. Genes follow the switches they are looped to.</span></div>
+    <div class="rule"><span class="k">Marks</span><b id="rule5-b"></b><span id="rule5-t"></span></div>
   </div>
 </section>
 
@@ -174,6 +175,14 @@ a{color:var(--blue)}
   </div>
 </section>
 
+<section aria-label="Epigenetics">
+  <h2>The layer above the DNA: marks, methylation, masks</h2>
+  <p class="muted" id="epi-intro"></p>
+  <div class="steps" id="esteps"></div>
+  <div class="charts" id="charts3"></div>
+  <p class="note" id="epi-note"></p>
+</section>
+
 <section aria-label="Evidence">
   <h2>The evidence, rule by rule</h2>
   <p class="muted">Every test was written down before it ran and scored once on chromosomes kept aside (the even-numbered ones).</p>
@@ -193,7 +202,7 @@ a{color:var(--blue)}
 
 <section aria-label="Sources">
   <h2>Where the data came from</h2>
-  <p class="small muted">K562 time course: Bond et al. 2023, Genome Research (GEO GSE213909, GSE214123). THP-1: Reed et al. 2022, Cell Reports (GSE201376). A549, HCT116 (cohesin, CTCF and RNA polymerase II removal), GM12878, IMR-90 and HepG2 maps, CTCF and histone data: ENCODE (Reddy, Aiden, Snyder and Bernstein labs; Rao et al. 2017, Cell). Microscope traces of single chromosomes: Bintu et al. 2018, Science (the page shows medians over thousands of chromosomes). CTCF motif: JASPAR MA0139.1. Genome: UCSC hg38. The contact maps shown on this page are from ENCODE.</p>
+  <p class="small muted">K562 time course: Bond et al. 2023, Genome Research (GEO GSE213909, GSE214123). THP-1: Reed et al. 2022, Cell Reports (GSE201376). A549, HCT116 (cohesin, CTCF and RNA polymerase II removal), GM12878, IMR-90 and HepG2 maps, CTCF and histone marks, DNA methylation (WGBS) and replication timing (Repli-seq; Hansen et al. 2010): ENCODE (Reddy, Aiden, Snyder, Bernstein, Myers and Stamatoyannopoulos labs; Rao et al. 2017, Cell). HCT116 methylation: Blattler et al. 2014, Genome Biology. Microscope traces of single chromosomes: Bintu et al. 2018, Science (the page shows medians over thousands of chromosomes). CTCF motif: JASPAR MA0139.1. Genome: UCSC hg38. The contact maps shown on this page are from ENCODE.</p>
 </section>
 </div>
 <div id="tip" hidden></div>
@@ -325,7 +334,9 @@ function linechart(c,target){const el=document.createElement('div');el.className
   (target||$('#charts')).appendChild(el);}
 function fill(){DATA.charts.forEach(c=>chart(c));DATA.charts2.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts2')));
   const tb=$('#simtable tbody');DATA.sim.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.verdict==='PASS'?'pass':(r.verdict==='FAIL'?'fail':'muted'))+'"></td><td class="mono small"></td>';tr.children[0].textContent=r.q;tr.children[1].textContent=r.verdict==='PASS'?'Yes':(r.verdict==='FAIL'?'No':'Not counted');tr.children[2].textContent=r.n;tb.appendChild(tr);});
-  DATA.steps.forEach(t=>{const d=document.createElement('div');d.className='step';d.innerHTML='<span class="k"></span><span class="v"></span><span></span>';d.children[0].textContent=t.k;d.children[1].textContent=t.v;d.children[2].textContent=t.t;$('#steps').appendChild(d);});
+  const tiles=(list,sel)=>list.forEach(t=>{const d=document.createElement('div');d.className='step';d.innerHTML='<span class="k"></span><span class="v"></span><span></span>';d.children[0].textContent=t.k;d.children[1].textContent=t.v;d.children[2].textContent=t.t;$(sel).appendChild(d);});
+  tiles(DATA.steps,'#steps');tiles(DATA.esteps,'#esteps');DATA.charts3.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts3')));
+  $('#epi-intro').textContent=DATA.epi_intro;$('#epi-note').textContent=DATA.epi_note;$('#rule5-b').textContent=DATA.rule5[0];$('#rule5-t').textContent=DATA.rule5[1];
   $('#fitnote').textContent=DATA.fitnote;$('#real-intro').textContent=DATA.real_intro;$('#real-note').textContent=DATA.real_note;$('#up-intro').textContent=DATA.up_intro;$('#micro-intro').textContent=DATA.micro_intro;$('#micro-note').textContent=DATA.micro_note;
   DATA.open.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#open').appendChild(li);});}
 

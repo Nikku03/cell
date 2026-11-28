@@ -144,6 +144,82 @@ def build(out, g22dir=None):
         dict(q="Does version 2 work in three more cell types with no new tuning?", verdict=v(E1),
              n=void(E1, "; ".join(f"{CELLS[k]} {ec[k]['median_score']:.2f} (random places {ec[k]['median_random_places']:.2f})" for k in ec))),
     ]
+    g23 = J("foldsim", "epi_tests.json"); eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2 = (g23[f"G23-{k}"] for k in ("Z1", "Z2", "Z3", "Z4", "Z5", "L1", "M1", "M2", "P1", "P2", "P3", "R1", "R2"))
+    EC = dict(k562="K562", gm12878="GM12878", imr90="IMR-90", hepg2="HepG2", hct116="HCT116"); z2c, z3c, r2c = eZ2["cells"], eZ3["cells"], eR2["cells"]; bs = eP1["bound_share"]; lo = eM2["looped_to_a_rising_switch"]
+    half = lambda x: f"whole cell: whole simulator {x['whole_vs_before']:.2f}, part removed {x['broken_vs_before']:.2f}; broken cell: part removed {x['broken_vs_after']:.2f}, whole {x['whole_vs_after']:.2f}"
+    sim += [
+        dict(q="Version 3: do terms for activity and methylation draw better maps than version 2? (K562)", verdict=v(eZ1), n=void(eZ1, f"match {eZ1['median_v3']:.2f} against {eZ1['median_v2']:.2f} ({eZ1['regions']} regions)")),
+        dict(q="Version 3 in four other cell types, strengths taken from K562", verdict=v(eZ2),
+             n=void(eZ2, "; ".join(f"{EC[k]} {z2c[k]['median_v3']:.2f} vs {z2c[k]['median_v2']:.2f}" for k in z2c) + f" (clearly better in {eZ2['cells_passed']} of 4)")),
+        dict(q="Does the methylation term add to the maps?", verdict=v(eZ3),
+             n=void(eZ3, "; ".join(f"{EC[k]} {z3c[k]['median_with']:.2f} vs {z3c[k]['median_without']:.2f} without" for k in z3c) + f" (clearly in {eZ3['cells_passed']} of 5)")),
+        dict(q="Destroy the motor, again with version 3 (HCT116)", verdict=v(eZ4), n=void(eZ4, half(eZ4))),
+        dict(q="Destroy the stop signs, again with version 3 (HCT116)", verdict=v(eZ5), n=void(eZ5, half(eZ5))),
+        dict(q="Do loops without stop signs join stretches with the same marks? (K562)", verdict=v(eL1),
+             n=void(eL1, f"they beat a shifted copy {pct(eL1['auc'])} of the time, chance is 50%: real but small ({eL1['loops']:,} loops)")),
+        dict(q="Does the mask on a gene's start say more about on / off than its zone? (K562)", verdict=v(eM1),
+             n=void(eM1, f"mask {eM1['auc_mask']:.2f}, zone {eM1['auc_zone']:.2f} (0.5 = guessing); not consistent across chromosomes")),
+        dict(q="Does a masked gene stay asleep when the cell gets a signal? (K562, 72 h)", verdict=v(eM2),
+             n=void(eM2, f"woken: {eM2['woken_unmasked'] * 100:.1f}% of unmasked off genes, {eM2['woken_masked'] * 100:.1f}% of masked ones; chance gives this {pct(eM2['perm_p'])} of the time")),
+        dict(q="Does methylation on a stop-sign site go with an empty site? (K562)", verdict=v(eP1),
+             n=void(eP1, f"bound: {bs['unmethylated'] * 100:.1f}% of unmethylated sites, {bs['methylated'] * 100:.1f}% of methylated ones ({eP1['sites']:,} sites)")),
+        dict(q="Between cell types, is a site more methylated where it is empty?", verdict=v(eP2), n=void(eP2, f"by {eP2['mean_d'] * 100:.0f} points on average, in all six pairs of four cell types")),
+        dict(q="Can the simulator run without measuring the stop-sign protein? (K562)", verdict=v(eP3),
+             n=void(eP3, f"match {eP3['median_marks_signs']:.2f} with signs read from DNA and marks, {eP3['median_no_signs']:.2f} with none, {eP3['median_measured_strong_signs']:.2f} with measured signs: "
+                         f"{pct(eP3['share_of_measured_gain_kept'])} of the gain kept; DNA sequence alone {eP3['median_sequence_signs']:.2f}")),
+        dict(q="Is the open zone copied first? (K562)", verdict=v(eR1), n=void(eR1, f"zone and copy timing match at {eR1['median_r_zone']:.2f}; the number of genes alone {eR1['median_r_genes']:.2f}")),
+        dict(q="Do the marks say when DNA is copied, in other cell types too?", verdict=v(eR2), n=void(eR2, "; ".join(f"{EC[k]} {r2c[k]['median_r']:.2f}" for k in r2c) + " (recipe learned in K562)")),
+    ]
+    n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
+    r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
+    esteps = [
+        dict(k="Zones", v=("Methylation helps, outside K562" if v(eZ2) == "PASS" and v(eZ1) != "PASS" else ("Methylation helps" if v(eZ2) == "PASS" else "No clear gain")),
+             t=f"A term for methylation lifts the match in {eZ2['cells_passed']} of 4 other cell types (HCT116 {z2c['hct116']['median_v2']:.2f} to {z2c['hct116']['median_v3']:.2f}). In K562 nothing changes "
+               f"({eZ1['median_v2']:.2f} to {eZ1['median_v3']:.2f}). Blending all six histone marks into the zones did not help on practice data. The destroy-a-part tests fail again."),
+        dict(k="Masked genes", v=("Masks hold" if v(eM1) == "PASS" and v(eM2) == "PASS" else "Weaker than expected"),
+             t=f"In open zones {pct(oz['unmasked'])} of unmasked genes are on, and {pct(oz['masked'])} of masked ones. But the mask does not clearly beat the zone ({eM1['auc_mask']:.2f} vs {eM1['auc_zone']:.2f}), "
+               f"and after a signal masked genes wake only a little less often ({eM2['woken_masked'] * 100:.1f}% vs {eM2['woken_unmasked'] * 100:.1f}%). Our mask is too simple."),
+        dict(k="Protein on DNA", v="Methylation keeps stop signs empty" if v(eP1) == "PASS" else "No clear link",
+             t=f"Of {eP1['n']['unmethylated']:,} unmethylated stop-sign sites {pct(bs['unmethylated'])} are bound; of {eP1['n']['methylated']:,} methylated ones {bs['methylated'] * 100:.1f}%. "
+               f"Between cell types a site is more methylated where it is empty. The simulator can run on signs read from DNA and marks alone and keeps {pct(eP3['share_of_measured_gain_kept'])} of the gain."),
+        dict(k="Copying DNA", v="Open zones are copied first" if v(eR1) == "PASS" else "No clear link",
+             t=f"Zone and copy timing match at {eR1['median_r_zone']:.2f}. A recipe from marks, learned in K562, predicts copy timing in three other cell types ({r2txt}). "
+               "DNA with little methylation and few active marks is copied last."),
+    ]
+    ex = g23["reported"]["example_track"]; nx = len(ex["zone"])
+    charts3 = [
+        dict(title="Version 3 against version 2", fmt="num", max=0.75,
+             items=[x for k in ("k562",) + tuple(z2c) for x in (dict(label=f"{EC[k]}: version 3", v=(eZ1["median_v3"] if k == "k562" else z2c[k]["median_v3"])),
+                                                                 dict(label=f"{EC[k]}: version 2", v=(eZ1["median_v2"] if k == "k562" else z2c[k]["median_v2"]), alt=True))],
+             note="Match with the measured map on unseen chromosomes. Version 3 swaps the one-mark zone for two terms: an activity mark and methylation, strengths fitted once in K562."),
+        dict(title="Is a possible stop-sign site bound?", fmt="pct", max=0.12,
+             items=[dict(label="Unmethylated", v=bs["unmethylated"]), dict(label="Partly methylated", v=bs["partly"]), dict(label="Methylated", v=bs["methylated"], alt=True)],
+             note=f"K562, {eP1['sites']:,} sites that carry a clear motif for the stop-sign protein and have measured methylation. Most sites are empty either way; methylated ones almost always."),
+        dict(title="Running without measuring the protein", fmt="num", max=0.75,
+             items=[dict(label="Measured stop signs", v=eP3["median_measured_strong_signs"]), dict(label="Read from DNA + marks", v=eP3["median_marks_signs"]), dict(label="Read from DNA alone", v=eP3["median_sequence_signs"]),
+                    dict(label="Random motif sites", v=eP3["median_random_motif_signs"], alt=True), dict(label="No stop signs", v=eP3["median_no_signs"], alt=True)],
+             note="Match of version 3 with the K562 map when the stop signs come from each source. Marks = methylation and openness of the site."),
+        dict(title="Masked genes", fmt="pct", max=1,
+             items=[dict(label="On, in an open zone: unmasked", v=oz["unmasked"]), dict(label="On, in an open zone: masked", v=oz["masked"], alt=True),
+                    dict(label="Woken by the signal: unmasked", v=eM2["woken_unmasked"]), dict(label="Woken by the signal: masked", v=eM2["woken_masked"], alt=True),
+                    dict(label="Woken, looped to a rising switch: unmasked", v=lo["woken_unmasked"] or 0), dict(label="Woken, looped to a rising switch: masked", v=lo["woken_masked"] or 0, alt=True)],
+             note=f"Masked = the gene's start is methylated or carries a silencing mark. The last pair is small ({lo['unmasked']} and {lo['masked']} genes) and was not a formal test."),
+        dict(type="line", title=f"Zone and copy timing along chromosome {ex['chrom']}", xlab="position (Mb)", x=[f"{i / 10:.0f}" for i in range(nx)], unit=" Mb",
+             series=[dict(name="zone (open is up)", y=ex["zone"]), dict(name="copied early (up) or late", y=ex["timing"])],
+             note=f"K562, first {nx // 10} Mb, both on a common scale. Over all unseen chromosomes the two match at {eR1['median_r_zone']:.2f}."),
+        dict(title="Copy timing read from the marks", fmt="num", max=1,
+             items=[dict(label="K562", v=eR2["k562_exam_r"])] + [x for k in r2c for x in (dict(label=EC[k], v=r2c[k]["median_r"]), dict(label=f"{EC[k]}: gene count alone", v=r2c[k]["median_r_genes"], alt=True))],
+             note="Match between predicted and measured copy timing on unseen chromosomes. The recipe was learned in K562 only."),
+        dict(title="Destroy the motor, version 3", fmt="num", max=0.75,
+             items=[dict(label="Whole cell · whole simulator", v=eZ4["whole_vs_before"]), dict(label="Whole cell · no motors", v=eZ4["broken_vs_before"], alt=True),
+                    dict(label="No cohesin · no motors", v=eZ4["broken_vs_after"]), dict(label="No cohesin · whole simulator", v=eZ4["whole_vs_after"], alt=True)],
+             note="Blue should be longer in both pairs. The second pair still goes the wrong way."),
+        dict(title="Loops without stop signs", fmt="pct", max=1, ref=0.5, refLabel="chance",
+             items=[dict(label="Same mark at both ends", v=eL1["auc"]), dict(label="Activity mark only", v=eL1["auc_by_mark"]["H3K27ac"]), dict(label="Polycomb mark only", v=eL1["auc_by_mark"]["H3K27me3"], alt=True)],
+             note=f"How often a loop's two ends share a mark more than the same span moved 100 kb aside ({eL1['loops']:,} loops). Above chance, but far from an explanation."),
+    ]
+    rule5 = ["A second layer steers the first.", ("A methylated stop-sign site stays empty. " if v(eP1) == "PASS" else "") + ("Open zones are copied first, closed ones last. " if v(eR1) == "PASS" else "") +
+             ("Methylation also sharpens the zones in most cell types." if v(eZ2) == "PASS" else "")]
     yes = lambda x: v(x) == "PASS"; n_break = sum(yes(x) for x in (B1, B2, B3)); n_cells = sum(ec[k]["passed"] for k in ec)
     steps = [
         dict(k="1 · Best possible", v=f"The ceiling is {ce['ceiling_full_map']:.2f}", t=f"Two repeats of the same measurement agree at {ce['half_vs_half']:.2f}, so no simulator can score above about {ce['ceiling_full_map']:.2f}. "
@@ -221,7 +297,12 @@ def build(out, g22dir=None):
                     border_x=[f"{start + i * 0.03:.1f}" for i in range(n)], border_meas=nn(Z[f"trace_{key}_measured_border"]), border_sim=nn(Z[f"trace_{model}_model_border"]))
     traces = [trace("K562", "k562_28", "k562", D2["r"], 28.0), trace("HCT116, motor present", "hct116_34_untreated", "hct116", D3["r_untreated"], 34.6),
               trace("HCT116, motor destroyed", "hct116_34_auxin", "hct116", D3["r_auxin"], 34.6)]
-    data = dict(charts=charts, charts2=charts2, sim=sim, steps=steps, fitnote=fitnote,
+    kap = g23["reported"]["strengths"]
+    fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, sim=sim, steps=steps, esteps=esteps, rule5=rule5, fitnote=fitnote,
+                epi_intro=(f"Chemical marks sit on the DNA and on the proteins it wraps around. We asked four things: do they set the zones, do they mask genes, do they block the stop-sign protein, "
+                           f"and do they set when DNA is copied? {n23} of 13 predictions held."),
+                epi_note=("'Goes with' is not 'causes': a bound protein also keeps its own site free of methylation. Methylation was measured at one time, so removal of methylation over time is not tested here."),
                 real_intro=("Four cell types the simulator was not tuned on. It gets only that cell's stop-sign map and activity mark. For HCT116 you can destroy a part: the lab removed the cell's stop-sign protein (CTCF) "
                             "or its motor (cohesin), and the same part is switched off in the simulator."),
                 real_note=("Two regions per cell type from unseen chromosomes: the best match and a typical one. Each map uses its own colour range (the simulator's contrasts are fainter), "
@@ -237,12 +318,14 @@ def build(out, g22dir=None):
                 open=[f"Loops without stop signs are still not found: the simulator picks them out {pct(bare['v2'])} of the time, and chance is 50%. " +
                       f"{r1['anchors']['at_none'] * 100:.0f}% of loops have no clear stop sign at either end.",
                       f"Version 2 reaches {pct(ce['v2_share'])} of the best possible map score. The rest is finer detail the rules do not cover yet.",
-                      ("The simulator does not yet predict a broken cell. After CTCF or cohesin is destroyed, the real map still looks a little more like the whole simulator than like the simulator without that part. "
-                       "Likely reasons: the zone part is crude (one activity mark), and some stop signs or motors survive the treatment."
+                      ("The simulator does not yet predict a broken cell. After CTCF or cohesin is destroyed, the real map still looks more like the whole simulator than like the simulator without that part, "
+                       "also with methylation in the zones (version 3). Some stop signs or motors may survive the treatment, or the borders have a second cause."
                        if not (B1["after"]["passed"] and B2["after"]["passed"]) else "Removal of stop signs and motors is predicted in both directions, but the margins are small."),
                       f"The 3D model lets DNA pass through itself. It gets the shape of the contact-with-distance change but only {pct(B4['amplitude_predicted_over_measured'])} of its size.",
                       *(["In HCT116 the 3D model does not match the microscope distances. A version without zone springs did on practice runs (0.69 with the motor, 0.39 without), so the zone springs look wrong for that region."] if not yes(D3) else []),
                       "The microscope data cover one 2 Mb region per cell line, so those tests are narrow.",
+                      f"Gene masks: a methylated or silenced gene start explains on / off only a little better than the zone ({eM1['auc_mask']:.2f} vs {eM1['auc_zone']:.2f}). The mask needs a better definition.",
+                      "Methylation is measured at one moment. Whether marks change first and folding follows needs a time course of methylation, which we do not have.",
                       "Only the removal experiments prove cause. The other tests show what goes together and in which order.",
                       "Mostly cancer cell lines, and one stimulus for the timing."])
     os.makedirs(out, exist_ok=True)

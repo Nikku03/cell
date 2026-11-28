@@ -6930,3 +6930,60 @@ G22 FIVE UPGRADES OF THE FOLDING SIMULATOR, each tested   (foldsim.py v2 + 3D ch
   PAGE: "How a Chromosome Folds", version 2 (same link): https://claude.ai/artifact/7gx3z2cYc9fonshGQQmzb7 -- adds a
   'destroy a part' viewer (measured cell next to the simulator), the ceiling, the microscope comparison and the new
   cell types; built by rem/atlas/foldpage.py (copy in outputs/foldsim/page/).
+
+G23 THE EPIGENETIC LAYER: marks, methylation, masked genes, protein on DNA, DNA copying   (epibank.py, epitest.py)
+    Asked: "we also have constant epigenetics influencing it. like methylation, demethylation and many more. did we
+    consider that too?" -> "we need to do this and also we need to consider the masking of genes and also how protein
+    and dna bind, where the dna splitting is prohibited or dna polymerase can't attach".
+    New data (epibank.py; ENCODE unless said): six histone marks per 25 kb bin in K562, HCT116, GM12878, IMR-90, HepG2;
+    methylation of every CpG (WGBS; 58.6 million records each) in K562, GM12878, IMR-90, HepG2 -- genome-wide levels
+    0.26, 0.49, 0.68, 0.46 -- and per bin in HCT116 (Blattler 2014, GEO, local only; 0.75); replication timing
+    (Repli-seq, six phases, hg19 lifted to hg38) in the same four; every clear CTCF motif of the genome (712,290 sites,
+    of which about 6% are bound in K562).
+    DEV record before declaring (ledger note G23): (a) one zone value blended from all six marks + methylation predicts
+    the LARGE zones better (EXAM: r 0.84 with methylation, 0.82 six marks, 0.75 methylation alone, 0.70 H3K27ac alone)
+    but did not draw better 25 kb maps than version 2; (b) a like-with-like term for each of seven tracks overfitted;
+    (c) kept: VERSION 3 = version 2 with the zone term replaced by terms for H3K27ac, H3K4me1 and methylation, strengths
+    fitted once in K562 (0, 0.06, 0.06: H3K4me1 carries the activity term). P3 was reworded after the preview (signs
+    chosen with marks did not clearly beat signs chosen by motif score alone). Controls-only trial: all 13 ok.
+  MARKS AND METHYLATION SET THE ZONES
+  G23-Z1 version 3 draws better maps than version 2 in K562   FAIL: 0.603 vs 0.602 (27 regions, sign p 0.22).
+  G23-Z2 and in the other cell types, strengths from K562   PASS (3 of 4): IMR-90 0.48 vs 0.42, HepG2 0.53 vs 0.46,
+         HCT116 0.61 vs 0.53; GM12878 0.52 vs 0.50 (not significant).
+  G23-Z3 the methylation term adds   PASS (3 of 5): with vs without: K562 0.60 vs 0.54, GM12878 0.52 vs 0.47, HepG2 0.53
+         vs 0.47; IMR-90 (p 0.055) and HCT116 0.61 vs 0.54 (p 0.08) not significant.
+  G23-Z4 destroy the motor, again with version 3 (HCT116)   FAIL as in G22: the whole cell needs the motors (0.60 vs 0.36
+         without), but the cell without cohesin is matched 0.37 by the zones-only simulator and 0.42 by the whole one.
+  G23-Z5 destroy the stop signs, again (HCT116)   FAIL as in G22: 0.55 vs 0.29 for the whole cell; cell without CTCF: 0.39
+         without signs, 0.51 whole.
+  LOOPS WITHOUT STOP SIGNS
+  G23-L1 loops with no clear stop sign join like with like   PASS but small: their two ends share H3K27ac or H3K27me3 more
+         than the same span moved 100 kb aside 54% of the time (chance 50%; 2,913 loops; all 11 chromosomes above 0.5).
+         H3K27ac alone 53%, H3K27me3 alone 51%. This does not explain these loops.
+  MASKED GENES (promoter methylated, or under H3K27me3 / H3K9me3)
+  G23-M1 the mask says more about on / off than the zone   FAIL: AUC 0.68 vs 0.65 (sign p 0.11 over chromosomes). In open
+         zones 78% of unmasked genes are on and 47% of masked ones.
+  G23-M2 a masked gene does not wake up after a signal (72 h PMA)   FAIL (narrowly): 10.8% of unmasked off genes wake, 8.6%
+         of masked ones (difference 0.023; permutation p 0.062). Reported, not a formal test: off genes looped to a
+         switch whose activity rises wake in 22% (170 unmasked) vs 14% (86 masked).
+  HOW PROTEIN AND DNA BIND (CTCF on its motif)
+  G23-P1 methylation on the motif goes with an empty site (K562)   PASS: 9.8% of 111,413 unmethylated sites are bound,
+         3.0% of partly methylated, 0.7% of 27,591 methylated ones. AUC 0.83 with methylation vs 0.79 with motif score
+         alone (all 11 EXAM chromosomes); 0.92 when openness (ATAC) is added.
+  G23-P2 a site bound in one cell type and empty in another is more methylated where it is empty   PASS: by 8.5 points on
+         average over all pairs of K562, GM12878, IMR-90, HepG2 (6 to 17 points per pair).
+  G23-P3 the simulator can run without measuring the protein (K562)   PASS: stop signs read from motif + methylation +
+         openness give 0.55; none 0.45; measured strong signs 0.60 -> 64% of the gain kept. Signs chosen by motif score
+         alone 0.535 (marks vs sequence +0.02, p 0.12, not significant); random motif sites 0.44.
+  WHERE AND WHEN DNA IS COPIED
+  G23-R1 the open zone is copied first (K562)   PASS: zone value vs replication timing r 0.85 (number of genes: 0.47).
+  G23-R2 the marks say when DNA is copied, in other cell types too   PASS: ridge from seven tracks learned in K562 ->
+         GM12878 0.85, IMR-90 0.83, HepG2 0.86 (gene number 0.39-0.48); K562 itself 0.86. Largest weight: methylation
+         (methylated = early; the hypomethylated, mark-poor DNA is copied last).
+  IN SIMPLE: 8 of 13 held. Clear: a methylated stop-sign site is almost never bound; the same site is more methylated
+  in the cell types where it is empty; the simulator still works when its stop signs are read from DNA and marks
+  instead of measured; open zones are copied first, and marks predict copy timing in other cell types. Partly: a
+  methylation term improves the maps in most other cell types but not in K562. Not shown: gene masks (our simple
+  definition barely beats the zone), and the simulator still cannot predict a cell whose motor or stop signs were
+  destroyed. Limits: one time point of methylation (no demethylation over time); 'goes with' is not 'causes'.
+  PAGE: version 3 of "How a Chromosome Folds" (same link): https://claude.ai/artifact/7gx3z2cYc9fonshGQQmzb7
