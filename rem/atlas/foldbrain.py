@@ -84,8 +84,13 @@ def _load(name):
     sys.argv = argv; return m
 
 
+def where(cid):
+    """(folder, results file, fact type) of a claim; the whole-cell claims of wholelearn.py end in -W."""
+    return ("genewhole", "whole_tests.json", "wholelearn_test") if cid.startswith("NRN-") and cid.endswith("-W") else FILES[cid.split("-")[0]]
+
+
 def results(cid):
-    d, f, _ = FILES[cid.split("-")[0]]; return json.load(open(R("outputs", d, f)))[cid]
+    d, f, _ = where(cid); return json.load(open(R("outputs", d, f)))[cid]
 
 
 def passed(cid):
@@ -254,7 +259,7 @@ def build():
     def refs(claims):
         out = []
         for c in claims:
-            f = bank.facts("CLAIM-" + c, FILES[c.split("-")[0]][2])
+            f = bank.facts("CLAIM-" + c, where(c)[2])
             if f:
                 out.append(f[-1].ref)
         return tuple(out)

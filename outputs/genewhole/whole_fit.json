@@ -96,7 +96,8 @@
     "elsewhere": -0.000835461006890692
    },
    "gate": true,
-   "seconds": 83
+   "seconds": 83,
+   "done": "learnt"
   },
   "cell_gene_wakes": {
    "items": 5989,
@@ -191,7 +192,8 @@
    },
    "gate": false,
    "seconds": 31,
-   "closed": "a control of this lesson failed in the trial"
+   "closed": "a control of this lesson failed in the trial",
+   "done": "not taken to EXAM (trial on DEV)"
   },
   "cell_protein": {
    "items": 5181,
@@ -300,7 +302,8 @@
     "function": 0.0012041503542913334
    },
    "gate": true,
-   "seconds": 42
+   "seconds": 42,
+   "done": "learnt"
   },
   "cell_essential": {
    "items": 16859,
@@ -410,7 +413,8 @@
    },
    "gate": false,
    "seconds": 26,
-   "closed": "a control of this lesson failed in the trial"
+   "closed": "a control of this lesson failed in the trial",
+   "done": "not taken to EXAM (trial on DEV)"
   },
   "cell_ko_influence": {
    "items": 9351,
@@ -518,7 +522,8 @@
     "elsewhere": 0.001108723709154269
    },
    "gate": true,
-   "seconds": 24
+   "seconds": 24,
+   "done": "learnt"
   },
   "cell_rna_time": {
    "items": 6901,
@@ -636,7 +641,8 @@
     "elsewhere": -3.2311299988929676e-06
    },
    "gate": true,
-   "seconds": 81
+   "seconds": 81,
+   "done": "learnt"
   }
  }
 }
