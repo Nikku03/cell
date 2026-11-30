@@ -7210,3 +7210,19 @@ WHOLELEARN: the brain learns from the whole cell, not only from the DNA   (genew
     does a sleeping gene wake?    AUC 0.669 -> 0.716        NRN-WAKE2-W PASS (11 of 11 chromosomes; 2,576 genes)
     does the cell need the gene?  AUC 0.852 -> 0.897        NRN-ESS-W   PASS (11 of 11; 7,365 genes)
     Network NN-B9A4D0CD9D9B -> NN-936068DB1A09. All six whole-cell questions are now learnt.
+
+
+CELLLEARN: the whole cell at once -- what does the cell do when one gene is switched off?   (celllearn.py; 2026-11-30)
+  Asked by the user: "Ok what about overall cell not just chromosome?" (Chromosomes were only how genes were hidden
+  for a fair test; every question so far was about one gene. Here the answer is the whole cell.)
+  THE QUESTION: when a gene is knocked down in K562, how do all 8,248 measured genes change, and so all 998 processes
+  of the cell (Reactome)? 2,025 practice knockdowns, 1,589 held-out ones (each changes >= 50 genes).
+  GIVEN: before = the gene's start on the DNA and its RNA level; whole cell = + its 39 whole-cell facts, which machines
+  and processes it belongs to, and what the cell did when its partners were switched off. Plain weights, locked.
+                                       average knockdown   before    with the whole cell
+    all 8,248 genes (Pearson r)        0.198               0.194     0.206    NRN-CELL-G FAIL (+0.009, under the bar)
+    the cell's 998 processes           0.336               0.340     0.394    NRN-CELL-P PASS (+0.061, 11 of 11)
+  Controls held. What carries it (DEV): the gene's own facts; partners' responses and memberships add nothing on top.
+  Not written into the network: the rule committed before the test needs both claims to pass.
+  IN SIMPLE: the brain can now say which of the cell's processes go up or down when a gene is switched off, better than
+  before; gene by gene it is only a little better than "every knockdown looks alike", not enough to keep.

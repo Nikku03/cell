@@ -1,0 +1,10 @@
+{
+ "at": "2026-11-30T21:26:21Z",
+ "learnt": false,
+ "verdicts": {
+  "NRN-CELL-G": "FAIL",
+  "NRN-CELL-P": "PASS"
+ },
+ "network_before": "NN-936068DB1A09",
+ "network_after": "NN-936068DB1A09"
+}

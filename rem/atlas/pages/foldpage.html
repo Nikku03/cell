@@ -213,6 +213,10 @@ a{color:var(--blue)}
   <div class="charts" id="charts7"></div>
   <div class="tw panel"><table id="wholetable"><thead><tr><th>Question</th><th>Result</th><th>What happened</th></tr></thead><tbody></tbody></table></div>
   <p class="note" id="whole-note"></p>
+  <h3 class="sub">The whole cell at once</h3>
+  <p class="muted" id="cell-intro"></p>
+  <div class="charts" id="charts8"></div>
+  <p class="note" id="cell-note"></p>
 </section>
 
 <section aria-label="Evidence">
@@ -370,6 +374,7 @@ function fill(){DATA.charts.forEach(c=>chart(c));DATA.charts2.forEach(c=>(c.type
   tiles(DATA.steps,'#steps');tiles(DATA.esteps,'#esteps');DATA.charts3.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts3')));
   tiles(DATA.lsteps,'#lsteps');DATA.charts4.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts4')));$('#learn-intro').textContent=DATA.learn_intro;$('#learn-note').textContent=DATA.learn_note;
   const lt=$('#learntable tbody');DATA.lessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.result==='Learnt'?'pass':(r.result==='Waiting'?'muted':'fail'))+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;lt.appendChild(tr);});
+  DATA.charts8.forEach(c=>chart(c,$('#charts8')));$('#cell-intro').textContent=DATA.cell_intro;$('#cell-note').textContent=DATA.cell_note;
   tiles(DATA.wsteps,'#wsteps');DATA.charts7.forEach(c=>chart(c,$('#charts7')));$('#whole-intro').textContent=DATA.whole_intro;$('#whole-note').textContent=DATA.whole_note;
   const wt=$('#wholetable tbody');DATA.wlessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.result==='Learnt'?'pass':'muted')+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;wt.appendChild(tr);});
   tiles(DATA.fsteps,'#fsteps');DATA.charts6.forEach(c=>chart(c,$('#charts6')));$('#fluid-intro').textContent=DATA.fluid_intro;

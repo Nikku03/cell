@@ -327,3 +327,9 @@ In total, 44,082 facts and 16 layers were added.
 - **What carries it:** enhancer links and partners (gene on), a second RNA measurement and nuclear share (protein), complexes / partners and protein level (knockdown influence), gene length (RNA over time). Neurons add nothing on top.
 - **Network:** NN-C5AFF4C7F874 -> **NN-B9A4D0CD9D9B** (blocks `neuro.cell_*`). Files: `outputs/genewhole/` (fit, locks, tests, state); ledger note `WHOLELEARN-1`.
 - **Cycle 2 (stronger trial on all 11 DEV chromosomes; tied ranks in the planted answer):** NRN-WAKE2-W PASS (gene wakes, AUC 0.669 -> 0.716), NRN-ESS-W PASS (essential, 0.852 -> 0.897). Network -> **NN-936068DB1A09**; all six whole-cell lessons learnt. Ledger notes `WHOLELEARN-2`, `WHOLELEARN-2R`.
+
+
+## Celllearn: the whole cell at once (celllearn.py; 2026-11-30)
+
+- **Question:** when a gene is knocked down in K562 (Replogle 2022), how do all 8,248 measured genes and 998 Reactome processes respond? Before (start + RNA) vs with the whole cell (GENEWHOLE facts, memberships, partners' responses); tide + 50 patterns, ridge, locked. `python3 -I rem/atlas/celllearn.py build | fit | trial | lock | declare | test | write`.
+- **EXAM:** NRN-CELL-P PASS (processes r 0.340 -> 0.394); NRN-CELL-G FAIL (genes 0.194 -> 0.206, +0.009 under the bar). Not written into the network (rule: both must pass). Ledger note `CELLLEARN-1`; files `outputs/celllearn/`.
