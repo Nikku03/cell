@@ -7226,3 +7226,16 @@ CELLLEARN: the whole cell at once -- what does the cell do when one gene is swit
   Not written into the network: the rule committed before the test needs both claims to pass.
   IN SIMPLE: the brain can now say which of the cell's processes go up or down when a gene is switched off, better than
   before; gene by gene it is only a little better than "every knockdown looks alike", not enough to keep.
+
+  CYCLE 2 -- "do both"
+   (1) KEEP THE PROCESS SKILL. The held-out chromosomes had already been used for it, so the same frozen blocks got a
+       fresh test: the 126 switch-offs of genes on chromosome X, never used for anything before.
+       NRN-CELL-PX PASS: processes r 0.391 before -> 0.424 with the whole cell (average switch-off 0.376);
+       better for 79 of 126 (p 0.003); controls held. Written into the brain as cell.process_response;
+       network NN-936068DB1A09 -> NN-84538BC11C07; the brain's own copy reproduces the score exactly.
+   (2) WHY THE PARTNERS DID NOT HELP (practice data): one switch-off's measured response is mostly noise -- the same
+       switch-off measured in two experiments agrees at only r 0.23. Partners' responses carry a real but small shared
+       part (r 0.16-0.18 for partners in the same machine; less for pathways) and only 1 gene in 4 has such a partner.
+       Tried: cleaner answers (two measurements averaged), partners added directly -- gene-level gain +0.008 to +0.010
+       against +0.011 for the current design. Nothing better, so the gene-by-gene question was not tested again.
+       What would help: more repeat measurements of each switch-off (less noise), not a different way of using partners.

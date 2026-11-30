@@ -256,7 +256,7 @@ def build(out, g22dir=None):
         dict(title="The K562 block in other cell types", fmt="num", max=4, ref=1.0, refLabel="bar for 'better'",
              items=[dict(label=EC[k], v=100 * tc[k]["median_gain"], alt=not tc[k]["passed"]) for k in tc], note="Gain of the unchanged block over its own plain weights, in hundredths of the match score, on held-out chromosomes of each cell type."),
     ]
-    N3 = J("foldbrain", "neuro_fit3.json")["lessons"]; DR = J("foldbrain", "neuro_lock_drill.json"); NB = {x["name"]: x["neuro"] for x in J("foldbrain", "neuro_blocks.json")["blocks"]}; gv = lambda les: round(100 * N3[les]["fluid_vs"]["median_gain"], 2) + 0.0
+    N3 = J("foldbrain", "neuro_fit3.json")["lessons"]; DR = J("foldbrain", "neuro_lock_drill.json"); NB = {x["name"]: x["neuro"] for x in J("foldbrain", "neuro_blocks.json")["blocks"] if "neuro" in x}; gv = lambda les: round(100 * N3[les]["fluid_vs"]["median_gain"], 2) + 0.0
     dl = DR["lessons"]; tm = N3["copy_timing"]["inner_numbers"]; n3pass = sum(x["gate"] for x in N3.values())
     fsteps = [
         dict(k="While it learns", v="Every number is free", t="The brain's own weights under the neurons, the neurons' weights, and each neuron's inner settings (how fast it reacts, how fast it forgets) can all move. "
@@ -302,12 +302,19 @@ def build(out, g22dir=None):
     ]
     charts7 = [dict(title=q, fmt="num", max=1, items=[dict(label="What it saw before", v=WT[c]["median_before"], alt=True), dict(label="With the whole cell", v=WT[c]["median_whole"])],
                     note=f"{m} on held-out chromosomes (1 = perfect{', 0.5 = guessing' if m == 'AUC' else ', 0 = no relation'}). Before: " + {"cell_gene_on": "the gene's start on the DNA.", "cell_gene_wakes": "the gene's start on the DNA.", "cell_rna_time": "how strongly the gene is read at each time point."}.get(les, "the gene's start on the DNA and its RNA level.")) for les, c, q, m in wq]
-    CT = J("celllearn", "cell_tests.json"); cg, cp = CT["NRN-CELL-G"], CT["NRN-CELL-P"]
+    CT = J("celllearn", "cell_tests.json"); cg, cp = CT["NRN-CELL-G"], CT["NRN-CELL-P"]; cx = CT.get("NRN-CELL-PX")
     sim += [dict(q="Whole cell at once: switch a gene off -- which of the cell's processes go up or down? (K562)", verdict=v(cp), n=void(cp, f"{cp['median_before']:.3f} before, {cp['median_whole']:.3f} with the whole cell ({cp['knockdowns_scored']:,} knockdowns)")),
             dict(q="Whole cell at once: and every one of the 8,248 measured genes?", verdict=v(cg), n=void(cg, f"{cg['median_before']:.3f} before, {cg['median_whole']:.3f} with the whole cell; every knockdown alike: {cg['median_tide']:.3f}"))]
+    if cx:
+        sim += [dict(q="Whole cell at once, fresh test: the cell's processes after switching off genes on chromosome X (never used before)", verdict=v(cx),
+                     n=void(cx, f"{cx['median_before']:.3f} before, {cx['median_whole']:.3f} with the whole cell; better for {cx['better_in']} of {cx['knockdowns_scored']} switch-offs"))]
     charts8 = [dict(title=t, fmt="num", max=0.5, items=[dict(label="Every knockdown alike", v=r["median_tide"], alt=True), dict(label="What it saw before", v=r["median_before"], alt=True), dict(label="With the whole cell", v=r["median_whole"])],
                     note=f"Match between predicted and measured response (Pearson r) for {r['knockdowns_scored']:,} genes of held-out chromosomes. {'Passed: better on all 11.' if v(r) == 'PASS' else 'Not passed: the gain is under the bar of +0.01.'}")
                for t, r in (("The cell's 998 processes", cp), ("All 8,248 measured genes", cg))]
+    if cx:
+        charts8.insert(1, dict(title="Processes, fresh test on chromosome X", fmt="num", max=0.5, items=[dict(label="Every knockdown alike", v=cx["median_tide"], alt=True), dict(label="What it saw before", v=cx["median_before"], alt=True),
+                                                                                                        dict(label="With the whole cell", v=cx["median_whole"])],
+                               note=f"The same frozen weights on {cx['knockdowns_scored']} switch-offs of genes on chromosome X, never used before. Better for {cx['better_in']} of them. This skill is now part of the brain."))
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
     esteps = [
@@ -442,7 +449,8 @@ def build(out, g22dir=None):
                 cell_intro=("The questions above are about one gene at a time. This one is about the whole cell: when one gene is switched off, what happens to everything else? "
                             "The brain predicts the change of all 8,248 measured genes, and from them the change of the cell's 998 processes, for genes it never saw switched off."),
                 cell_note=("Knockdown data: Replogle et al. 2022 (K562, genome-wide). Only knockdowns that visibly change the cell are scored (at least 50 genes move). 'Every knockdown alike' is what you get by always "
-                           "predicting the average response. The block was not written into the brain: the rule set before the test needed both levels to pass."), wlessons=wlessons, fsteps=fsteps,
+                           "predicting the average response. The process skill was kept after a fresh test on chromosome X. Gene by gene it was not: one switch-off measured in two experiments agrees at only r 0.23, "
+                           "so single measurements are mostly noise. Using the responses of the gene's partners did not help either."), wlessons=wlessons, fsteps=fsteps,
                 whole_intro=("Until now the brain's questions about genes saw only the DNA: marks and methylation at the gene's start and how the DNA folds. The memory bank holds much more about the same cell. "
                              "We gave all of it to the brain, let it learn on practice chromosomes, froze its weights, and tested it once on genes it had never seen."),
                 whole_note=("Limits: one cell line (K562). 'Is a gene on' may see a faint trace of its answer through the enhancer-link map, which was built with expression data that includes K562. "

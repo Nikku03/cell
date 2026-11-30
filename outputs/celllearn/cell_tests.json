@@ -166,5 +166,58 @@
   },
   "bh_q": 0.0009765625,
   "counts_for_learning": true
+ },
+ "NRN-CELL-PX": {
+  "score": "Pearson r over processes, per knockdown",
+  "chromosome": "X",
+  "knockdowns_scored": 126,
+  "median_whole": 0.4239119732987632,
+  "median_before": 0.39057735461406295,
+  "median_tide": 0.37639748106886406,
+  "sign_p": 0.0027680125819489073,
+  "median_gain": 0.04619230739812746,
+  "better_in": 79,
+  "passed": true,
+  "genes_level": {
+   "median_whole": 0.21458273516800624,
+   "median_before": 0.1887171576659145
+  },
+  "control_detail": {
+   "shuffled": {
+    "sign_p": 0.535470156684102,
+    "median_gain": 0.00041094633239496456,
+    "better_in": 63,
+    "knockdowns": 126,
+    "passed": false
+   },
+   "planted": {
+    "sign_p": 3.0361338783630134e-14,
+    "median_gain": 0.21914699542643107,
+    "better_in": 104,
+    "knockdowns": 126,
+    "passed": true
+   }
+  },
+  "locked": {
+   "before": "ce4c16f6d466dedf",
+   "whole": "3ec158ab6c3517e5",
+   "shuffled": "ab4188586c9d71de",
+   "planted_before": "1d2668484613bd77",
+   "planted_whole": "3a86eefb73ce0fdd",
+   "file": "beb9b31da7602939"
+  },
+  "training_library_loaded_in_test": false,
+  "controls": {
+   "negative_passed": false,
+   "planted_passed": true,
+   "ok": true
+  },
+  "gate": {
+   "real": true,
+   "controls_ok": true,
+   "verdict": "PASS"
+  },
+  "bh_q": 0.0027680125819489073,
+  "counts_for_learning": true
  }
 }
