@@ -90,8 +90,9 @@ SRC = {   # key: name, url, licence (local_only: kept out of git, results from i
     "traitgym": ("TraitGym (Benegas et al. 2025)", "https://huggingface.co/datasets/songlab/TraitGym", "see source"),
     "encode_re2g": ("ENCODE-rE2G CRISPRi enhancer-gene benchmarks (EngreitzLab/CRISPR_comparison)", "https://github.com/EngreitzLab/CRISPR_comparison", "MIT"),
     "e2gmap": ("e2gmap.py use-3 switch-to-gene map (this repository)", "rem/atlas/e2gmap.py", "derived"),
+    "genewhole": ("genewhole.py: the whole K562 cell gene by gene, built from the bank's layers (this repository)", "rem/atlas/genewhole.py", "derived; local only (some inputs have no licence)"),
 }
-LOCAL_ONLY = {"crispyx", "tahoe", "archs4", "traitgym"}
+LOCAL_ONLY = {"crispyx", "tahoe", "archs4", "traitgym", "genewhole"}
 SCREENS = {  # record screen key -> layer name, cell type, design, source
     "A": ("KO_K562_GW", "K562", "genome-wide (TRAIN/TEST split)", "replogle2022"), "B": ("KO_K562_ESS", "K562", "essential", "replogle2022"),
     "C": ("KO_RPE1", "RPE1", "essential", "replogle2022"), "D": ("KO_HEPG2", "HepG2", "essential", "nadig2025"),

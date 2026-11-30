@@ -285,7 +285,7 @@ def flat_block(block):
                 add(f"net{i}.{k}", m[k])
         if "skip" in m:
             add(f"net{i}.skip.coef", m["skip"]["coef"]); add(f"net{i}.skip.intercept", m["skip"]["intercept"])
-    for k in ("x_mean", "x_sd", "y_mean", "y_sd"):
+    for k in ("x_mean", "x_sd", "y_mean", "y_sd", "fill"):
         if k in block:
             add(k, block[k])
     return names, vals

@@ -181,7 +181,10 @@ class FoldBrain:
     def neuro(self, lesson, X):
         """a block of neurons (He et al. 2024) trained by the hybrid learner: raw inputs (items x time points x inputs) -> answer.
         Runs on numpy alone (neurocell.run_block); for a yes / no lesson the answer is a score, higher = yes."""
-        b = next(b for b in self.blocks if b["name"] == "neuro." + lesson); X = np.asarray(X, float); return _load("neurocell").run_block(b["neuro"], X[:, None, :] if X.ndim == 2 else X)
+        b = next(b for b in self.blocks if b["name"] == "neuro." + lesson); X = np.asarray(X, float); X = X[:, None, :] if X.ndim == 2 else X
+        if "fill" in b["neuro"]:                            # a whole-cell block: a value the bank has not measured is replaced by the median it was trained with
+            X = np.where(np.isfinite(X), X, np.asarray(b["neuro"]["fill"], float)[None, None, :])
+        return _load("neurocell").run_block(b["neuro"], X)
 
     def neuron_blocks(self):
         return [b["name"][6:] for b in self.blocks if b["name"].startswith("neuro.")]
