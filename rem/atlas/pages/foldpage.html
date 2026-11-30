@@ -19,6 +19,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16p
 h1{font-size:clamp(28px,5vw,42px);line-height:1.1;font-weight:600;margin:0;text-wrap:balance;letter-spacing:-0.01em}
 h2{font-size:22px;font-weight:600;margin:0 0 4px;text-wrap:balance}
 h3{font-size:15px;font-weight:600;margin:0}
+h3.sub{font-size:17px;margin:28px 0 6px}
 p{margin:0;max-width:68ch}
 .lede{font-size:18px;color:var(--ink)}
 .muted{color:var(--ink2)} .small{font-size:13.5px}
@@ -199,6 +200,10 @@ a{color:var(--blue)}
   <div class="tw panel"><table id="hybtable"><thead><tr><th>Question from the memory bank</th><th>Result</th><th>What happened</th></tr></thead><tbody></tbody></table></div>
   <div class="charts" id="charts5"></div>
   <p class="note" id="hyb-note"></p>
+  <h3 class="sub">Fluid while it learns, locked for the test</h3>
+  <p class="muted" id="fluid-intro"></p>
+  <div class="steps" id="fsteps"></div>
+  <div class="charts" id="charts6"></div>
 </section>
 
 <section aria-label="Evidence">
@@ -356,6 +361,7 @@ function fill(){DATA.charts.forEach(c=>chart(c));DATA.charts2.forEach(c=>(c.type
   tiles(DATA.steps,'#steps');tiles(DATA.esteps,'#esteps');DATA.charts3.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts3')));
   tiles(DATA.lsteps,'#lsteps');DATA.charts4.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts4')));$('#learn-intro').textContent=DATA.learn_intro;$('#learn-note').textContent=DATA.learn_note;
   const lt=$('#learntable tbody');DATA.lessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.result==='Learnt'?'pass':(r.result==='Waiting'?'muted':'fail'))+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;lt.appendChild(tr);});
+  tiles(DATA.fsteps,'#fsteps');DATA.charts6.forEach(c=>chart(c,$('#charts6')));$('#fluid-intro').textContent=DATA.fluid_intro;
   tiles(DATA.hsteps,'#hsteps');DATA.charts5.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts5')));$('#hyb-intro').textContent=DATA.hyb_intro;$('#hyb-note').textContent=DATA.hyb_note;
   const ht=$('#hybtable tbody');DATA.hlessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(/^(Learnt|Held)/.test(r.result)?'pass':'muted')+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;ht.appendChild(tr);});
   $('#epi-intro').textContent=DATA.epi_intro;$('#epi-note').textContent=DATA.epi_note;$('#rule5-b').textContent=DATA.rule5[0];$('#rule5-t').textContent=DATA.rule5[1];

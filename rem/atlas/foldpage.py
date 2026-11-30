@@ -256,6 +256,27 @@ def build(out, g22dir=None):
         dict(title="The K562 block in other cell types", fmt="num", max=4, ref=1.0, refLabel="bar for 'better'",
              items=[dict(label=EC[k], v=100 * tc[k]["median_gain"], alt=not tc[k]["passed"]) for k in tc], note="Gain of the unchanged block over its own plain weights, in hundredths of the match score, on held-out chromosomes of each cell type."),
     ]
+    N3 = J("foldbrain", "neuro_fit3.json")["lessons"]; DR = J("foldbrain", "neuro_lock_drill.json"); NB = {x["name"]: x["neuro"] for x in J("foldbrain", "neuro_blocks.json")["blocks"]}; gv = lambda les: round(100 * N3[les]["fluid_vs"]["median_gain"], 2) + 0.0
+    dl = DR["lessons"]; tm = N3["copy_timing"]["inner_numbers"]; n3pass = sum(x["gate"] for x in N3.values())
+    fsteps = [
+        dict(k="While it learns", v="Every number is free", t="The brain's own weights under the neurons, the neurons' weights, and each neuron's inner settings (how fast it reacts, how fast it forgets) can all move. "
+                                                             "Training goes on until the block stops getting better, not for a set time."),
+        dict(k="Before a test", v="Frozen and named", t=f"A block that passes practice is trained once, frozen, and named by a fingerprint of its numbers. The test only runs the frozen numbers. "
+                                                         f"In a dry run a block changed by one millionth was {'refused' if DR['tamper_check']['refused'] else 'NOT refused'}."),
+        dict(k="What it gave", v=f"{n3pass} of 10 lessons passed practice", t="Letting more numbers move did not make the brain learn more. Nothing new went to a final test; the two blocks kept earlier stay, now with a fingerprint each "
+                                                                              f"({NB['neuro.copy_timing']['locked_sha'][:8]}, {NB['neuro.zone']['locked_sha'][:8]})."),
+    ]
+    charts6 = [
+        dict(title="Fluid weights on practice chromosomes: gain", fmt="num", max=2, ref=1.0, refLabel="bar for 'better'",
+             items=[dict(label="Is a gene on? (over plain weights)", v=gv("gene_on"), alt=True), dict(label="Stop sign in use? (over plain weights)", v=gv("sign_in_use"), alt=True),
+                    dict(label="Large zones (over the kept design)", v=gv("zone"), alt=True), dict(label="Copy timing (over the kept design)", v=gv("copy_timing"), alt=True),
+                    dict(label="RNA over time, K562 (over plain weights)", v=gv("rna_k562"), alt=True)],
+             note="Gain of the fluid block in hundredths of the match score, on practice chromosomes it was not trained on. None reaches the bar, so none was frozen for a final test."),
+        dict(title="The lock, tried out on practice chromosomes", fmt="num", max=1,
+             items=[dict(label="Copy timing: weights alone", v=dl["copy_timing"]["plain"], alt=True), dict(label="Copy timing: frozen block", v=dl["copy_timing"]["locked_fluid_block"]),
+                    dict(label="Zones: weights alone", v=dl["zone"]["plain"], alt=True), dict(label="Zones: frozen block", v=dl["zone"]["locked_fluid_block"])],
+             note=f"Blocks trained on six practice chromosomes, frozen, then only run on five others. Running took {dl['copy_timing']['seconds_to_run']} second and no training code was loaded. Not a final test."),
+    ]
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
     esteps = [
@@ -386,7 +407,9 @@ def build(out, g22dir=None):
               trace("HCT116, motor destroyed", "hct116_34_auxin", "hct116", D3["r_auxin"], 34.6)]
     kap = g23["reported"]["strengths"]
     fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, hlessons=hlessons, hsteps=hsteps, lessons=lessons, lsteps=lsteps,
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, fsteps=fsteps, hlessons=hlessons, hsteps=hsteps,
+                fluid_intro=("A later change to how the hybrid learns. Before, some numbers could never move: the brain's own weights under the neurons, and each neuron's inner settings. Now everything is free while a block learns, "
+                             "and frozen before it is tested. All ten questions were tried again this way."), lessons=lessons, lsteps=lsteps,
                 hyb_intro=("A 2024 paper argues that a few neurons with an inner state can do the work of many simple ones. We gave the brain such neurons. A small layer of them sits on top of the brain's own weights and learns "
                            "only what those weights miss. The learner took ten questions from the memory bank, where both the inputs and the true answers are stored, and ran each through the same loop: try, predict, test, write."),
                 hyb_note=("Limits: one small layer of 16 neurons, no search over sizes. In the version of the neuron used in the paper's image networks the inner gates stay shut for the short time a network runs; "
