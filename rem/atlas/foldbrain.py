@@ -86,6 +86,8 @@ def _load(name):
 
 def where(cid):
     """(folder, results file, fact type) of a claim; the whole-cell claims of wholelearn.py end in -W."""
+    if cid.startswith("NRN-CELLF-"):
+        return ("cellfluid", "fluid_tests.json", "cellfluid_test")
     if cid.startswith("NRN-CELL-"):
         return ("celllearn", "cell_tests.json", "celllearn_test")
     return ("genewhole", "whole_tests.json", "wholelearn_test") if cid.startswith("NRN-") and cid.endswith("-W") else FILES[cid.split("-")[0]]

@@ -107,7 +107,7 @@ def make_net(kind, F, H, O, K, seed, fluid=None):
             if kind == "lif" and self.fluid:
                 self.decay = nn.Parameter(torch.full((H,), LIF_C["decay"])); self.thresh = nn.Parameter(torch.full((H,), LIF_C["thresh"]))
             if self.fluid:
-                self.lag = bool(fluid["lag"]); self.skip_w = nn.Parameter(torch.tensor(np.asarray(fluid["coef"]), dtype=torch.float32)); self.skip_b = nn.Parameter(torch.tensor(np.asarray(fluid["intercept"]), dtype=torch.float32))
+                self.lag = bool(fluid["lag"]); self.multi = bool(fluid.get("multi")); self.skip_w = nn.Parameter(torch.tensor(np.asarray(fluid["coef"]), dtype=torch.float32)); self.skip_b = nn.Parameter(torch.tensor(np.asarray(fluid["intercept"]), dtype=torch.float32))
                 self.clamp()
 
         def clamp(self):
@@ -121,6 +121,8 @@ def make_net(kind, F, H, O, K, seed, fluid=None):
             if self.lag:
                 prev = torch.cat([torch.zeros_like(x[:, :1]), x[:, :-1]], 1); cm = torch.cumsum(x, 1) / torch.arange(1, x.shape[1] + 1, dtype=x.dtype)[None, :, None]
                 return (torch.einsum("ntf,tf->nt", torch.cat([x, prev, cm], 2), self.skip_w) + self.skip_b)[:, :, None]
+            if self.multi:                                  # several answers at once (e.g. the 50 response patterns of the whole cell): coef (inputs x answers)
+                return x @ self.skip_w + self.skip_b
             return (x @ self.skip_w[0] + self.skip_b[0])[:, :, None]
 
         def layer(self, x, peak=None):
@@ -216,7 +218,7 @@ def export(net):
     sd = {k: v.numpy().astype(float) for k, v in net.state_dict().items()}
     m = dict(kind=net.kind, K=net.K, H=net.H, fc_w=sd["fc.weight"].tolist(), fc_b=sd["fc.bias"].tolist(), out_w=sd["out.weight"].tolist(), out_b=sd["out.bias"].tolist(), **({"rates": sd["rates"].tolist(), "dts": sd["dts"].tolist()} if net.kind in HHS else {}))
     if net.fluid:
-        m.update(fluid=True, skip=dict(lag=net.lag, coef=sd["skip_w"].tolist(), intercept=sd["skip_b"].tolist()), **({"decay": sd["decay"].tolist(), "thresh": sd["thresh"].tolist()} if net.kind == "lif" else {}))
+        m.update(fluid=True, skip=dict(lag=net.lag, multi=net.multi, coef=sd["skip_w"].tolist(), intercept=sd["skip_b"].tolist()), **({"decay": sd["decay"].tolist(), "thresh": sd["thresh"].tolist()} if net.kind == "lif" else {}))
     return m
 
 
@@ -253,6 +255,8 @@ def lag(Z):
 def plain_np(p, Z):
     """a plain weighted sum: Z (N, T, F) standardised -> (N, T, 1)."""
     C, b = np.asarray(p["coef"], float), np.asarray(p["intercept"], float)
+    if p.get("multi"):
+        return Z.astype(float) @ C + b
     return ((np.einsum("ntf,tf->nt", lag(Z.astype(float)), C) + b) if p["lag"] else (Z.astype(float) @ C[0] + b[0]))[:, :, None]
 
 
