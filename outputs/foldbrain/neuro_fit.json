@@ -835,6 +835,34 @@
    "gate": false,
    "seconds": 76,
    "done": "not taken to EXAM in cycle 1 (gate on DEV)"
+  },
+  "copy_timing_other_cells": {
+   "asked": "when is a 100 kb stretch copied in GM12878, IMR-90, HepG2?",
+   "given": "the K562-trained block neuro.copy_timing, unchanged, on that cell type's seven tracks",
+   "dev": {
+    "gm12878": {
+     "hybrid": 0.8556048335010261,
+     "plain": 0.8373273130815789,
+     "gain": 0.014262273042524365
+    },
+    "imr90": {
+     "hybrid": 0.8642108842263005,
+     "plain": 0.8189425449518134,
+     "gain": 0.03766185943277567
+    },
+    "hepg2": {
+     "hybrid": 0.8852632964292312,
+     "plain": 0.8811163229687209,
+     "gain": 0.00462557459453572
+    }
+   },
+   "dev_cell_types_better": 2,
+   "gate": true,
+   "trial_controls_ok": true,
+   "layer_facts": [
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8"
+   ]
   }
  },
  "paper_claims_closed": []
