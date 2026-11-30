@@ -570,7 +570,7 @@ def inside():
         A = np.c_[np.ones(len(c)), z, np.stack([terms[k] for k in chosen], 1)]; w = np.linalg.lstsq(A, c, rcond=None)[0][-3:]
         prof = {}
         for i, n in enumerate(names):                      # the answer along one input (five equal groups of the DEV items): plain sum and hybrid
-            q = np.quantile(z[:, i], [0.2, 0.4, 0.6, 0.8]); g = np.digitize(z[:, i], q); prof[n] = dict(plain=[float(pl[g == k].mean()) for k in range(5)], hybrid=[float((pl + c)[g == k].mean()) for k in range(5)], truth=[float(tab["Y"][d][g == k].mean()) for k in range(5)])
+            g = np.argsort(np.argsort(z[:, i], kind="stable"), kind="stable") * 5 // len(c); prof[n] = dict(plain=[float(pl[g == k].mean()) for k in range(5)], hybrid=[float((pl + c)[g == k].mean()) for k in range(5)], truth=[float(tab["Y"][d][g == k].mean()) for k in range(5)])
         out[les] = dict(items=int(len(d)), spread_of_answer=float(np.std(pl + c)), spread_of_correction=float(np.std(c)), share_of_correction_straight_line=float(base), share_with_three_curved_terms=float(r2([terms[k] for k in chosen])),
                         curved_terms=[dict(term=k, weight=float(x)) for k, x in zip(chosen, w)], along_each_input=prof)
     json.dump(out, open(os.path.join(OUT, "neuro_inside.json"), "w"), indent=1); print(json.dumps({k: {x: y for x, y in v.items() if x != "along_each_input"} for k, v in out.items()}, indent=1))
