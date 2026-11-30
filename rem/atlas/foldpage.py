@@ -279,7 +279,9 @@ def build(out, g22dir=None):
     ]
     WT = J("genewhole", "whole_tests.json"); WF = J("genewhole", "whole_fit.json")["lessons"]; WS = J("genewhole", "whole_state.json")
     wq = [("cell_gene_on", "NRN-ON2-W", "Is a gene on?", "AUC"), ("cell_protein", "NRN-PROT-W", "How much protein does the cell make?", "Spearman"),
-          ("cell_ko_influence", "NRN-KOI-W", "How much does knocking the gene down change the cell?", "Spearman"), ("cell_rna_time", "NRN-RNAT2-W", "A gene's RNA over 72 hours after a signal", "Spearman")]
+          ("cell_ko_influence", "NRN-KOI-W", "How much does knocking the gene down change the cell?", "Spearman"), ("cell_rna_time", "NRN-RNAT2-W", "A gene's RNA over 72 hours after a signal", "Spearman"),
+          ("cell_gene_wakes", "NRN-WAKE2-W", "Does a sleeping gene wake after a signal?", "AUC"), ("cell_essential", "NRN-ESS-W", "Does the cell need the gene to grow?", "AUC")]
+    wq = [x for x in wq if x[1] in WT]
     up = lambda r: sum(r["per_chromosome"]["whole"][c] > r["per_chromosome"]["before"][c] for c in r["per_chromosome"]["whole"])
     sim += [dict(q=f"Whole cell: {q} (K562)", verdict=v(WT[c]), n=void(WT[c], f"{WT[c]['median_before']:.3f} before, {WT[c]['median_whole']:.3f} with the whole cell (better on {up(WT[c])} of 11 chromosomes)")) for les, c, q, m in wq]
     nice = dict(gene_body="gene length", rna="RNA (second measurement, nuclear share)", protein="protein level", function="growth need, knockdown effects", switches="enhancer links, regulators",
@@ -288,17 +290,18 @@ def build(out, g22dir=None):
     def top(les, n=2):
         a = WF[les]["each_group_added_alone"]; return ", ".join(nice[g] for g in sorted(a, key=a.get, reverse=True)[:n])
     wlessons = [dict(lesson=q, result="Learnt", what=f"{WT[c]['median_before']:.2f} before, {WT[c]['median_whole']:.2f} with the whole cell; better on {up(WT[c])} of 11 held-out chromosomes. What helped most: {top(les)}.") for les, c, q, m in wq]
-    wlessons += [dict(lesson="Does a sleeping gene wake after a signal?", result="Waiting", what=f"Better on practice data ({WF['cell_gene_wakes']['dev_median']['before']:.2f} to {WF['cell_gene_wakes']['dev_median']['whole']:.2f}), but its safety check "
-                      "found a planted signal on only 3 of 5 trial chromosomes. Only 1 gene in 10 says yes; five chromosomes are too few. Not tested yet."),
-                 dict(lesson="Does the cell need the gene to grow?", result="Waiting", what=f"Same: {WF['cell_essential']['dev_median']['before']:.2f} to {WF['cell_essential']['dev_median']['whole']:.2f} on practice data; the safety check was too weak "
+    wlessons += [] if "NRN-WAKE2-W" in WT else [dict(lesson="Does a sleeping gene wake after a signal?", result="Waiting", what=f"Better on practice data ({WF['cell_gene_wakes']['dev_median']['before']:.2f} to {WF['cell_gene_wakes']['dev_median']['whole']:.2f}), but its safety check "
+                      "found a planted signal on only 3 of 5 trial chromosomes. Only 1 gene in 10 says yes; five chromosomes are too few. Not tested yet.")]
+    wlessons += [] if "NRN-ESS-W" in WT else [dict(lesson="Does the cell need the gene to grow?", result="Waiting", what=f"Same: {WF['cell_essential']['dev_median']['before']:.2f} to {WF['cell_essential']['dev_median']['whole']:.2f} on practice data; the safety check was too weak "
                       "on five chromosomes. Not tested yet.")]
     wsteps = [
         dict(k="What was added", v="43 facts per gene", t="From 18 datasets in the memory bank: RNA, protein, whether the cell needs the gene, what a knockdown does, enhancer links, partners and machines, where in the cell the protein sits."),
-        dict(k="Final test", v=f"{sum(v(WT[c]) == 'PASS' for _, c, _, _ in wq)} of 4 better", t="On genes of held-out chromosomes, with weights frozen before the test. Two more questions wait for a stronger safety check."),
+        dict(k="Final test", v=f"{sum(v(WT[c]) == 'PASS' for _, c, _, _ in wq)} of {len(wq)} better", t="On genes of held-out chromosomes, with weights frozen before the test. The two questions where only 1 gene in 10 says yes "
+             "first got a stronger safety check (all 11 practice chromosomes instead of 5)."),
         dict(k="What did the work", v="The data, not the neurons", t=f"On top of the brain's plain weights the neurons added almost nothing here. The network is now {(WS['cycles'][-1] if 'cycles' in WS else WS)['network_after']}."),
     ]
     charts7 = [dict(title=q, fmt="num", max=1, items=[dict(label="What it saw before", v=WT[c]["median_before"], alt=True), dict(label="With the whole cell", v=WT[c]["median_whole"])],
-                    note=f"{m} on held-out chromosomes (1 = perfect{', 0.5 = guessing' if m == 'AUC' else ', 0 = no relation'}). Before: " + {"cell_gene_on": "the gene's start on the DNA.", "cell_rna_time": "how strongly the gene is read at each time point."}.get(les, "the gene's start on the DNA and its RNA level.")) for les, c, q, m in wq]
+                    note=f"{m} on held-out chromosomes (1 = perfect{', 0.5 = guessing' if m == 'AUC' else ', 0 = no relation'}). Before: " + {"cell_gene_on": "the gene's start on the DNA.", "cell_gene_wakes": "the gene's start on the DNA.", "cell_rna_time": "how strongly the gene is read at each time point."}.get(les, "the gene's start on the DNA and its RNA level.")) for les, c, q, m in wq]
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
     esteps = [

@@ -7201,3 +7201,12 @@ WHOLELEARN: the brain learns from the whole cell, not only from the DNA   (genew
     with other splits. Two questions wait: their planted check needs more than five chromosomes in the trial.
   IN SIMPLE: giving the brain the rest of the cell (proteins, partners, machines, knockdown effects, enhancer links)
   made it better at four of four questions on genes it had never seen. The new data did the work; the neurons did not.
+
+  CYCLE 2 -- the two waiting questions, with a stronger safety check
+    The trial now uses all 11 practice chromosomes (two halves, each checked by the other) instead of 5, and in the
+    planted answer yes / no ties share one rank. Stated and committed before running (ledger note WHOLELEARN-2).
+    Trial: both safety checks behave (shuffled: no gain; planted signal found, p 0.006 and 0.0005).
+    EXAM, once, locked weights:
+    does a sleeping gene wake?    AUC 0.669 -> 0.716        NRN-WAKE2-W PASS (11 of 11 chromosomes; 2,576 genes)
+    does the cell need the gene?  AUC 0.852 -> 0.897        NRN-ESS-W   PASS (11 of 11; 7,365 genes)
+    Network NN-B9A4D0CD9D9B -> NN-936068DB1A09. All six whole-cell questions are now learnt.

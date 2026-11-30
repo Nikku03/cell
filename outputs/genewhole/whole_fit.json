@@ -216,7 +216,8 @@
       "sign_p": 0.005859375
      }
     }
-   }
+   },
+   "done": "learnt"
   },
   "cell_protein": {
    "items": 5181,
@@ -460,7 +461,8 @@
       "sign_p": 0.00048828125
      }
     }
-   }
+   },
+   "done": "learnt"
   },
   "cell_ko_influence": {
    "items": 9351,
