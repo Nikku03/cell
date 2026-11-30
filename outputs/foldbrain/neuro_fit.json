@@ -862,7 +862,8 @@
    "layer_facts": [
     "LAYER-EPI_ENCODE/81a1ea4e92593189f43c",
     "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8"
-   ]
+   ],
+   "done": "held on EXAM in cycle 2"
   }
  },
  "paper_claims_closed": []

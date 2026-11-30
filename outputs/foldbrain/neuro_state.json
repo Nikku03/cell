@@ -66,10 +66,26 @@
     "NRN-COPY-A": "PASS",
     "NRN-ZONE-A": "PASS"
    }
+  },
+  {
+   "cycle": 2,
+   "at": "2026-11-30T09:02:01Z",
+   "learnt": [],
+   "failed": [],
+   "held_in_other_cells": [
+    "copy_timing"
+   ],
+   "waiting": {},
+   "network_before": "NN-C5AFF4C7F874",
+   "network_after": "NN-C5AFF4C7F874",
+   "verdicts": {
+    "NRN-COPY-T": "PASS"
+   }
   }
  ],
  "exam_uses": {
   "K562 copy timing (100 kb)": 1,
-  "K562 large zones (100 kb)": 1
+  "K562 large zones (100 kb)": 1,
+  "GM12878 / IMR-90 / HepG2 copy timing (100 kb)": 1
  }
 }

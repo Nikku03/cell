@@ -354,5 +354,50 @@
   },
   "bh_q": 0.005859375,
   "counts_for_learning": true
+ },
+ "NRN-COPY-T": {
+  "lesson": "copy_timing_other_cells",
+  "cells": {
+   "gm12878": {
+    "median_hybrid": 0.8612383987862913,
+    "median_plain": 0.8468159432114011,
+    "sign_p": 0.00048828125,
+    "median_gain": 0.012672011474642253,
+    "passed": true
+   },
+   "imr90": {
+    "median_hybrid": 0.8611784698956033,
+    "median_plain": 0.8292450654267404,
+    "sign_p": 0.00048828125,
+    "median_gain": 0.03364202935525529,
+    "passed": true
+   },
+   "hepg2": {
+    "median_hybrid": 0.8659756888638384,
+    "median_plain": 0.8610583956223784,
+    "sign_p": 0.005859375,
+    "median_gain": 0.004800955096826542,
+    "passed": false
+   }
+  },
+  "cell_types_better": 2,
+  "passed": true,
+  "p_second_best": 0.00048828125,
+  "control_detail": {
+   "moved_tracks_pass_in": 0,
+   "planted_pass_in": 3
+  },
+  "controls": {
+   "negative_passed": false,
+   "planted_passed": true,
+   "ok": true
+  },
+  "gate": {
+   "real": true,
+   "controls_ok": true,
+   "verdict": "PASS"
+  },
+  "bh_q": 0.00048828125,
+  "counts_for_learning": true
  }
 }
