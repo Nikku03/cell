@@ -39,6 +39,20 @@ its own slowly growing pull towards 'on' and its own rate of forgetting. A full 
 voltage-dependent gates (the paper's simulation files) needs thousands of steps per spike and is not what the paper's
 learning networks use; it is not used here either.
 
+FLUID UNTIL IT HAS LEARNT, LOCKED FOR THE TEST (asked by the user: "Also make weights fluid unit it learns and lock for
+test"). In the first hybrid some numbers could never move: the plain weights under the neurons, and the neuron's own
+inner numbers (the paper's code sets them `learnable = False`). In a FLUID block every number may move while it learns:
+  the plain weights (they start at the fitted plain answer and are then trained together with the neurons),
+  the neurons' input and output weights,
+  the neuron's inner numbers -- hh / hh2: the six gate rates and the time step dt of every neuron (kept within
+  0..1 and 0.0001..0.5); lif: every neuron's own leak (0..1) and threshold (0.01..5).
+The conductances and resting voltages of the HH equations stay as the paper has them. Training goes on until the
+block has stopped learning: the data are passed in small batches (1,024 items), validation is checked after every pass,
+and training stops when 15 passes in a row brought no better validation loss (safety cap 300 passes). The frozen
+comparison blocks of that cycle are trained on the same schedule, so the only difference is which numbers may move.
+Then the block is LOCKED: `block_sha` names its numbers; a test runs the locked numbers with numpy only
+(`run_block`) and refuses a block whose numbers no longer match its name. No training code runs in a test.
+
 `forward_np` runs a stored block with numpy only (the brain does not need torch to use what was learnt).
 """
 
@@ -52,6 +66,9 @@ LIF_C = dict(decay=0.2, thresh=0.3, lens=0.5)
 K_STATIC, K_TIME = 15, 5                                # steps an input is held: one input (the paper's 15), each time point of a course
 LRS = (0.003, 0.01, 0.03)
 EPOCHS, EVERY, PATIENCE, VAL = 300, 10, 60, 0.15
+BATCH, PASSES, PATIENCE_PASSES = 1024, 300, 15           # 'until it has learnt': small batches, stop after 15 passes without a better validation loss
+BOUNDS = dict(rates=(0.0, 1.0), dts=(1e-4, 0.5), decay=(0.0, 1.0), thresh=(0.01, 5.0))   # where a neuron's inner numbers may go while fluid
+V_CLIP = 1e3                                            # the paper's v_min, v_max
 
 
 def _torch():
@@ -73,17 +90,38 @@ def _spike_fn():
     return Spike.apply
 
 
-def make_net(kind, F, H, O, K, seed):
+def make_net(kind, F, H, O, K, seed, fluid=None):
+    """fluid: None (the neuron's inner numbers are fixed, the plain answer is outside the net) or dict(coef, intercept, lag) = the plain
+    weights the block starts from; then they, and the neuron's inner numbers, are trainable too."""
     torch = _torch(); nn = torch.nn; spike = _spike_fn(); gen = torch.Generator().manual_seed(seed); torch.manual_seed(seed)
 
     class Net(nn.Module):
         def __init__(self):
-            super().__init__(); self.kind, self.K, self.H = kind, K, H; self.fc = nn.Linear(F, H); self.out = nn.Linear(H, O)
+            super().__init__(); self.kind, self.K, self.H, self.fluid = kind, K, H, fluid is not None; self.fc = nn.Linear(F, H); self.out = nn.Linear(H, O)
+            keep = (lambda n, t: setattr(self, n, nn.Parameter(t))) if self.fluid else self.register_buffer
             if kind == "hh":
-                self.fc.weight.data *= HH_C["w_scale"]; self.register_buffer("rates", HH_C["rate_scale"] * torch.rand(6, H, generator=gen)); self.register_buffer("dts", torch.full((H,), HH_C["dt"]))
+                self.fc.weight.data *= HH_C["w_scale"]; keep("rates", HH_C["rate_scale"] * torch.rand(6, H, generator=gen)); keep("dts", torch.full((H,), HH_C["dt"]))
             if kind == "hh2":
                 nn.init.xavier_uniform_(self.fc.weight, gain=1); nn.init.constant_(self.fc.bias, 0)
-                self.register_buffer("dts", HH2_C["dt"] * torch.rand(H, generator=gen)); self.register_buffer("rates", HH2_C["rate_scale"] * torch.rand(6, H, generator=gen))
+                keep("dts", HH2_C["dt"] * torch.rand(H, generator=gen)); keep("rates", HH2_C["rate_scale"] * torch.rand(6, H, generator=gen))
+            if kind == "lif" and self.fluid:
+                self.decay = nn.Parameter(torch.full((H,), LIF_C["decay"])); self.thresh = nn.Parameter(torch.full((H,), LIF_C["thresh"]))
+            if self.fluid:
+                self.lag = bool(fluid["lag"]); self.skip_w = nn.Parameter(torch.tensor(np.asarray(fluid["coef"]), dtype=torch.float32)); self.skip_b = nn.Parameter(torch.tensor(np.asarray(fluid["intercept"]), dtype=torch.float32))
+                self.clamp()
+
+        def clamp(self):
+            with torch.no_grad():
+                for n, (lo, hi) in BOUNDS.items():
+                    if hasattr(self, n):
+                        getattr(self, n).clamp_(lo, hi)
+
+        def skip(self, x):
+            """the plain weighted sum inside a fluid block: x (N, T, F) -> (N, T, 1)."""
+            if self.lag:
+                prev = torch.cat([torch.zeros_like(x[:, :1]), x[:, :-1]], 1); cm = torch.cumsum(x, 1) / torch.arange(1, x.shape[1] + 1, dtype=x.dtype)[None, :, None]
+                return (torch.einsum("ntf,tf->nt", torch.cat([x, prev, cm], 2), self.skip_w) + self.skip_b)[:, :, None]
+            return (x @ self.skip_w[0] + self.skip_b[0])[:, :, None]
 
         def layer(self, x, peak=None):
             """x (N, T, F) -> share of the K steps each unit was on, per time point (N, T, H)."""
@@ -91,11 +129,11 @@ def make_net(kind, F, H, O, K, seed):
             if self.kind == "ann":
                 return torch.tanh(cur)
             if self.kind == "lif":
-                mem = torch.zeros(N, self.H); s = torch.zeros(N, self.H)
+                mem = torch.zeros(N, self.H); s = torch.zeros(N, self.H); dec, thr = (self.decay, self.thresh) if self.fluid else (LIF_C["decay"], LIF_C["thresh"])
                 for t in range(T):
                     acc = 0
                     for _ in range(self.K):
-                        mem = mem * LIF_C["decay"] * (1 - s) + cur[:, t]; s = spike(mem - LIF_C["thresh"], LIF_C["lens"]); acc = acc + s
+                        mem = mem * dec * (1 - s) + cur[:, t]; s = spike(mem - thr, LIF_C["lens"]); acc = acc + s
                     out.append(acc / self.K)
                 return torch.stack(out, 1)
             c = HHS[self.kind]; dt = self.dts; a_n, b_n, a_m, b_m, a_h, b_h = self.rates; v = torch.zeros(N, self.H); n = torch.zeros(N, self.H); m = torch.zeros(N, self.H); h = torch.zeros(N, self.H)
@@ -106,46 +144,63 @@ def make_net(kind, F, H, O, K, seed):
                     if peak is not None:
                         peak["channels"] = max(peak.get("channels", 0.0), float((i_na.abs() + i_k.abs()).max())); peak["leak"] = max(peak.get("leak", 0.0), float(i_l.abs().max())); peak["gate"] = max(peak.get("gate", 0.0), float(torch.stack([n, m, h]).max()))
                     v, n, m, h = (v + (cur[:, t] - i_na - i_k - i_l) * dt, n + (a_n * (1 - n) - b_n * n) * dt, m + (a_m * (1 - m) - b_m * m) * dt, h + (a_h * (1 - h) - b_h * h) * dt)
+                    if self.fluid:
+                        v = v.clamp(-V_CLIP, V_CLIP)
                     acc = acc + spike(v - c["thresh"], c["lens"])
                 out.append(acc / self.K)
             return torch.stack(out, 1)
 
         def forward(self, x):
-            return self.out(self.layer(x))
+            return self.out(self.layer(x)) + self.skip(x) if self.fluid else self.out(self.layer(x))
     return Net()
 
 
-def train(kind, H, X, Y, task, seed, lr, K, base=None, epochs=EPOCHS):
-    """X (N, T, F) standardised, Y (N, T, O); task 'bin' (0/1, logistic loss) or 'reg' (squared error). `base` (N, T, O): an answer
-    that is already there (the plain weights'); the net learns what must be added to it. Returns the net at its best validation loss
-    (a random 15% of the rows, never chromosomes of the test side) and that loss; a layer that never beats the plain answer alone
-    on validation is switched off (it adds nothing). (A first version started every layer with all-zero output weights; for `hh`,
-    whose units all behave alike before training, that is a dead start -- no gradient reaches its input weights -- and was a bug.)"""
-    torch = _torch(); rs = np.random.default_rng(1000 + seed); n = len(X); p = rs.permutation(n); nv = max(50, int(VAL * n)); va, tr = p[:nv], p[nv:]; base = np.zeros_like(Y) if base is None else base
+def train(kind, H, X, Y, task, seed, lr, K, base=None, fluid=None, until_learnt=False):
+    """X (N, T, F) standardised, Y (N, T, O); task 'bin' (0/1, logistic loss) or 'reg' (squared error).
+    Not fluid: `base` (N, T, O) is an answer that is already there (the plain weights'); the net learns what must be added to it.
+    Fluid: `fluid` = the plain weights to start from; they move with everything else.
+    until_learnt: small batches, validation after every pass, stop when 15 passes in a row brought nothing (else: one step per pass
+    over all rows, at most 300 passes -- the schedule of the first cycles). Returns the net at its best validation loss (a random 15% of the rows, never chromosomes of the test side) and that
+    loss; a layer that never beats the plain answer alone on validation is switched off (it adds nothing; a fluid block goes back to
+    the plain weights it started from). (A first version started every layer with all-zero output weights; for `hh`, whose units
+    all behave alike before training, that is a dead start -- no gradient reaches its input weights -- and was a bug.)"""
+    torch = _torch(); rs = np.random.default_rng(1000 + seed); n = len(X); p = rs.permutation(n); nv = max(50, int(VAL * n)); va, tr = p[:nv], p[nv:]; base = np.zeros_like(Y) if base is None or fluid is not None else base
     ten = lambda a, i: torch.tensor(a[i], dtype=torch.float32); Xt, Yt, Bt, Xv, Yv, Bv = ten(X, tr), ten(Y, tr), ten(base, tr), ten(X, va), ten(Y, va), ten(base, va)
-    net = make_net(kind, X.shape[2], H, Y.shape[2], K, seed); opt = torch.optim.Adam(net.parameters(), lr=lr); lossf = torch.nn.BCEWithLogitsLoss() if task == "bin" else torch.nn.MSELoss()
+    net = make_net(kind, X.shape[2], H, Y.shape[2], K, seed, fluid); opt = torch.optim.Adam(net.parameters(), lr=lr); lossf = torch.nn.BCEWithLogitsLoss() if task == "bin" else torch.nn.MSELoss()
     with torch.no_grad():
-        floor = float(lossf(Bv, Yv))                                     # validation loss of the plain answer alone
-    best, state, since = float("inf"), None, 0
+        floor = float(lossf(net.skip(Xv) if net.fluid else Bv, Yv))      # validation loss of the plain answer alone
+    start = {k: t.clone() for k, t in net.state_dict().items()}; best, state, since = float("inf"), None, 0; gen = torch.Generator().manual_seed(seed); nt = len(tr)
+    epochs, every, patience, batch = (PASSES, 1, PATIENCE_PASSES, BATCH) if until_learnt else (EPOCHS, EVERY, PATIENCE, nt)
     for ep in range(epochs):
-        net.train(); opt.zero_grad(); loss = lossf(net(Xt) + Bt, Yt); loss.backward(); opt.step()
-        if ep % EVERY == EVERY - 1:
+        net.train(); order = torch.randperm(nt, generator=gen) if batch < nt else None; bad = False
+        for i in range(0, nt, batch):
+            j = slice(None) if order is None else order[i:i + batch]; opt.zero_grad(); loss = lossf(net(Xt[j]) + Bt[j], Yt[j])
+            if not torch.isfinite(loss):
+                bad = True; break
+            loss.backward()
+            if net.fluid:
+                torch.nn.utils.clip_grad_norm_(net.parameters(), 5.0)
+            opt.step(); net.clamp()
+        if bad:
+            break
+        if ep % every == every - 1:
             net.eval()
             with torch.no_grad():
                 v = float(lossf(net(Xv) + Bv, Yv))
             if v < best - 1e-5:
                 best, since = v, 0; state = {k: t.clone() for k, t in net.state_dict().items()}
             else:
-                since += EVERY
-                if since >= PATIENCE:
+                since += every
+                if since >= patience:
                     break
     if state is not None:
         net.load_state_dict(state)
-    if best >= floor - 1e-5:                                             # the layer never beat the plain answer alone on validation: it adds nothing
+    if not best < floor - 1e-5:                                          # the layer never beat the plain answer alone on validation: it adds nothing
+        net.load_state_dict(start)
         with torch.no_grad():
             net.out.weight.zero_(); net.out.bias.zero_()
         best = floor
-    net.eval(); return net, best
+    net.eval(); net.passes = ep + 1; return net, best
 
 
 def predict(net, X, chunk=40000):
@@ -157,9 +212,12 @@ def predict(net, X, chunk=40000):
 
 
 def export(net):
-    """the weights of one trained net as plain lists (what the brain stores)."""
+    """the numbers of one trained net as plain lists (what the brain stores)."""
     sd = {k: v.numpy().astype(float) for k, v in net.state_dict().items()}
-    return dict(kind=net.kind, K=net.K, H=net.H, fc_w=sd["fc.weight"].tolist(), fc_b=sd["fc.bias"].tolist(), out_w=sd["out.weight"].tolist(), out_b=sd["out.bias"].tolist(), **({"rates": sd["rates"].tolist(), "dts": sd["dts"].tolist()} if net.kind in HHS else {}))
+    m = dict(kind=net.kind, K=net.K, H=net.H, fc_w=sd["fc.weight"].tolist(), fc_b=sd["fc.bias"].tolist(), out_w=sd["out.weight"].tolist(), out_b=sd["out.bias"].tolist(), **({"rates": sd["rates"].tolist(), "dts": sd["dts"].tolist()} if net.kind in HHS else {}))
+    if net.fluid:
+        m.update(fluid=True, skip=dict(lag=net.lag, coef=sd["skip_w"].tolist(), intercept=sd["skip_b"].tolist()), **({"decay": sd["decay"].tolist(), "thresh": sd["thresh"].tolist()} if net.kind == "lif" else {}))
+    return m
 
 
 def forward_np(m, X):
@@ -169,10 +227,10 @@ def forward_np(m, X):
     if m["kind"] == "ann":
         out = np.tanh(cur)
     elif m["kind"] == "lif":
-        mem = np.zeros((N, H), f); s = np.zeros((N, H), f)
+        mem = np.zeros((N, H), f); s = np.zeros((N, H), f); dec, thr = (np.asarray(m["decay"], f), np.asarray(m["thresh"], f)) if m.get("fluid") else (f(LIF_C["decay"]), f(LIF_C["thresh"]))
         for t in range(T):
             for _ in range(K):
-                mem = mem * f(LIF_C["decay"]) * (1 - s) + cur[:, t]; s = (mem - f(LIF_C["thresh"]) > 0).astype(f); out[:, t] += s
+                mem = mem * dec * (1 - s) + cur[:, t]; s = (mem - thr > 0).astype(f); out[:, t] += s
         out /= K
     else:
         c = {k: f(v) for k, v in HHS[m["kind"]].items()}; dt = np.asarray(m["dts"], f); a_n, b_n, a_m, b_m, a_h, b_h = np.asarray(m["rates"], f); v = np.zeros((N, H), f); n = np.zeros((N, H), f); g = np.zeros((N, H), f); h = np.zeros((N, H), f)
@@ -180,6 +238,8 @@ def forward_np(m, X):
             for _ in range(K):
                 i_na = c["g_Na"] * h * g ** 3 * (v - c["V_Na"]); i_k = c["g_K"] * n ** 4 * (v - c["V_K"]); i_l = c["g_L"] * (v - c["V_L"])
                 v, n, g, h = (v + (cur[:, t] - i_na - i_k - i_l) * dt, n + (a_n * (1 - n) - b_n * n) * dt, g + (a_m * (1 - g) - b_m * g) * dt, h + (a_h * (1 - h) - b_h * h) * dt)
+                if m.get("fluid"):
+                    v = np.clip(v, -f(V_CLIP), f(V_CLIP))
                 out[:, t] += (v - c["thresh"] > 0)
         out /= K
     return (out @ np.asarray(m["out_w"], f).T + np.asarray(m["out_b"], f)).astype(float)
@@ -191,15 +251,50 @@ def lag(Z):
 
 
 def plain_np(p, Z):
-    """the plain weighted sum of a block: Z (N, T, F) standardised -> (N, T, 1)."""
+    """a plain weighted sum: Z (N, T, F) standardised -> (N, T, 1)."""
     C, b = np.asarray(p["coef"], float), np.asarray(p["intercept"], float)
     return ((np.einsum("ntf,tf->nt", lag(Z.astype(float)), C) + b) if p["lag"] else (Z.astype(float) @ C[0] + b[0]))[:, :, None]
 
 
-def run_block(block, X):
-    """a stored hybrid block: raw inputs (N, T, F) -> answer (N, T, 1) = the plain weighted sum + what the neurons add (mean of the nets)."""
-    Z = (np.asarray(X, np.float32) - np.asarray(block["x_mean"], np.float32)) / np.asarray(block["x_sd"], np.float32)
+def run_block(block, X, chunk=50000):
+    """a stored block, numpy only: raw inputs (N, T, F) -> answer (N, T, 1).
+    plain-only block: the plain weighted sum. Hybrid block: the plain sum + what the neurons add (mean of the nets). Fluid hybrid block:
+    every net carries its own plain weights (they moved while it learnt); the answer is the mean of the nets."""
+    X = np.asarray(X, np.float32)
+    if len(X) > chunk:
+        return np.concatenate([run_block(block, X[i:i + chunk]) for i in range(0, len(X), chunk)])
+    Z = (X - np.asarray(block["x_mean"], np.float32)) / np.asarray(block["x_sd"], np.float32)
+    if "members" not in block:
+        return plain_np(block["plain"], Z)
+    if block.get("fluid"):
+        return np.mean([plain_np(m["skip"], Z) + forward_np(m, Z) for m in block["members"]], 0) * block["y_sd"] + block["y_mean"]
     return plain_np(block["plain"], Z) + np.mean([forward_np(m, Z) for m in block["members"]], 0) * block["y_sd"]
+
+
+def flat_block(block):
+    """every number of a block, in a fixed order, with a name each."""
+    names, vals = [], []
+
+    def add(tag, a):
+        a = np.atleast_1d(np.asarray(a, float)).ravel(); names.extend(f"{tag}.{j}" for j in range(len(a))); vals.extend(a.tolist())
+    if "plain" in block:
+        add("plain.coef", block["plain"]["coef"]); add("plain.intercept", block["plain"]["intercept"])
+    for i, m in enumerate(block.get("members", [])):
+        for k in ("fc_w", "fc_b", "out_w", "out_b", "rates", "dts", "decay", "thresh"):
+            if k in m:
+                add(f"net{i}.{k}", m[k])
+        if "skip" in m:
+            add(f"net{i}.skip.coef", m["skip"]["coef"]); add(f"net{i}.skip.intercept", m["skip"]["intercept"])
+    for k in ("x_mean", "x_sd", "y_mean", "y_sd"):
+        if k in block:
+            add(k, block[k])
+    return names, vals
+
+
+def block_sha(block):
+    """the name of a locked block: sha256 over all its numbers."""
+    import hashlib
+    return hashlib.sha256(np.asarray(flat_block(block)[1], np.float64).tobytes()).hexdigest()[:16]
 
 
 def gate_report(F=4, H=16, T=7):
