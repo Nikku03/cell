@@ -1,0 +1,640 @@
+{
+ "fitted_on": "DEV (odd autosomes); two halves cross-check each other",
+ "unit": "hh2",
+ "design": "plain + 16 neurons, every number fluid until validation stops improving; locked before the test",
+ "seed": 20261212,
+ "lessons": {
+  "cell_gene_on": {
+   "items": 18559,
+   "items_dev": 10513,
+   "before": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone"
+   ],
+   "added": [
+    "log10_gene_length",
+    "log10_intron_bp",
+    "enhancer_links",
+    "enhancer_score_sum",
+    "enhancer_best",
+    "tf_regulators",
+    "tf_targets",
+    "complexes",
+    "pathways",
+    "partners",
+    "paralogs",
+    "paralog_best_identity",
+    "partners_present_k562",
+    "room_nucleoplasm",
+    "room_nucleolus",
+    "room_nuclear_membrane",
+    "room_cytosol",
+    "room_mitochondria",
+    "room_er",
+    "room_golgi",
+    "room_vesicles",
+    "room_plasma_membrane",
+    "room_cytoskeleton",
+    "room_centrosome",
+    "start_open_elsewhere",
+    "cell_cycle_protein"
+   ],
+   "time_points": 1,
+   "layer_facts": [
+    "LAYER-GENEWHOLE_K562/1929f5cc1427d8f0f9f8",
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "share_yes": 0.6348941214505092,
+   "dev_median": {
+    "plain_before": 0.8661713752665245,
+    "before": 0.8743586753731343,
+    "plain_whole": 0.9154647857669229,
+    "whole": 0.9202841817697229
+   },
+   "learning_rate": {
+    "before": 0.03,
+    "whole": 0.03
+   },
+   "whole_vs_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.045925506396588656
+   },
+   "plain_whole_vs_plain_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.04668477242929392,
+    "better": true
+   },
+   "neurons_on_top": {
+    "before": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.007313269817875501,
+     "better": false
+    },
+    "whole": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.006922035771657287,
+     "better": false
+    }
+   },
+   "each_group_added_alone": {
+    "gene_body": 0.008024368844944396,
+    "switches": 0.026037302471387247,
+    "network": 0.025204305951242678,
+    "elsewhere": 0.00504151838671385
+   },
+   "each_group_left_out": {
+    "gene_body": -0.0040047909622342726,
+    "switches": -0.013321332133213182,
+    "network": -0.01665303525990558,
+    "elsewhere": -0.000835461006890692
+   },
+   "gate": true,
+   "seconds": 83
+  },
+  "cell_gene_wakes": {
+   "items": 5989,
+   "items_dev": 3413,
+   "before": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone"
+   ],
+   "added": [
+    "log10_gene_length",
+    "log10_intron_bp",
+    "enhancer_links",
+    "enhancer_score_sum",
+    "enhancer_best",
+    "tf_regulators",
+    "tf_targets",
+    "complexes",
+    "pathways",
+    "partners",
+    "paralogs",
+    "paralog_best_identity",
+    "partners_present_k562",
+    "room_nucleoplasm",
+    "room_nucleolus",
+    "room_nuclear_membrane",
+    "room_cytosol",
+    "room_mitochondria",
+    "room_er",
+    "room_golgi",
+    "room_vesicles",
+    "room_plasma_membrane",
+    "room_cytoskeleton",
+    "room_centrosome",
+    "start_open_elsewhere",
+    "cell_cycle_protein"
+   ],
+   "time_points": 1,
+   "layer_facts": [
+    "LAYER-GENEWHOLE_K562/1929f5cc1427d8f0f9f8",
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "share_yes": 0.10736349974954082,
+   "dev_median": {
+    "plain_before": 0.6972696245733788,
+    "before": 0.693344709897611,
+    "plain_whole": 0.7328934786766111,
+    "whole": 0.7297188755020081
+   },
+   "learning_rate": {
+    "before": 0.003,
+    "whole": 0.003
+   },
+   "whole_vs_before": {
+    "sign_p": 0.03271484375,
+    "median_gain": 0.03199999999999992
+   },
+   "plain_whole_vs_plain_before": {
+    "sign_p": 0.03271484375,
+    "median_gain": 0.030538302277432816,
+    "better": true
+   },
+   "neurons_on_top": {
+    "before": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.00023527197440242897,
+     "better": false
+    },
+    "whole": {
+     "sign_p": 0.34375,
+     "median_gain": 0.0010158517114612353,
+     "better": false
+    }
+   },
+   "each_group_added_alone": {
+    "gene_body": 0.024932614555255972,
+    "switches": 0.01886792452830177,
+    "network": 0.037445018167909794,
+    "elsewhere": 0.005102040816326592
+   },
+   "each_group_left_out": {
+    "gene_body": -0.008503401360544283,
+    "switches": -0.007414448669201601,
+    "network": 0.0005108556832694733,
+    "elsewhere": 0.0003412969283276279
+   },
+   "gate": true,
+   "seconds": 31
+  },
+  "cell_protein": {
+   "items": 5181,
+   "items_dev": 2930,
+   "before": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone",
+    "rna_level"
+   ],
+   "added": [
+    "reading_over_made",
+    "reading_measured",
+    "rna_level_depmap",
+    "nuclear_share",
+    "nuclear_share_measured",
+    "log10_gene_length",
+    "log10_intron_bp",
+    "enhancer_links",
+    "enhancer_score_sum",
+    "enhancer_best",
+    "tf_regulators",
+    "tf_targets",
+    "complexes",
+    "pathways",
+    "partners",
+    "paralogs",
+    "paralog_best_identity",
+    "partners_present_k562",
+    "room_nucleoplasm",
+    "room_nucleolus",
+    "room_nuclear_membrane",
+    "room_cytosol",
+    "room_mitochondria",
+    "room_er",
+    "room_golgi",
+    "room_vesicles",
+    "room_plasma_membrane",
+    "room_cytoskeleton",
+    "room_centrosome",
+    "start_open_elsewhere",
+    "cell_cycle_protein",
+    "chronos",
+    "chronos_measured",
+    "ko_influence",
+    "knocked_down",
+    "ko_sensitivity",
+    "measured_in_screen"
+   ],
+   "time_points": 1,
+   "layer_facts": [
+    "LAYER-GENEWHOLE_K562/1929f5cc1427d8f0f9f8",
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "dev_median": {
+    "plain_before": 0.44264829051504156,
+    "before": 0.47090298726092833,
+    "plain_whole": 0.5219032680664518,
+    "whole": 0.5219032680664518
+   },
+   "learning_rate": {
+    "before": 0.03,
+    "whole": 0.003
+   },
+   "whole_vs_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.05660228090034897
+   },
+   "plain_whole_vs_plain_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.08106751882823704,
+    "better": true
+   },
+   "neurons_on_top": {
+    "before": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.028254696745886765,
+     "better": true
+    },
+    "whole": {
+     "sign_p": 1.0,
+     "median_gain": 0.0,
+     "better": false
+    }
+   },
+   "each_group_added_alone": {
+    "gene_body": -0.002591121441882782,
+    "rna": 0.08024445234397276,
+    "switches": -0.0016795378143630302,
+    "network": 0.00397496560892957,
+    "elsewhere": -0.005301190443654791,
+    "function": 0.011995694234605225
+   },
+   "each_group_left_out": {
+    "gene_body": -0.0016603647094162177,
+    "rna": -0.043617597039006584,
+    "switches": 0.003162743449736549,
+    "network": -0.007880115097961826,
+    "elsewhere": 0.0007408917552264582,
+    "function": 0.0012041503542913334
+   },
+   "gate": true,
+   "seconds": 42
+  },
+  "cell_essential": {
+   "items": 16859,
+   "items_dev": 9494,
+   "before": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone",
+    "rna_level"
+   ],
+   "added": [
+    "reading_over_made",
+    "reading_measured",
+    "rna_level_depmap",
+    "nuclear_share",
+    "nuclear_share_measured",
+    "log10_gene_length",
+    "log10_intron_bp",
+    "protein_procan",
+    "protein_procan_measured",
+    "protein_ccle_relative",
+    "protein_ccle_relative_measured",
+    "protein_over_rna_offset",
+    "enhancer_links",
+    "enhancer_score_sum",
+    "enhancer_best",
+    "tf_regulators",
+    "tf_targets",
+    "complexes",
+    "pathways",
+    "partners",
+    "paralogs",
+    "paralog_best_identity",
+    "partners_present_k562",
+    "room_nucleoplasm",
+    "room_nucleolus",
+    "room_nuclear_membrane",
+    "room_cytosol",
+    "room_mitochondria",
+    "room_er",
+    "room_golgi",
+    "room_vesicles",
+    "room_plasma_membrane",
+    "room_cytoskeleton",
+    "room_centrosome",
+    "start_open_elsewhere",
+    "cell_cycle_protein"
+   ],
+   "time_points": 1,
+   "layer_facts": [
+    "LAYER-GENEWHOLE_K562/1929f5cc1427d8f0f9f8",
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "share_yes": 0.10083634853787295,
+   "dev_median": {
+    "plain_before": 0.8510517387616624,
+    "before": 0.8505682782018659,
+    "plain_whole": 0.8950763041672132,
+    "whole": 0.8950763041672132
+   },
+   "learning_rate": {
+    "before": 0.003,
+    "whole": 0.003
+   },
+   "whole_vs_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.047778557363691965
+   },
+   "plain_whole_vs_plain_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.04674999999999996,
+    "better": true
+   },
+   "neurons_on_top": {
+    "before": {
+     "sign_p": 0.88671875,
+     "median_gain": -3.017751925704637e-05,
+     "better": false
+    },
+    "whole": {
+     "sign_p": 0.5,
+     "median_gain": 3.772189907214063e-06,
+     "better": false
+    }
+   },
+   "each_group_added_alone": {
+    "gene_body": 0.004226623445077071,
+    "rna": 0.0016590909090908879,
+    "protein": 0.016227960980467637,
+    "switches": 0.0010914382731020966,
+    "network": 0.03938166263042353,
+    "elsewhere": 0.0007276255154012867
+   },
+   "each_group_left_out": {
+    "gene_body": -0.0022368490406915464,
+    "rna": 0.0005721208857778493,
+    "protein": -0.0017616126866289994,
+    "switches": -0.000873621713316064,
+    "network": -0.03044288952139984,
+    "elsewhere": 1.1102230246251565e-16
+   },
+   "gate": true,
+   "seconds": 26
+  },
+  "cell_ko_influence": {
+   "items": 9351,
+   "items_dev": 5268,
+   "before": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone",
+    "rna_level"
+   ],
+   "added": [
+    "reading_over_made",
+    "reading_measured",
+    "rna_level_depmap",
+    "nuclear_share",
+    "nuclear_share_measured",
+    "log10_gene_length",
+    "log10_intron_bp",
+    "protein_procan",
+    "protein_procan_measured",
+    "protein_ccle_relative",
+    "protein_ccle_relative_measured",
+    "protein_over_rna_offset",
+    "enhancer_links",
+    "enhancer_score_sum",
+    "enhancer_best",
+    "tf_regulators",
+    "tf_targets",
+    "complexes",
+    "pathways",
+    "partners",
+    "paralogs",
+    "paralog_best_identity",
+    "partners_present_k562",
+    "room_nucleoplasm",
+    "room_nucleolus",
+    "room_nuclear_membrane",
+    "room_cytosol",
+    "room_mitochondria",
+    "room_er",
+    "room_golgi",
+    "room_vesicles",
+    "room_plasma_membrane",
+    "room_cytoskeleton",
+    "room_centrosome",
+    "start_open_elsewhere",
+    "cell_cycle_protein"
+   ],
+   "time_points": 1,
+   "layer_facts": [
+    "LAYER-GENEWHOLE_K562/1929f5cc1427d8f0f9f8",
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "dev_median": {
+    "plain_before": 0.24187889976368773,
+    "before": 0.2377746248629172,
+    "plain_whole": 0.36085676733976707,
+    "whole": 0.36085676733976707
+   },
+   "learning_rate": {
+    "before": 0.01,
+    "whole": 0.003
+   },
+   "whole_vs_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.11884620253549044
+   },
+   "plain_whole_vs_plain_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.12351662910841438,
+    "better": true
+   },
+   "neurons_on_top": {
+    "before": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.0019742098391197227,
+     "better": false
+    },
+    "whole": {
+     "sign_p": 1.0,
+     "median_gain": 0.0,
+     "better": false
+    }
+   },
+   "each_group_added_alone": {
+    "gene_body": 0.0004102595540091125,
+    "rna": 0.010998567073917082,
+    "protein": 0.058765161935280585,
+    "switches": 0.0063863642771732065,
+    "network": 0.12282156538578912,
+    "elsewhere": 0.0020656517521641105
+   },
+   "each_group_left_out": {
+    "gene_body": 0.0012904660451174554,
+    "rna": -0.006574188072371923,
+    "protein": -0.012565909559383637,
+    "switches": 0.0037247260756995137,
+    "network": -0.05486153059726484,
+    "elsewhere": 0.001108723709154269
+   },
+   "gate": true,
+   "seconds": 24
+  },
+  "cell_rna_time": {
+   "items": 6901,
+   "items_dev": 3966,
+   "before": [
+    "reading_now",
+    "log10_minutes_since_previous_point"
+   ],
+   "added": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone",
+    "nuclear_share",
+    "nuclear_share_measured",
+    "reading_over_made",
+    "reading_measured",
+    "log10_gene_length",
+    "log10_intron_bp",
+    "protein_procan",
+    "protein_procan_measured",
+    "protein_ccle_relative",
+    "protein_ccle_relative_measured",
+    "protein_over_rna_offset",
+    "chronos",
+    "chronos_measured",
+    "ko_influence",
+    "knocked_down",
+    "ko_sensitivity",
+    "measured_in_screen",
+    "enhancer_links",
+    "enhancer_score_sum",
+    "enhancer_best",
+    "tf_regulators",
+    "tf_targets",
+    "complexes",
+    "pathways",
+    "partners",
+    "paralogs",
+    "paralog_best_identity",
+    "partners_present_k562",
+    "room_nucleoplasm",
+    "room_nucleolus",
+    "room_nuclear_membrane",
+    "room_cytosol",
+    "room_mitochondria",
+    "room_er",
+    "room_golgi",
+    "room_vesicles",
+    "room_plasma_membrane",
+    "room_cytoskeleton",
+    "room_centrosome",
+    "start_open_elsewhere",
+    "cell_cycle_protein"
+   ],
+   "time_points": 7,
+   "layer_facts": [
+    "LAYER-GENEWHOLE_K562/1929f5cc1427d8f0f9f8",
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "dev_median": {
+    "plain_before": 0.6106602359176129,
+    "before": 0.6106486808247141,
+    "plain_whole": 0.6929026094000605,
+    "whole": 0.6929029049849097
+   },
+   "learning_rate": {
+    "before": 0.003,
+    "whole": 0.003
+   },
+   "whole_vs_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.08092479404730268
+   },
+   "plain_whole_vs_plain_before": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.08060846767620145,
+    "better": true
+   },
+   "neurons_on_top": {
+    "before": {
+     "sign_p": 0.88671875,
+     "median_gain": -2.789445168638327e-05,
+     "better": false
+    },
+    "whole": {
+     "sign_p": 0.5,
+     "median_gain": 2.9558484915259697e-07,
+     "better": false
+    }
+   },
+   "each_group_added_alone": {
+    "start": 0.023652329295044128,
+    "gene_body": 0.040327883763362604,
+    "rna_static": 0.007519067379971545,
+    "protein": 0.007591474474575088,
+    "function": 0.005838041324599752,
+    "switches": 0.027823774412093605,
+    "network": -0.0003071481050566094,
+    "elsewhere": 0.0012149048795717654
+   },
+   "each_group_left_out": {
+    "start": -0.009282761856613142,
+    "gene_body": -0.02016345682490628,
+    "rna_static": -0.010549936690062656,
+    "protein": -0.0015729438181083522,
+    "function": -0.007611015705777491,
+    "switches": -0.006789666188180887,
+    "network": 0.002384158992465246,
+    "elsewhere": -3.2311299988929676e-06
+   },
+   "gate": true,
+   "seconds": 81
+  }
+ }
+}
