@@ -189,8 +189,9 @@
     "network": 0.0005108556832694733,
     "elsewhere": 0.0003412969283276279
    },
-   "gate": true,
-   "seconds": 31
+   "gate": false,
+   "seconds": 31,
+   "closed": "a control of this lesson failed in the trial"
   },
   "cell_protein": {
    "items": 5181,
@@ -407,8 +408,9 @@
     "network": -0.03044288952139984,
     "elsewhere": 1.1102230246251565e-16
    },
-   "gate": true,
-   "seconds": 26
+   "gate": false,
+   "seconds": 26,
+   "closed": "a control of this lesson failed in the trial"
   },
   "cell_ko_influence": {
    "items": 9351,
