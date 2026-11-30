@@ -10,7 +10,12 @@ WHAT IS NEW
   fluid weights   the block is plain weights + 16 neurons of He et al. 2024 (hh2); while it learns EVERY number moves --
                   the plain weights (started from ridge), the neurons' weights, the neurons' gate rates and time steps --
                   until validation stops improving (neurocell.py, until_learnt); then it is LOCKED (sha) and only run in a
-                  test. It answers 50 response patterns at once (multi-output plain part).
+                  test. It answers 50 response patterns at once (multi-output plain part). DEV finding before anything was
+                  declared: with ~1,000-3,600 knockdowns and 235 inputs, all numbers set free overfit from the first pass
+                  (validation loss up from 0.756 to 0.83-1.2); so every fluid weight carries the same restraint as the
+                  ridge start (penalty = ridge strength / (rows x 50) on plain weights and neuron weights) and the neurons
+                  start nearly silent. Even so, on both DEV halves the fluid block never beat its start on validation and
+                  fell back to it: here learning settles on the restrained plain weights.
   chromosome      the gene's place on its chromosome, all K562: the 7 start tracks (open, methylation, CpGs, methylation x
                   CpGs, Polycomb, H3K9me3, zone), when its 100 kb are copied (Repli-seq), loop anchors within 10 kb of its
                   start (Hi-C loops of K562_PMA_3D), bound CTCF stop signs and CTCF motifs within 50 kb; and its RNA level.
@@ -147,7 +152,8 @@ def _threads():
 def fluid_fit(X, PT, lr=None, seeds=SEEDS):
     r = cl.ridge_fit(X, PT); Xf = np.where(np.isfinite(X), X, r["fill"]); Z = ((Xf - r["x_mean"]) / r["x_sd"]).astype(np.float32); ys = float(PT.std()) + 1e-9; ym = 0.0
     skip = dict(lag=False, multi=True, coef=r["coef"] / ys, intercept=(r["intercept"] - ym) / ys); Yt = (PT / ys).astype(np.float32)[:, None, :]
-    go = lambda s, l: nc.train(ARM, H, Z[:, None, :], Yt, "reg", s, l, nc.K_STATIC, fluid=skip, until_learnt=True)
+    pen = float(r["alpha"]) / (len(Z) * PT.shape[1])      # the ridge restraint, for every fluid weight (DEV finding: unrestrained, all numbers overfit from the first pass)
+    go = lambda s, l: nc.train(ARM, H, Z[:, None, :], Yt, "reg", s, l, nc.K_STATIC, fluid=skip, until_learnt=True, penalty=pen)
     if lr is None:
         tries = {l: go(seeds[0], l) for l in nc.LRS}; lr = min(tries, key=lambda l: tries[l][1]); nets = [tries[lr][0]]
     else:

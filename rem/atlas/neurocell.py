@@ -107,7 +107,10 @@ def make_net(kind, F, H, O, K, seed, fluid=None):
             if kind == "lif" and self.fluid:
                 self.decay = nn.Parameter(torch.full((H,), LIF_C["decay"])); self.thresh = nn.Parameter(torch.full((H,), LIF_C["thresh"]))
             if self.fluid:
-                self.lag = bool(fluid["lag"]); self.multi = bool(fluid.get("multi")); self.skip_w = nn.Parameter(torch.tensor(np.asarray(fluid["coef"]), dtype=torch.float32)); self.skip_b = nn.Parameter(torch.tensor(np.asarray(fluid["intercept"]), dtype=torch.float32))
+                self.lag = bool(fluid["lag"]); self.multi = bool(fluid.get("multi"))
+                if self.multi:                              # many answers: the neurons start nearly silent, so the block starts at its plain weights
+                    self.out.weight.data *= 0.01; self.out.bias.data.zero_()
+                self.multi = self.multi; self.skip_w = nn.Parameter(torch.tensor(np.asarray(fluid["coef"]), dtype=torch.float32)); self.skip_b = nn.Parameter(torch.tensor(np.asarray(fluid["intercept"]), dtype=torch.float32))
                 self.clamp()
 
         def clamp(self):
@@ -157,10 +160,13 @@ def make_net(kind, F, H, O, K, seed, fluid=None):
     return Net()
 
 
-def train(kind, H, X, Y, task, seed, lr, K, base=None, fluid=None, until_learnt=False):
+def train(kind, H, X, Y, task, seed, lr, K, base=None, fluid=None, until_learnt=False, penalty=0.0):
     """X (N, T, F) standardised, Y (N, T, O); task 'bin' (0/1, logistic loss) or 'reg' (squared error).
     Not fluid: `base` (N, T, O) is an answer that is already there (the plain weights'); the net learns what must be added to it.
     Fluid: `fluid` = the plain weights to start from; they move with everything else.
+    penalty: the same restraint for every weight while it is fluid -- penalty x (sum of squares of the plain weights, the neurons' input
+    and output weights) is added to the training loss (for the 50-pattern block: the ridge strength of the plain start / (rows x answers),
+    so the plain start is where the restraint alone would put it). Validation is always scored without it.
     until_learnt: small batches, validation after every pass, stop when 15 passes in a row brought nothing (else: one step per pass
     over all rows, at most 300 passes -- the schedule of the first cycles). Returns the net at its best validation loss (a random 15% of the rows, never chromosomes of the test side) and that
     loss; a layer that never beats the plain answer alone on validation is switched off (it adds nothing; a fluid block goes back to
@@ -177,6 +183,8 @@ def train(kind, H, X, Y, task, seed, lr, K, base=None, fluid=None, until_learnt=
         net.train(); order = torch.randperm(nt, generator=gen) if batch < nt else None; bad = False
         for i in range(0, nt, batch):
             j = slice(None) if order is None else order[i:i + batch]; opt.zero_grad(); loss = lossf(net(Xt[j]) + Bt[j], Yt[j])
+            if penalty:
+                loss = loss + penalty * ((net.fc.weight ** 2).sum() + (net.out.weight ** 2).sum() + ((net.skip_w ** 2).sum() if net.fluid else 0.0))
             if not torch.isfinite(loss):
                 bad = True; break
             loss.backward()
