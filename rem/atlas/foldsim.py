@@ -169,7 +169,7 @@ def _pcontact(var, radius):
     x = radius / np.sqrt(np.maximum(var, 1e-12)); return erf(x / np.sqrt(2)) - np.sqrt(2 / np.pi) * x * np.exp(-x * x / 2)
 
 
-def chain3d(L, Rr, lo, hi, bin_sites=5, k_loop=1.0, radius=1.0, zone=None, k_zone=0.0, max_snaps=1000, rng=None, sample=False):
+def chain3d(L, Rr, lo, hi, bin_sites=5, k_loop=1.0, radius=1.0, zone=None, k_zone=0.0, max_snaps=1000, rng=None, sample=False, springs=None):
     """3D chain model of lattice sites lo..hi-1: bins are beads joined by springs (neighbours: 1; each motor ties the beads
     of its two legs with k_loop; optional weak springs k_zone between beads of the same zone). In every snapshot the bead
     positions then follow a Gaussian law that is solved exactly (no volume exclusion). Returns the mean contact map
@@ -181,6 +181,8 @@ def chain3d(L, Rr, lo, hi, bin_sites=5, k_loop=1.0, radius=1.0, zone=None, k_zon
     base = np.zeros((N, N)); i = np.arange(N - 1); base[i, i] += 1; base[i + 1, i + 1] += 1; base[i, i + 1] -= 1; base[i + 1, i] -= 1
     if zone is not None and k_zone > 0:
         same = (np.sign(zone)[:, None] == np.sign(zone)[None, :]) & ~np.eye(N, dtype=bool); base += k_zone * (np.diag(same.sum(1)) - same)
+    if springs is not None:                                # any extra springs between beads (N x N, >= 0), e.g. like-with-like on a genome-wide scale
+        W = np.array(springs, float); np.fill_diagonal(W, 0); base += np.diag(W.sum(1)) - W
     J = np.full((N, N), 1.0 / N); P = np.zeros((N, N)); V = np.zeros((N, N)); X = []
     for s in rows:
         m = (L[s] >= lo) & (Rr[s] < lo + N * bin_sites); a, b = (L[s][m] - lo) // bin_sites, (Rr[s][m] - lo) // bin_sites; k = a != b; a, b = a[k], b[k]

@@ -54,7 +54,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 R = lambda *p: os.path.normpath(os.path.join(HERE, "..", "..", *p))
 OUT = R("outputs", "foldbrain")
 WJSON = os.path.join(OUT, "foldbrain_weights.json")
-FILES = {"G16": ("k562_3d", "k562_3d_tests.json", "k562_3d_test"), "G17": ("thp1_3d", "thp1_3d_tests.json", "thp1_3d_test"), "G19": ("loopcode", "loopcode_tests.json", "loopcode_test"),
+LEARNED = os.path.join(OUT, "learned.json")
+FILES = {"LRN": ("foldbrain", "learn_tests.json", "foldlearn_test"), "G16": ("k562_3d", "k562_3d_tests.json", "k562_3d_test"), "G17": ("thp1_3d", "thp1_3d_tests.json", "thp1_3d_test"), "G19": ("loopcode", "loopcode_tests.json", "loopcode_test"),
          "G20": ("loopcode", "loopdyn_tests.json", "loopdyn_test"), "G21": ("foldsim", "foldsim_tests.json", "foldsim_test"), "G22": ("foldsim", "foldsim2_tests.json", "foldsim2_test"),
          "G23": ("foldsim", "epi_tests.json", "epi_test")}
 LEFT_OUT = [
@@ -78,7 +79,7 @@ def results(cid):
 
 
 def passed(cid):
-    return results(cid)["gate"]["verdict"] == "PASS"
+    r = results(cid); return r["gate"]["verdict"] == "PASS" and r.get("counts_for_learning", True)
 
 
 def logit(p):
@@ -113,6 +114,9 @@ def blocks():
         dict(name="motor_removal", claims=["G19-K1", "G19-K2"], names=["share_of_loop_signal_lost", "return_time_constant_min"], values=[r("G19-K1")["share_lost"], -60.0 / math.log(1 - k2["60"])],
              how=f"share lost: recorded in G19-K1; time constant = -60 / ln(1 - {k2['60']:.3f}), the recorded share back 60 min after cohesin returns"),
     ]
+    if os.path.exists(LEARNED):                            # blocks the brain learnt by itself (foldlearn.py): they replace a block of the same name, or are added
+        for x in json.load(open(LEARNED))["blocks"]:
+            B = [b for b in B if b["name"] != x["name"]] + [dict(x, learnt=True)]
     out, skipped = [], []
     for x in B:
         bad = [c for c in x["claims"] if not passed(c)]
@@ -150,6 +154,15 @@ class FoldBrain:
     def zone_strengths(self):
         z = self.w["zone.like_with_like"]; return [z["H3K27ac"], z["H3K4me1"], z["methylation"]]
 
+    def gene_unmasked(self, tracks):
+        """learnt mask: tracks = {name: array}; returns a score, high = the gene can be on / can wake up."""
+        m, sc = self.w["gene.mask"], self.w["gene.mask.scale"]
+        return m["bias"] + sum(m[n] * (np.asarray(tracks[n], float) - sc[n + "_mean"]) / sc[n + "_sd"] for n in m if n != "bias")
+
+    def motor_share(self, condition):
+        """learnt: how much of the motor part's effect is present (cohesin_destroyed_6h, back_20_min, ... back_180_min)."""
+        return self.w["motor.dose"][condition]
+
     def copy_timing(self, Z7):
         return np.asarray(Z7, float) @ self.weights[[b["name"] for b in self.blocks].index("copy_timing.from_marks")]
 
@@ -167,31 +180,39 @@ class FoldBrain:
         """the numbers the folding simulator (foldsim.py) runs on, taken from this network's weights."""
         m, s, c, z1 = self.w["motor"], self.w["stop_sign.strength"], self.w["chain3d"], self.w["zone.one_mark"]
         return dict(processivity_kb=m["reach_kb"], separation_kb=m["one_motor_per_kb"], c=s["capture_clear"], w=s["capture_weak"], alpha=m["contact_exponent"], release=0.0, e=0.0, beta=0.0,
-                    kappa=z1["H3K27ac_signal"], smooth=int(z1["smooth_bins_each_side"]), k_loop=c["motor_spring"], radius=c["contact_radius"], k_zone=c["zone_spring"])
+                    kappa=z1["H3K27ac_signal"], smooth=int(z1["smooth_bins_each_side"]), k_loop=c["motor_spring"], radius=c["contact_radius"], k_zone=c.get("zone_spring", 0.0), like_spring=c.get("like_spring", 0.0))
 
     def fold(self, D, cell, chroms, rng, quick=True):
         """contact maps of the fixed regions of a cell type on `chroms`: motors and stop signs, then the zone terms."""
         et = _load("epitest") if "et" not in D else D["et"]; f2 = et.f2; P = self.params(); kw = dict(R_=10, snaps=100, max_snaps=600) if quick else {}
         base = f2.maps(D, cell, chroms, dict(P, kappa=0.0), rng, **kw)
-        return et.with_zone(D, base, et.chan(D, cell), self.zone_strengths()) if cell in D["XM"] else {r: M * f2.zfac(D, cell, r, P) for r, M in base.items()}
+        if cell not in D["XM"]:
+            return {r: M * f2.zfac(D, cell, r, P) for r, M in base.items()}
+        if self.w["zone.like_with_like"].get("rescale_in_window", 1):
+            return et.with_zone(D, base, et.chan(D, cell), self.zone_strengths())
+        X = et.chan(D, cell); out = {}                         # learnt: zone tracks centred in the window, not rescaled
+        for r, M in base.items():
+            c, b0 = D["reg"][r]; Z = X[D["boff"][c] + b0:D["boff"][c] + b0 + et.NB]; Z = Z - Z.mean(0); out[r] = M * np.exp((Z * np.asarray(self.zone_strengths())) @ Z.T)
+        return out
 
 
 def card(n, left_out=LEFT_OUT):
     L = [f"{n.entity}   planted network (weights written by hand, never trained): how a chromosome folds, and the marks above it", ""]
     for b in n.blocks:
-        L.append(f"  {b['name']:28s} " + ", ".join(f"{k} {v:.4g}" for k, v in zip(b["names"], b["values"]))[:150]); L.append(f"  {'':28s} from {', '.join(b['claims'])}")
-    L += ["", "  left out (no weight written):"] + [f"    - {w}" + (f" [{', '.join(c)}]" if c else "") + f": {why}" for w, c, why in left_out]
+        L.append(f"  {b['name'] + (' *' if b.get('learnt') else ''):28s} " + ", ".join(f"{k} {v:.4g}" for k, v in zip(b["names"], b["values"]))[:150]); L.append(f"  {'':28s} from {', '.join(b['claims'])}")
+    L += ["", "  * = learnt by the brain itself (foldlearn.py)", "", "  left out (no weight written):"] + [f"    - {w}" + (f" [{', '.join(c)}]" if c else "") + f": {why}" for w, c, why in left_out]
     return "\n".join(L)
 
 
 def build():
     B, skipped = blocks(); n = FoldBrain(B); os.makedirs(OUT, exist_ok=True); cbb = _load("cellbrain_bank"); Fact = cbb.Fact if hasattr(cbb, "Fact") else _load("epitest").Fact
     commit = subprocess.run(["git", "-C", R(), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(); t = cbb.now(); bank = cbb.bank()
+    prev = json.load(open(WJSON))["entity"] if os.path.exists(WJSON) else None; prev = None if prev == n.entity else prev
     left = [dict(what=w, claims=c, why=why) for w, c, why in LEFT_OUT] + [dict(what=x["name"], claims=x["failed_claims"], why="a claim this block needs did not pass") for x in skipped]
-    json.dump(dict(entity=n.entity, kind="planted", trained=False, weights_sha=sha(n.weights), written=t, blocks=B, left_out=left), open(WJSON, "w"), indent=1)
+    json.dump(dict(entity=n.entity, kind="planted", trained=False, weights_sha=sha(n.weights), written=t, supersedes=prev, blocks=B, left_out=left), open(WJSON, "w"), indent=1)
     subj = Fact(n.entity, "subject", dict(task="fold a chromosome from its stop signs and marks; say which stop signs are in use, when DNA is copied, how fast each layer follows a signal",
                                           kind="planted", trained=False, construction="every weight is a recorded number of a claim that passed on unseen chromosomes (G19-G23), or computed from such numbers by a stated formula",
-                                          weights_sha=sha(n.weights), blocks=[b["name"] for b in B], left_out=left), t[:10], t, "reported", {"name": "rem.atlas.foldbrain", "commit": commit})
+                                          weights_sha=sha(n.weights), blocks=[b["name"] for b in B], learnt_blocks=[b["name"] for b in B if b.get("learnt")], supersedes=prev, left_out=left), t[:10], t, "reported", {"name": "rem.atlas.foldbrain", "commit": commit})
 
     def refs(claims):
         out = []
