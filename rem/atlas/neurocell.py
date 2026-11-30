@@ -118,14 +118,15 @@ def make_net(kind, F, H, O, K, seed):
 def train(kind, H, X, Y, task, seed, lr, K, base=None, epochs=EPOCHS):
     """X (N, T, F) standardised, Y (N, T, O); task 'bin' (0/1, logistic loss) or 'reg' (squared error). `base` (N, T, O): an answer
     that is already there (the plain weights'); the net learns what must be added to it. Returns the net at its best validation loss
-    (a random 15% of the rows, never chromosomes of the test side) and that loss."""
+    (a random 15% of the rows, never chromosomes of the test side) and that loss; a layer that never beats the plain answer alone
+    on validation is switched off (it adds nothing). (A first version started every layer with all-zero output weights; for `hh`,
+    whose units all behave alike before training, that is a dead start -- no gradient reaches its input weights -- and was a bug.)"""
     torch = _torch(); rs = np.random.default_rng(1000 + seed); n = len(X); p = rs.permutation(n); nv = max(50, int(VAL * n)); va, tr = p[:nv], p[nv:]; base = np.zeros_like(Y) if base is None else base
     ten = lambda a, i: torch.tensor(a[i], dtype=torch.float32); Xt, Yt, Bt, Xv, Yv, Bv = ten(X, tr), ten(Y, tr), ten(base, tr), ten(X, va), ten(Y, va), ten(base, va)
     net = make_net(kind, X.shape[2], H, Y.shape[2], K, seed); opt = torch.optim.Adam(net.parameters(), lr=lr); lossf = torch.nn.BCEWithLogitsLoss() if task == "bin" else torch.nn.MSELoss()
     with torch.no_grad():
-        net.out.weight.zero_(); net.out.bias.zero_()                     # the block starts as the plain answer, unchanged
-        best = float(lossf(net(Xv) + Bv, Yv))
-    state, since = {k: t.clone() for k, t in net.state_dict().items()}, 0
+        floor = float(lossf(Bv, Yv))                                     # validation loss of the plain answer alone
+    best, state, since = float("inf"), None, 0
     for ep in range(epochs):
         net.train(); opt.zero_grad(); loss = lossf(net(Xt) + Bt, Yt); loss.backward(); opt.step()
         if ep % EVERY == EVERY - 1:
@@ -138,7 +139,13 @@ def train(kind, H, X, Y, task, seed, lr, K, base=None, epochs=EPOCHS):
                 since += EVERY
                 if since >= PATIENCE:
                     break
-    net.load_state_dict(state); net.eval(); return net, best
+    if state is not None:
+        net.load_state_dict(state)
+    if best >= floor - 1e-5:                                             # the layer never beat the plain answer alone on validation: it adds nothing
+        with torch.no_grad():
+            net.out.weight.zero_(); net.out.bias.zero_()
+        best = floor
+    net.eval(); return net, best
 
 
 def predict(net, X, chunk=40000):
