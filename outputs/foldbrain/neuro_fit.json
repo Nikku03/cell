@@ -108,7 +108,8 @@
    "hybrid_minus_lif4": 0.001640769604156156,
    "hybrid_minus_ann": -0.0007200720072007005,
    "gate": false,
-   "seconds": 155
+   "seconds": 155,
+   "done": "not taken to EXAM in cycle 1 (gate on DEV)"
   },
   "gene_wakes": {
    "available": true,
@@ -185,7 +186,8 @@
    "hybrid_minus_lif4": -0.0007528703180876839,
    "hybrid_minus_ann": -0.0005175983436851439,
    "gate": false,
-   "seconds": 28
+   "seconds": 28,
+   "done": "not taken to EXAM in cycle 1 (gate on DEV)"
   },
   "sign_in_use": {
    "available": true,
@@ -262,7 +264,8 @@
    "hybrid_minus_lif4": 0.0010196304030245518,
    "hybrid_minus_ann": 0.0004983401870660709,
    "gate": false,
-   "seconds": 214
+   "seconds": 214,
+   "done": "not taken to EXAM in cycle 1 (gate on DEV)"
   },
   "copy_timing": {
    "available": true,
@@ -337,7 +340,8 @@
    "hybrid_minus_lif4": 0.0013721552740210141,
    "hybrid_minus_ann": -0.0005363013140557982,
    "gate": true,
-   "seconds": 282
+   "seconds": 282,
+   "done": "learnt in cycle 1"
   },
   "zone": {
    "available": true,
@@ -413,7 +417,8 @@
    "hybrid_minus_lif4": -0.0007028471424450622,
    "hybrid_minus_ann": -0.002309450546397418,
    "gate": true,
-   "seconds": 276
+   "seconds": 276,
+   "done": "learnt in cycle 1"
   },
   "rna_k562": {
    "available": true,
@@ -498,7 +503,8 @@
    "hybrid_minus_lif4": -0.0012600149094684765,
    "hybrid_minus_ann": -0.0014333240860812113,
    "gate": false,
-   "seconds": 183
+   "seconds": 183,
+   "done": "not taken to EXAM in cycle 1 (gate on DEV)"
   },
   "rna_thp1": {
    "available": true,
@@ -583,7 +589,8 @@
    "hybrid_minus_lif4": -0.0008137855896855894,
    "hybrid_minus_ann": 0.00041352773265745935,
    "gate": false,
-   "seconds": 180
+   "seconds": 180,
+   "done": "not taken to EXAM in cycle 1 (gate on DEV)"
   },
   "rna_a549": {
    "available": true,
@@ -667,7 +674,8 @@
    "hybrid_minus_lif4": 0.002111367548658649,
    "hybrid_minus_ann": -0.00029201912227955207,
    "gate": false,
-   "seconds": 84
+   "seconds": 84,
+   "done": "not taken to EXAM in cycle 1 (gate on DEV)"
   },
   "fold_thp1": {
    "available": true,
@@ -747,7 +755,8 @@
    "hybrid_minus_lif4": -0.0003195448041055926,
    "hybrid_minus_ann": -0.008904480963496584,
    "gate": false,
-   "seconds": 114
+   "seconds": 114,
+   "done": "not taken to EXAM in cycle 1 (gate on DEV)"
   },
   "fold_a549": {
    "available": true,
@@ -824,7 +833,8 @@
    "hybrid_minus_lif4": 0.0012646886833440028,
    "hybrid_minus_ann": 0.004146135336159637,
    "gate": false,
-   "seconds": 76
+   "seconds": 76,
+   "done": "not taken to EXAM in cycle 1 (gate on DEV)"
   }
  },
  "paper_claims_closed": []

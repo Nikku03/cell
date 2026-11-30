@@ -1,0 +1,75 @@
+{
+ "cycles": [
+  {
+   "cycle": 1,
+   "at": "2026-11-30T08:59:35Z",
+   "learnt": [
+    "copy_timing",
+    "zone"
+   ],
+   "failed": [
+    {
+     "lesson": "gene_on",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "gene_wakes",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "sign_in_use",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "rna_k562",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "rna_thp1",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "rna_a549",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "fold_thp1",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "fold_a549",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    }
+   ],
+   "waiting": {},
+   "network_before": "NN-FD2CE68908E6",
+   "network_after": "NN-C5AFF4C7F874",
+   "numpy_check": {
+    "copy_timing": {
+     "recorded": 0.8785490283683697,
+     "brain_numpy": 0.8785490283683697
+    },
+    "zone": {
+     "recorded": 0.8818411733385958,
+     "brain_numpy": 0.8818411733385958
+    }
+   },
+   "verdicts": {
+    "NRN-COPY-A": "PASS",
+    "NRN-ZONE-A": "PASS"
+   }
+  }
+ ],
+ "exam_uses": {
+  "K562 copy timing (100 kb)": 1,
+  "K562 large zones (100 kb)": 1
+ }
+}
