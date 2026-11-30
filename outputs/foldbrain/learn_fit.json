@@ -1,0 +1,86 @@
+{
+ "fitted_on": "DEV (odd autosomes)",
+ "seed": 20261208,
+ "lessons": {
+  "gene_mask": {
+   "tracks": [
+    "open_start",
+    "polycomb_cover"
+   ],
+   "path": [
+    {
+     "added": "open_start",
+     "auc": 0.8396509555573571
+    },
+    {
+     "added": "polycomb_cover",
+     "auc": 0.8520240430576557
+    }
+   ],
+   "dev_auc_mask": 0.8520240430576557,
+   "dev_auc_zone": 0.6413934484110924,
+   "dev_woken_difference": 0.1316060575361833,
+   "threshold": 0.06,
+   "gate": true
+  },
+  "zone_scale": {
+   "multiplier": 2.0,
+   "k562_grid": {
+    "1.0": 0.5056797909557762,
+    "1.5": 0.5134256799161891,
+    "2.0": 0.5356434067166922,
+    "3.0": 0.5234412209819742,
+    "4.0": 0.5151060398503244
+   },
+   "k562_version3": 0.5357087983676413,
+   "dev_gain_other_cells": {
+    "gm12878": 0.018005303682253504,
+    "imr90": -0.00548330673905327,
+    "hepg2": 0.00958158893148961,
+    "hct116": 0.000348457348617659
+   },
+   "gate": true
+  },
+  "motor_dose": {
+   "dev_advantage": {
+    "untreated": 0.12352423514201591,
+    "auxin": 0.0037698358630043893,
+    "back_20": 0.006772821922497722,
+    "back_40": 0.022826019707451045,
+    "back_60": 0.043207156387623236,
+    "back_180": 0.08915202187993225
+   },
+   "dev_gain_180_vs_auxin": 0.08414835217671829,
+   "dev_median_rho": 0.8999999999999998,
+   "threshold": 0.4,
+   "regions": 35,
+   "gate": true
+  },
+  "chain3d_springs": {
+   "spring": 0.002,
+   "dev_maps": {
+    "k562": {
+     "0.0": 0.4112637406771519,
+     "0.002": 0.42782319666753565,
+     "0.005": 0.4580424877648416,
+     "0.01": 0.47081337503603526,
+     "0.02": 0.42603368803587915,
+     "old": 0.46106114107594637
+    },
+    "hct116": {
+     "0.0": 0.44395029690165183,
+     "0.002": 0.4931227334598914,
+     "0.005": 0.44956648950360295,
+     "0.01": 0.4466125801280973,
+     "0.02": 0.44895914061972775,
+     "old": 0.3570857319642408
+    }
+   },
+   "gate": true
+  }
+ },
+ "waiting": {
+  "stop_sign_removal": "needs maps of cells with another amount of CTCF than the two already used (G22-B1, G23-Z5 failed on those)",
+  "marks_or_folding_first": "needs methylation measured over time; ENCODE has no such series for K562, THP-1 or A549"
+ }
+}
