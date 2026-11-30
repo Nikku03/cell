@@ -109,7 +109,7 @@ CLAIMS = [c for v in LESSONS.values() for c in v]
 LAYERS = et.LAYERS + ["FOLDLEARN_WASHOUT"]
 SEED = 20261207
 DEV, EXAM, NB, SITE, WIN, BINBP, AUTO, SHIFT = et.DEV, et.EXAM, et.NB, et.SITE, et.WIN, et.BINBP, et.AUTO, et.SHIFT
-N_MC = 20 if TRIAL else 100
+N_MC = 100                                           # also in the trial: with 20 draws the smallest possible p (1 / 21) sits on the 0.05 line
 MULTS = (1.0, 1.5, 2.0, 3.0, 4.0)
 KZS = (0.002, 0.005, 0.01, 0.02)
 OFFER = ("open_start", "methylation", "cpg_count", "methylation_x_cpg", "polycomb_cover", "h3k9me3_cover")
@@ -464,8 +464,8 @@ def status():
 
 def cycle():
     """steps 1-6 in one go; the declaration is committed by the loop itself before the EXAM run."""
-    global TRIAL, N_MC
-    fit(); TRIAL, N_MC = True, 20; okc = test(); TRIAL, N_MC = False, 100; F = json.load(open(FITJ))
+    global TRIAL
+    fit(); TRIAL = True; okc = test(); TRIAL = False; F = json.load(open(FITJ))
     for les, cl in LESSONS.items():                         # a lesson whose safety checks misbehave on DEV is not taken to EXAM
         if F["lessons"][les]["gate"] and not all(okc.get(c, True) for c in cl):
             F["lessons"][les].update(gate=False, closed="a control of this lesson failed in the trial")
