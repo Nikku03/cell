@@ -58,9 +58,11 @@ CYCLE 1 -- the lessons are the things that failed or were left out of the networ
           Controls: another region's measured map must not pass; planted must pass.
    LRN-D2 IT MATCHES DISTANCES UNDER THE MICROSCOPE IN K562 (rule of G22-D2: r >= 0.01 and above 95% of {N_MC} random-place
           runs).  Controls: against other regions' measured matrices (every 65-segment window of the two HCT116
-          matrices, 38 in all) the model may reach p_MC < 0.05 in at most a fifth; a second model run must reach it.
-          (A single other-region comparison, as in G22, gives a false alarm one time in twenty by construction; it
-          did so in this lesson's trial: p 0.0495.)
+          matrices, 38 in all), each judged against the random-place runs compared with that same matrix, the model
+          may reach p_MC < 0.05 in at most a fifth; a second model run must reach it.
+          (In G22 and in the first trials of this lesson the other-region comparison was judged against random-place
+          runs scored on the K562 matrix -- not like for like, because the measured matrices differ in how much
+          structure they have; that control failed three times here and was the flaw.)
    LRN-D3 IN HCT116 THE MATCH NEEDS THE MOTOR (rule of G22-D3: r(with cohesin) - r(without) >= 0.01 and above 95% of
           the differences from {N_MC} random-place runs).  Controls: mirrored matrices must not; planted must.
    LRN-E2 SINGLE K562 CHROMOSOMES PUT THEIR BORDERS WHERE IT DOES (rule of G22-E2).  Controls as G22-E2.
@@ -290,15 +292,16 @@ def chain_claims(D, exam, rng, P, kap, kz):
 
     def claim(obs, null, rev, pl):
         res = dict(r=float(obs), p_mc=pmc(obs, null), null_95=float(np.quantile(null, 0.95)), passed=bool(obs >= 0.01 and pmc(obs, null) < 0.05))
-        if isinstance(rev, list):                              # many other-region comparisons: at most a fifth may look like a match
-            sh = float(np.mean([pmc(x, null) < 0.05 for x in rev])); res["controls"] = dict(negative_share_below_0_05=sh, negatives=len(rev), planted_p_mc=pmc(pl, null), ok=bool(sh <= 0.2 and pmc(pl, null) < 0.05)); return res
+        if isinstance(rev, list):                              # p of many other-region comparisons, each against its own random-place runs: at most a fifth may look like a match
+            sh = float(np.mean([x < 0.05 for x in rev])); res["controls"] = dict(negative_share_below_0_05=sh, negatives=len(rev), planted_p_mc=pmc(pl, null), ok=bool(sh <= 0.2 and pmc(pl, null) < 0.05)); return res
         res["controls"] = dict(negative_p_mc=pmc(rev, null), planted_p_mc=pmc(pl, null), ok=bool(pmc(rev, null) >= 0.05 and pmc(pl, null) < 0.05)); return res
     Mk, Bk = Lc["trace_k562_28_median_nm"], Lc["trace_k562_28_border_share"]; n = len(Mk); st = int(Lc["trace_k562_28_start"]); Ms, Bs = tm("k562", st, n); nullM, nullB = [], []
+    nm = []
     for _ in range(N_MC):
-        m_, b_ = tm("k562", st, n, random=True, n_s=1000); nullM.append(dist_r(m_, Mk)); nullB.append(border_r(b_, Bk))
+        m_, b_ = tm("k562", st, n, random=True, n_s=1000); nm.append(m_); nullM.append(dist_r(m_, Mk)); nullB.append(border_r(b_, Bk))
     M2, B2 = tm("k562", st, n)
     oth = [Lc[q][o:o + n, o:o + n] for q in ("trace_hct116_34_untreated_median_nm", "trace_hct116_34_auxin_median_nm") for o in range(len(Lc[q]) - n + 1)]
-    out["LRN-D2"] = claim(dist_r(Ms, Mk), nullM, [dist_r(Ms, o) for o in oth], dist_r(Ms, M2)); out["LRN-E2"] = claim(border_r(Bs, Bk), nullB, border_r(Bs, Bk[::-1]), border_r(Bs, B2))
+    out["LRN-D2"] = claim(dist_r(Ms, Mk), nullM, [pmc(dist_r(Ms, o), [dist_r(m_, o) for m_ in nm]) for o in oth], dist_r(Ms, M2)); out["LRN-E2"] = claim(border_r(Bs, Bk), nullB, border_r(Bs, Bk[::-1]), border_r(Bs, B2))
     Mu, Ma = Lc["trace_hct116_34_untreated_median_nm"], Lc["trace_hct116_34_auxin_median_nm"]; n = len(Mu); st = int(Lc["trace_hct116_34_untreated_start"]); Mh, Bh = tm("hct116", st, n); dobs = dist_r(Mh, Mu) - dist_r(Mh, Ma); null = []
     for _ in range(N_MC):
         m_, _b = tm("hct116", st, n, random=True, n_s=1000); null.append(dist_r(m_, Mu) - dist_r(m_, Ma))
