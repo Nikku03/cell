@@ -35,6 +35,25 @@
     "LRN-B2": "PASS",
     "LRN-Z1": "FAIL"
    }
+  },
+  {
+   "cycle": 2,
+   "at": "2026-11-30T07:41:34Z",
+   "learnt": [],
+   "failed": [
+    {
+     "lesson": "chain3d_springs",
+     "stage": "trial on DEV",
+     "why": "cycle 2 trial: with repaired comparison runs and a like-for-like control, the K562 microscope claim still cannot tell the right region from others (58% of 38 other-region windows reach p_MC < 0.05; bar 20%); two imaged regions are too few for a fair test of this model"
+    }
+   ],
+   "waiting": {
+    "stop_sign_removal": "needs maps of cells with another amount of CTCF than the two already used (G22-B1, G23-Z5 failed on those)",
+    "marks_or_folding_first": "needs methylation measured over time; ENCODE has no such series for K562, THP-1 or A549"
+   },
+   "network_before": "NN-FD2CE68908E6",
+   "network_after": "NN-FD2CE68908E6",
+   "verdicts": {}
   }
  ],
  "exam_uses": {

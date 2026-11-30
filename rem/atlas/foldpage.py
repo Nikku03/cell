@@ -109,6 +109,8 @@ def build(out, g22dir=None):
     v = lambda x: "PASS" if x["gate"]["verdict"] == "PASS" else ("FAIL" if x["gate"]["verdict"] == "FAIL" else "void")
     void = lambda x, t: t + (" (not counted: a safety check on this test itself failed)" if v(x) == "void" else "")
     g22 = json.load(open(os.path.join(g22dir, "foldsim2_tests.json"))); U1, U2, B1, B2, B3, B4, D1, D2, D3, E1, E2, Z1 = (g22[f"G22-{k}"] for k in ("U1", "U2", "B1", "B2", "B3", "B4", "D1", "D2", "D3", "E1", "E2", "Z1"))
+    if os.path.exists(R("outputs", "foldbrain", "audit_g22_d2.json")):       # a later, stricter control: the K562 microscope pass is no longer counted
+        D2 = dict(D2, gate=dict(D2["gate"], verdict="VOID (audit)"))
     rp = g22["reported"]; P, ce = rp["params"], rp["ceiling"]; bare = U2["auc_loops_without_clear_signs"]; ec = E1["cells"]; pct = lambda x: f"{x * 100:.0f}%"
     sim = [
         dict(q="Version 1: does the simulated map look like the measured one? (K562)", verdict=v(s1),
@@ -169,6 +171,50 @@ def build(out, g22dir=None):
                          f"{pct(eP3['share_of_measured_gain_kept'])} of the gain kept; DNA sequence alone {eP3['median_sequence_signs']:.2f}")),
         dict(q="Is the open zone copied first? (K562)", verdict=v(eR1), n=void(eR1, f"zone and copy timing match at {eR1['median_r_zone']:.2f}; the number of genes alone {eR1['median_r_genes']:.2f}")),
         dict(q="Do the marks say when DNA is copied, in other cell types too?", verdict=v(eR2), n=void(eR2, "; ".join(f"{EC[k]} {r2c[k]['median_r']:.2f}" for k in r2c) + " (recipe learned in K562)")),
+    ]
+    LT = J("foldbrain", "learn_tests.json"); LS = J("foldbrain", "learn_state.json"); NW = J("foldbrain", "foldbrain_weights.json"); lM1, lM2, lB1, lB2, lZ1 = (LT[k] for k in ("LRN-M1", "LRN-M2", "LRN-B1", "LRN-B2", "LRN-Z1"))
+    sh = lB1["share_of_untreated"]; zc = lZ1["cells"]; nice = dict(open_start="its start is open", polycomb_cover="it lies under the Polycomb mark", methylation="methylation of its start", cpg_count="the number of CpGs",
+                                                               methylation_x_cpg="methylation of a CpG-rich start", h3k9me3_cover="it lies under H3K9me3")
+    sim += [
+        dict(q="Learning cycle 1: does the mask the brain learnt say more about on / off than the zone? (K562)", verdict=v(lM1), n=void(lM1, f"mask {lM1['auc_mask']:.2f}, zone {lM1['auc_zone']:.2f} ({lM1['genes']:,} genes; all 11 chromosomes)")),
+        dict(q="Learning cycle 1: does a masked gene stay asleep after a signal? (K562, 72 h)", verdict=v(lM2),
+             n=void(lM2, f"woken: {pct(lM2['woken_most_unmasked_third'])} of the least masked third, {pct(lM2['woken_most_masked_third'])} of the most masked ({lM2['off_genes']:,} genes that were off)")),
+        dict(q="Learning cycle 1: does the motor part's effect come back when the motor comes back? (HCT116, fresh maps)", verdict=v(lB1),
+             n=void(lB1, f"effect {lB1['advantage']['auxin']:.3f} without cohesin, {lB1['advantage']['back_180']:.3f} three hours after it returns, {lB1['advantage']['untreated']:.3f} in untreated cells ({lB1['regions']} regions)")),
+        dict(q="Learning cycle 1: and does it come back step by step?", verdict=v(lB2), n=void(lB2, f"rising with time in {pct(lB2['share_rising'])} of regions (rank match {lB2['median_rho']:.1f})")),
+        dict(q="Learning cycle 1: do zone tracks that are not rescaled per window draw better maps?", verdict=v(lZ1),
+             n=void(lZ1, "; ".join(f"{EC[k]} {zc[k]['median_not_rescaled']:.2f} vs {zc[k]['median_version3']:.2f}" for k in zc) + f" (better in {lZ1['cells_passed']} of 5)")),
+    ]
+    cyc = LS["cycles"]; learnt = [l for c in cyc for l in c["learnt"]]; uses = LS["exam_uses"]
+    lessons = [
+        dict(lesson="Masked genes", result="Learnt" if "gene_mask" in learnt else "Failed",
+             what=f"The brain chose the signals itself: {' and '.join(nice[t] for t in lM1['tracks'])}. On / off is predicted at {lM1['auc_mask']:.2f} (the zone alone: {lM1['auc_zone']:.2f}). "
+                  f"Of genes that were off, {pct(lM2['woken_most_unmasked_third'])} of the least masked third woke after the signal and {pct(lM2['woken_most_masked_third'])} of the most masked."),
+        dict(lesson="The motor, on fresh maps", result="Learnt" if "motor_dose" in learnt else "Failed",
+             what=f"The motor part's effect falls to {pct(sh['auxin'])} of normal when the motor is destroyed and returns step by step: {pct(sh['back_20'])}, {pct(sh['back_40'])}, {pct(sh['back_60'])}, {pct(sh['back_180'])} "
+                  f"at 20, 40, 60 and 180 minutes. It rises with time in {pct(lB2['share_rising'])} of regions."),
+        dict(lesson="Zone scale", result="Failed", what=f"Not rescaling the zone tracks inside each window gave a clear gain in {lZ1['cells_passed']} of 5 cell types. The old weights stay."),
+        dict(lesson="3D springs", result="Not testable", what="Closed before testing, twice: with only two imaged regions the microscope check cannot tell the right region from a wrong one. The old weights stay. "
+                                                               "The same stricter check also removed an earlier pass (K562 microscope distances)."),
+        dict(lesson="Removing the stop signs", result="Waiting", what="Needs maps of cells with another amount of the stop-sign protein. On practice data no version of the network matches the cell without it better than any other."),
+        dict(lesson="Marks or folding first", result="Waiting", what="Needs methylation measured over time. No such series exists for our cell lines."),
+    ]
+    lsteps = [
+        dict(k="How it learns", v="Try, predict, test, write", t="A change is tried on practice chromosomes. If it helps there, a prediction is written down and tested once on held-out chromosomes. Only a pass changes the weights."),
+        dict(k="Learnt", v=f"{len(learnt)} lessons", t=f"Gene masks and the motor's dose. The network took a new name: {cyc[0]['network_before']} became {NW['entity']}."),
+        dict(k="Not learnt", v="2 lessons", t="Zone scale failed its test. The 3D lesson could not be tested fairly. In both cases the old weights stay."),
+        dict(k="Waiting", v="2 lessons need data", t="Removing the stop signs needs fresh maps. 'Marks or folding first' needs methylation measured over time."),
+    ]
+    charts4 = [
+        dict(title="How much of the motor's effect is there?", fmt="pct", max=1,
+             items=[dict(label="Untreated cells", v=1.0), dict(label="Motor destroyed (6 h)", v=max(sh["auxin"], 0), alt=True)] + [dict(label=f"{t} min after it returns", v=max(sh["back_" + t], 0)) for t in ("20", "40", "60", "180")],
+             note=f"Advantage of the whole network over the network without motors, on each measured map, as a share of untreated ({lB1['regions']} held-out regions; the four maps after the motor's return had never been used)."),
+        dict(title="On or off: mask against zone", fmt="num", max=1, ref=0.5, refLabel="guessing",
+             items=[dict(label="Mask the brain learnt", v=lM1["auc_mask"]), dict(label="Our first mask (failed)", v=eM1["auc_mask"], alt=True), dict(label="Zone alone", v=lM1["auc_zone"], alt=True)],
+             note="How well each one tells genes that are on from genes that are off (1 = perfectly), on held-out chromosomes."),
+        dict(title="Which sleeping genes wake after a signal?", fmt="pct", max=0.3,
+             items=[dict(label="Least masked third", v=lM2["woken_most_unmasked_third"]), dict(label="Most masked third", v=lM2["woken_most_masked_third"], alt=True)],
+             note=f"{lM2['off_genes']:,} genes that were off before the signal, ranked by the learnt mask."),
     ]
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
@@ -234,7 +280,8 @@ def build(out, g22dir=None):
                ("Removing the gene-reading machine barely changes the fold, as the rules say." if yes(B3) else "The gene-reading machine test did not come out as expected.")),
         dict(k="4 · Real 3D", v=("Matches the microscope" if yes(D2) and yes(D3) else ("Matches the microscope in K562, not in HCT116" if yes(D2) else "Mixed against the microscope")),
              t=f"A chain of beads and springs draws maps at {D1['median_score']:.2f}. " +
-               (f"In K562 its distances match the microscope images ({D2['r']:.2f}). " if yes(D2) else f"In K562 its distances do not clearly match the microscope images ({D2['r']:.2f}). ") +
+               (f"In K562 its distances match the microscope images ({D2['r']:.2f}). " if yes(D2) else (f"In K562 the match ({D2['r']:.2f}) could not be told from a match to other regions, so it is not counted. " if v(D2) == "void"
+                                                                                                         else f"In K562 its distances do not clearly match the microscope images ({D2['r']:.2f}). ")) +
                (f"In HCT116 they match with the motor ({D3['r_untreated']:.2f}) and less without ({D3['r_auxin']:.2f})." if yes(D3) else f"In HCT116 they do not ({D3['r_untreated']:.2f}).")),
         dict(k="5 · More cells", v=f"{n_cells} of 3 new cell types", t="Same numbers, each cell's own stop signs and activity marks: " + ", ".join(f"{CELLS[k]} {ec[k]['median_score']:.2f}" for k in ec) +
              (f". Single chromosomes put borders where the model does (match {E2['r']:.2f})." if yes(E2) else ".")),
@@ -299,7 +346,11 @@ def build(out, g22dir=None):
               trace("HCT116, motor destroyed", "hct116_34_auxin", "hct116", D3["r_auxin"], 34.6)]
     kap = g23["reported"]["strengths"]
     fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, sim=sim, steps=steps, esteps=esteps, rule5=rule5, fitnote=fitnote,
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, lessons=lessons, lsteps=lsteps, sim=sim, steps=steps, esteps=esteps, rule5=rule5, fitnote=fitnote,
+                learn_intro=(f"The brain holds the folding rules as one network of weights ({NW['entity']}). It can now change those weights by itself, through evidence only. "
+                             f"{len(cyc)} learning cycles so far; the lessons were the things that had failed."),
+                learn_note=(f"Limits: the search per lesson is small and hand-listed. The held-out chromosomes are reused (K562 maps {uses['K562 maps']} times, HCT116 maps {uses['HCT116 maps']}); the loop counts this "
+                            "and corrects for the number of claims in a cycle. The wash-out maps were fresh."),
                 epi_intro=(f"Chemical marks sit on the DNA and on the proteins it wraps around. We asked four things: do they set the zones, do they mask genes, do they block the stop-sign protein, "
                            f"and do they set when DNA is copied? {n23} of 13 predictions held."),
                 epi_note=("'Goes with' is not 'causes': a bound protein also keeps its own site free of methylation. Methylation was measured at one time, so removal of methylation over time is not tested here."),
@@ -324,7 +375,8 @@ def build(out, g22dir=None):
                       f"The 3D model lets DNA pass through itself. It gets the shape of the contact-with-distance change but only {pct(B4['amplitude_predicted_over_measured'])} of its size.",
                       *(["In HCT116 the 3D model does not match the microscope distances. A version without zone springs did on practice runs (0.69 with the motor, 0.39 without), so the zone springs look wrong for that region."] if not yes(D3) else []),
                       "The microscope data cover one 2 Mb region per cell line, so those tests are narrow.",
-                      f"Gene masks: a methylated or silenced gene start explains on / off only a little better than the zone ({eM1['auc_mask']:.2f} vs {eM1['auc_zone']:.2f}). The mask needs a better definition.",
+                      "Gene masks now work with two signals the brain picked itself. Methylation of the gene's start was on offer and was not picked.",
+                      "What holds for the broken cell: the motor part's effect follows the amount of motor, down and back up. What does not: drawing the broken cell better than the whole network does.",
                       "Methylation is measured at one moment. Whether marks change first and folding follows needs a time course of methylation, which we do not have.",
                       "Only the removal experiments prove cause. The other tests show what goes together and in which order.",
                       "Mostly cancer cell lines, and one stimulus for the timing."])

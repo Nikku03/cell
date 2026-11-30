@@ -20,7 +20,11 @@ THE NETWORK (blocks of weights; `card` prints the numbers and the claims each bl
   zone.like_with_like         contact x exp(0.06 z z' of H3K4me1 + 0.06 z z' of methylation)             G23-Z2, Z3
   zone.one_mark               where methylation is not measured: contact x exp(0.1 z z' of H3K27ac)      G22-U1, E1
   zone.large_from_marks       the large zones (100 kb) as a weighted sum of twelve tracks                G19-M1, G22-Z1
-  chain3d                     the 3D chain: motor spring 3, contact radius 1.5, zone spring 0.001        G22-D1, D2, E2
+  chain3d                     the 3D chain: motor spring 3, contact radius 1.5, zone spring 0.001        G22-D1, E2
+  gene.mask *                 learnt by the brain (foldlearn.py): can a gene be on / wake up? from 'its start is open'
+                              and 'it lies under the Polycomb mark'                                      LRN-M1, M2
+  motor.dose *                learnt: how much of the motor's effect is present when cohesin is destroyed and 20, 40,
+                              60, 180 min after it returns                                               LRN-B1, B2
   copy_timing.from_marks      when DNA is copied (early = high) as a weighted sum of seven tracks        G23-R1, R2
   time.rate_per_hour          how fast each layer follows a signal: activity mark, loops, zones; rate =
                               -ln(1 - share of the 72 h change reached at 6 h) / 6                       G20-D2, M3
@@ -62,7 +66,10 @@ LEFT_OUT = [
     ("masked genes (a methylated or silenced gene start keeps the gene off)", ["G23-M1", "G23-M2"], "both claims failed: the mask barely beat the zone and masked genes woke almost as often"),
     ("predicting a cell whose motor or stop signs were destroyed", ["G22-B1", "G22-B2", "G23-Z4", "G23-Z5"], "failed four times: the broken cell is not matched best by the network with that part removed"),
     ("a gain from the methylation term in K562 itself", ["G23-Z1"], "failed: 0.603 against 0.602; the term is kept because it helps in the other cell types (G23-Z2, Z3)"),
-    ("the 3D chain against microscope distances in HCT116", ["G22-D3"], "failed with zone springs; the 3D block rests on K562 only"),
+    ("the 3D chain against microscope distances", ["G22-D3", "G22-D2"], "HCT116 failed (G22-D3); the K562 pass (G22-D2) did not survive a stricter control (audit 2026-11-30: the chain also 'matches' 29% of other regions); "
+     "the 3D block rests on maps (G22-D1) and single-chromosome borders (G22-E2) only"),
+    ("zone tracks not rescaled inside each window; springs between beads in proportion to how alike they are", ["LRN-Z1"], "tried by the learner: LRN-Z1 failed on EXAM (no gain in any of 5 cell types); "
+     "the spring lesson was closed in its trial twice (its microscope claim cannot tell the right region from others)"),
     ("leaky stop signs, anchors without direction, motors landing on active DNA, one term per histone mark", [], "tried on practice chromosomes only and dropped there (ledger notes G22, G23)"),
     ("which change comes first, marks or folding", [], "methylation was measured at one time point; no weight can be written for it"),
 ]
@@ -106,7 +113,7 @@ def blocks():
              how="the recorded strengths of version 3 (outputs/foldsim/fit3.json); tracks per 25 kb bin, running mean, standardised in the cell type and in the window"),
         dict(name="zone.one_mark", claims=["G22-U1", "G22-E1"], names=["H3K27ac_signal", "smooth_bins_each_side"], values=[P2["kappa"], P2["smooth"]], how="the recorded zone strength of version 2 (fit2.json), for cells without methylation data"),
         dict(name="zone.large_from_marks", claims=["G19-M1", "G22-Z1"], names=list(m1), values=[float(m1[k]) for k in m1], how="the recorded weights of G19-M1 (tracks per 100 kb bin, standardised)"),
-        dict(name="chain3d", claims=["G22-D1", "G22-D2", "G22-E2"], names=["motor_spring", "contact_radius", "zone_spring"], values=[P2["k_loop"], P2["radius"], P2["k_zone"]], how="the recorded numbers of the 3D chain (fit2.json)"),
+        dict(name="chain3d", claims=["G22-D1", "G22-E2"], names=["motor_spring", "contact_radius", "zone_spring"], values=[P2["k_loop"], P2["radius"], P2["k_zone"]], how="the recorded numbers of the 3D chain (fit2.json)"),
         dict(name="copy_timing.from_marks", claims=["G23-R1", "G23-R2"], names=list(r2), values=[float(r2[k]) for k in r2], how="the recorded weights of G23-R2 (tracks per 100 kb bin, smoothed, standardised in the cell type); high = copied early"),
         dict(name="time.rate_per_hour", claims=["G20-D2", "G20-M3"], names=["activity_mark", "loops", "zones"], values=[rate(r("G20-D2")["F_act"]), rate(r("G20-D2")["F_loop"]), rate(r("G20-M3")["F_zone"])],
              how=f"rate = -ln(1 - F) / 6 with the recorded shares of the 72 h change reached at 6 h: activity {r('G20-D2')['F_act']:.3f}, loops {r('G20-D2')['F_loop']:.3f}, zones {r('G20-M3')['F_zone']:.3f}"),

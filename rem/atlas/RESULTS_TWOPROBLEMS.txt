@@ -7019,3 +7019,51 @@ FOLDBRAIN: the folding rules written into the brain as weights, no training   (f
       time               activity 52% / loops 37% / zones 33% of the way at 6 h (as recorded, by construction).
   IN SIMPLE: the brain now holds the folding rules as one hand-written network with 13 small sets of weights. Each
   weight points at the test it came from. Rules that failed their tests got no weight.
+
+FOLDLEARN: the brain learns by itself -- cycles 1 and 2   (foldlearn.py, washbank.py; 2026-11-30)
+    Asked: "well, make it self learning and also make changes so the failed and stayed out also work."
+    THE LOOP (one lesson = one thing the network does not do right): 1 fit on DEV; 2 gate (the change must help on DEV
+    chromosomes it was not fitted on; thresholds of its claims = half of the DEV value); 3 trial (controls only, DEV);
+    4 declare in the ledger and commit; 5 confirm ONCE on EXAM with a negative and a planted control per claim;
+    6 write the weights into the network only if every claim of the lesson passed, its controls held and BH q < 0.10
+    over the cycle's claims -- otherwise the old weights stay. `python3 -I rem/atlas/foldlearn.py cycle` runs all six;
+    `status` shows what was learnt, what failed, what waits for data, and how often each held-out set was used.
+    The lessons of cycle 1 were the failed and left-out items of G22 / G23.
+    Explored on DEV first (ledger note FOLDLEARN-1): no amount of motors or stop signs in the network and no
+    sharpening of zones makes the 'broken' network a better picture of the cohesin-less or CTCF-less cell (all
+    0.32-0.40). What does happen is that the removed part stops adding anything. So the motor lesson was rewritten as a
+    dose test on FRESH maps (HCT116, 20 / 40 / 60 / 180 min after cohesin was allowed back; ENCODE; never scored
+    against the network before).
+  LESSON gene_mask   LEARNT. The brain chose the tracks by forward selection on DEV: 'the gene's start is open' (ATAC)
+         and 'it lies under H3K27me3 (+-5 kb)'. Methylation of the start, CpG count, their product and H3K9me3 were on
+         offer and were not picked.
+    LRN-M1 the learnt mask says more about on / off than the zone   PASS: AUC 0.852 vs 0.649 on 8,046 EXAM genes
+           (gain +0.20, all 11 chromosomes). The first mask (G23-M1) had 0.68.
+    LRN-M2 a masked gene does not wake up after a signal   PASS: of 2,576 genes off at 0 h, 17.8% of the least masked
+           third are on after 72 h and 6.3% of the most masked (difference 0.115, bar 0.06, permutation p < 0.001).
+  LESSON motor_dose   LEARNT (fresh maps).
+    LRN-B1 the motor part's advantage comes back when the motor comes back   PASS: advantage (whole network - network
+           without motors) on 33 EXAM regions: 0.168 untreated, 0.016 without cohesin (9%), 0.017 / 0.049 / 0.075 /
+           0.123 at 20 / 40 / 60 / 180 min after wash-out (10%, 30%, 45%, 73%); 180 min vs no cohesin +0.081, p < 0.001.
+    LRN-B2 and step by step   PASS: rank correlation with time 0.9 (median); rising in 97% of regions.
+  LESSON zone_scale   NOT LEARNT.
+    LRN-Z1 zone tracks not rescaled inside each window draw better maps   FAIL: a clear gain in 0 of 5 cell types
+           (K562 0.605 vs 0.605, GM12878 0.518 vs 0.514, IMR-90 0.447 vs 0.489, HepG2 0.519 vs 0.528, HCT116 0.610 vs
+           0.629). The old weights stay.
+  LESSON chain3d_springs   CLOSED IN THE TRIAL, in cycle 1 and again in cycle 2; nothing of it was declared or scored.
+         Springs between beads in proportion to how alike they are looked better on DEV maps (HCT116 0.49 vs 0.36 with
+         the old springs; K562 0.43 vs 0.46). But the K562 microscope claim's negative control failed four times:
+         one other region at p 0.048 (20 draws) and 0.0495 (100 draws); 38 other-region windows: 87%, then with
+         comparison runs that shift the tracks at random 95%, then judged like for like 58% reach p < 0.05 (bar 20%).
+         With two imaged regions this claim cannot tell the right region from another one. The old weights stay.
+    AUDIT of G22-D2 (K562 microscope distances, recorded PASS, r 0.58): the same stricter control applied to the old 3D
+         chain: 29% of other-region windows also reach p < 0.05 (bar 20%). G22-D2 is NO LONGER COUNTED as confirmed
+         (outputs/foldbrain/audit_g22_d2.json); the network's 3D block now rests on G22-D1 (maps) and G22-E2 (borders).
+  WAITING FOR DATA: removing the stop signs (needs maps with another amount of CTCF; the two existing maps were used
+         twice and failed); marks or folding first (needs methylation over time; ENCODE has none for K562, THP-1, A549).
+  THE NETWORK: NN-8AE07D0B09B9 -> NN-FD2CE68908E6 (3 new blocks: gene.mask, gene.mask.scale, motor.dose; 17 facts).
+  Held-out sets used so far: K562 maps 4, HCT116 maps 5, GM12878 / IMR-90 / HepG2 maps 3, K562 genes 2, wash-out maps 1.
+  IN SIMPLE: the brain can now teach itself, and only keeps what passes a fair test. In its first cycles it learnt two
+  things that had failed before: which genes are masked (closed start, Polycomb mark), and that the motor's effect
+  falls and returns with the amount of motor. One idea failed its test and one could not be tested fairly; in both
+  cases the brain kept its old weights. Two lessons wait for data that does not exist yet.

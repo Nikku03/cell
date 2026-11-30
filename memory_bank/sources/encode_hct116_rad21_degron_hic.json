@@ -14,5 +14,5 @@
  },
  "also_there": "intact Hi-C auxin time course at 10-180 min and 24 h (ENCSR357QXT ... ENCSR168NHR): how fast loops fade as cohesin is destroyed -- not used yet",
  "licence": "ENCODE: free use",
- "use_for_cellbrain": "G19-K1/K2/K3 (2026-11-28): cohesin loss removes 89% of loop signal; loops return within an hour of wash-out; compartments unchanged (r 0.98). Other inputs of G19/G20: JASPAR MA0139.1 (CC BY 4.0), UCSC hg38.2bit, ENCODE K562 histone peaks (Bernstein lab), Bond 2023 per-site tables (GSE213908 / GSE213295)."
+ "use_for_cellbrain": "G19-K1/K2/K3 (2026-11-28): cohesin loss removes 89% of loop signal; loops return within an hour of wash-out; compartments unchanged (r 0.98). Other inputs of G19/G20: JASPAR MA0139.1 (CC BY 4.0), UCSC hg38.2bit, ENCODE K562 histone peaks (Bernstein lab), Bond 2023 per-site tables (GSE213908 / GSE213295). Foldlearn cycle 1 (2026-11-30): the wash-out maps (20 / 40 / 60 / 180 min; layer FOLDLEARN_WASHOUT, washbank.py) as region maps for the first time: the motor part's advantage in the simulator is 9% of untreated without cohesin and 10 / 30 / 45 / 73% after its return (LRN-B1, B2 PASS)."
 }

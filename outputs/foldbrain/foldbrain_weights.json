@@ -3,8 +3,8 @@
  "kind": "planted",
  "trained": false,
  "weights_sha": "fd2ce68908e6fce6",
- "written": "2026-11-30T07:20:14Z",
- "supersedes": "NN-8AE07D0B09B9",
+ "written": "2026-11-30T07:41:34Z",
+ "supersedes": null,
  "blocks": [
   {
    "name": "stop_sign.direction",
@@ -172,7 +172,6 @@
    "name": "chain3d",
    "claims": [
     "G22-D1",
-    "G22-D2",
     "G22-E2"
    ],
    "names": [
@@ -353,11 +352,19 @@
    "why": "failed: 0.603 against 0.602; the term is kept because it helps in the other cell types (G23-Z2, Z3)"
   },
   {
-   "what": "the 3D chain against microscope distances in HCT116",
+   "what": "the 3D chain against microscope distances",
    "claims": [
-    "G22-D3"
+    "G22-D3",
+    "G22-D2"
    ],
-   "why": "failed with zone springs; the 3D block rests on K562 only"
+   "why": "HCT116 failed (G22-D3); the K562 pass (G22-D2) did not survive a stricter control (audit 2026-11-30: the chain also 'matches' 29% of other regions); the 3D block rests on maps (G22-D1) and single-chromosome borders (G22-E2) only"
+  },
+  {
+   "what": "zone tracks not rescaled inside each window; springs between beads in proportion to how alike they are",
+   "claims": [
+    "LRN-Z1"
+   ],
+   "why": "tried by the learner: LRN-Z1 failed on EXAM (no gain in any of 5 cell types); the spring lesson was closed in its trial twice (its microscope claim cannot tell the right region from others)"
   },
   {
    "what": "leaky stop signs, anchors without direction, motors landing on active DNA, one term per histone mark",
