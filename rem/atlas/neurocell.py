@@ -3,7 +3,7 @@
 Asked by the user: "lets make the model more advanced by using the brain model we have and this models neurons
 https://pubmed.ncbi.nlm.nih.gov/39152312/. so i want best of both worlds ..."
 
-THE PAPER  He, Xu, He, Wang, Zhang, Zhang, Pan, Tian. Network model with internal complexity bridges artificial
+THE PAPER  He L, Xu Y, He W, Lin Y, Tian Y, Wu Y, Wang W, Zhang Z, Han J, Tian Y, Xu B, Li G. Network model with internal complexity bridges artificial
 intelligence and neuroscience. Nat Comput Sci 4:584-599 (2024), doi 10.1038/s43588-024-00674-9. Its statement: a small
 network of Hodgkin-Huxley (HH) neurons, each with an inner state, does what a larger network of simple leaky
 integrate-and-fire (LIF) neurons does (one HH for about four LIF). The article is behind a paywall; what is used here was

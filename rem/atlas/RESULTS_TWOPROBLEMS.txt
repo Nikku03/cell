@@ -7067,3 +7067,76 @@ FOLDLEARN: the brain learns by itself -- cycles 1 and 2   (foldlearn.py, washban
   things that had failed before: which genes are masked (closed start, Polycomb mark), and that the motor's effect
   falls and returns with the amount of motor. One idea failed its test and one could not be tested fairly; in both
   cases the brain kept its old weights. Two lessons wait for data that does not exist yet.
+
+
+NEUROLEARN: the hybrid -- the brain's weights plus the neurons of He et al. 2024, learning from the memory bank
+   (neurocell.py, neurolearn.py, foldbrain.py; 2026-11-30)
+  Asked by the user: "lets make the model more advanced by using the brain model we have and this models neurons
+  https://pubmed.ncbi.nlm.nih.gov/39152312/. so i want best of both worlds and now that we have self learning program,
+  connect it to memory bank and let it run. see what it learns".
+  THE PAPER (He et al. 2024, Nat Comput Sci 4:584-599, doi 10.1038/s43588-024-00674-9): a small network of neurons with
+    an inner state (Hodgkin-Huxley, HH) does what a larger network of simple neurons (leaky integrate-and-fire, LIF)
+    does -- one HH for about four LIF. The article is paywalled; the neurons were re-written from the authors' public
+    code (github.com/helx-20/complexity, MIT, commit 3c4dfdc; nothing of it is run). Two versions are in that code:
+    `hh` (image-task networks) and `hh2` (control-task networks).
+    Read from the code: in `hh` the neuron's gates start shut and move < 0.0001 per step; in the 15-35 steps a network
+    runs the channel currents stay below 0.000002 against a leak of 3. What is left is a unit that adds up its input
+    and never forgets or resets. In `hh2` the gates do move (channel currents 2 to 44). The full neuron with
+    voltage-dependent gates is not used by the paper's learning networks, and not here.
+  THE HYBRID BLOCK: the brain's plain weighted sum + 16 paper neurons trained on top of it (three nets, mean). The
+    brain's weights stay; the neurons learn what the plain sum misses. Which version (hh / hh2) a lesson uses is picked
+    on DEV. The brain runs a stored block with numpy alone (FoldBrain.neuro).
+  CONNECTED TO THE MEMORY BANK: a lesson is a question whose inputs AND true answer both come from the bank's layers
+    (checksum-checked); the learner asks the bank which lessons it can pose; claims, lesson records and the weights of
+    blocks that pass go back into the bank as facts that cite the layers and claims they came from.
+  THE LOOP (as foldlearn): fit on DEV -> gate (hybrid BETTER than plain alone on DEV chromosomes it was not trained
+    on) -> trial (controls only) -> declare + commit -> EXAM once -> write only on PASS with BH q < 0.10.
+  BEFORE ANYTHING WAS DECLARED (DEV only; ledger note NEUROLEARN-1):
+    design 1, neurons REPLACE the plain weights: better in 1 of 10 lessons; on gene time courses worse (K562 0.54 vs
+    0.61, THP-1 0.58 vs 0.63) -- a unit that never forgets cannot follow a changing signal. Dropped.
+    design 2, neurons ADDED to the plain weights, both paper versions: what was declared and tested.
+    One training bug of mine was fixed in between (a dead start for `hh`); the gates came out the same.
+  CYCLE 1 -- ten lessons, DEV gate (score of plain alone -> plain + neurons; median over DEV chromosomes)
+    copy_timing   when is a 100 kb stretch copied (K562)? from 6 histone marks + methylation   0.842 -> 0.861  PASSES
+    zone          which large zone is it in?              from the same seven                  0.860 -> 0.867  PASSES
+    gene_on       is a gene on?            from 7 tracks at its start     0.866 -> 0.875  steady, under the +0.01 bar
+    sign_in_use   is a stop sign in use?   motif, methylation, 6 marks    0.866 -> 0.874  steady, under the +0.01 bar
+    gene_wakes    does a sleeping gene wake after PMA?                    0.697 -> 0.697  nothing added
+    rna_k562 / rna_thp1 / rna_a549   a gene's RNA over time from how strongly it is read
+                                                      0.611 -> 0.611, 0.633 -> 0.633, 0.199 -> 0.196  nothing added
+    fold_thp1 / fold_a549   how strongly a gene is read over time from its loops and zone
+                                                      0.134 -> 0.134, 0.011 -> 0.038 (gain 0.0100, under the bar)
+    On the time courses the plain weights with a hand-made memory (now, previous point, running mean) were already as
+    good as any neuron layer; without that memory plain scored 0.58 / 0.63 / 0.17.
+  EXAM (even chromosomes, once)
+    NRN-COPY-A  plain + neurons tell copy timing better than plain alone   PASS: 0.879 vs 0.857 (gain +0.021 on all
+                11 chromosomes, p 0.0005, q 0.001). Controls: answers shuffled -> no gain; planted product answer ->
+                found (0.42 vs 0.33).
+    NRN-ZONE-A  ... and the large zones   PASS: 0.882 vs 0.866 (gain +0.017, p 0.006, q 0.006). Controls held.
+    Written into the network: neuro.copy_timing (hh2) and neuro.zone (hh), 794 numbers each.
+    THE NETWORK: NN-FD2CE68908E6 -> NN-C5AFF4C7F874 (19 facts). The brain's numpy copy of each block gives the
+    recorded EXAM score exactly (0.8785, 0.8818).
+  THE PAPER'S STATEMENT (complex neuron vs simple neuron) -- NOT TESTED AS A CLAIM: NRN-P1 / NRN-P2 needed at least 3
+    lessons on EXAM; two got there. Reported only (EXAM): every unit type adds about the same on top of the plain
+    weights. Copy timing: ordinary artificial unit 0.878, simple neuron 0.877, paper's hh 0.871, paper's hh2 0.879,
+    64 simple neurons 0.880. Zones: 0.884, 0.880, 0.882, 0.884, 0.879. Paper's neuron minus simple neuron: +0.001 and
+    -0.001. Four times more simple neurons: +0.002 and +0.000. On these lessons what helps is having a curved layer
+    at all, not which neuron it is made of.
+  WHAT THE NEURONS LEARNT (look inside, DEV chromosomes, a description): none of what they add is a straight line.
+    The link between marks and copy time / zone bends: along methylation (five equal groups, low to high) measured
+    copy time is 26 / 36 / 49 / 61 / 70; the plain sum says 32 / 35 / 45 / 59 / 72; the hybrid 27 / 36 / 49 / 61 / 70.
+    Along the Polycomb mark H3K27me3: measured 35 / 38 / 52 / 57 / 61, plain 42 / 43 / 50 / 51 / 58, hybrid 37 / 39 /
+    50 / 57 / 61. Three curved terms explain a quarter of the correction: methylation squared, H3K27me3 x methylation,
+    H3K27me3 squared (zones: H3K27me3 squared, H3K4me3 x H3K27me3, H3K4me1 x methylation).
+  CYCLE 2 -- does it hold in other cell types?
+    NRN-COPY-T  the K562-trained block, unchanged, tells copy timing in other cell types better than its own plain
+                weights   PASS (2 of 3): GM12878 0.861 vs 0.847 (+0.013), IMR-90 0.861 vs 0.829 (+0.034), HepG2 0.866
+                vs 0.861 (+0.005, not better). Controls: tracks moved 10 Mb pass in 0 of 3; planted answer in 3 of 3.
+  Held-out sets used by this learner: K562 copy timing 1, K562 large zones 1, other-cell copy timing 1.
+  NOT: one layer of 16 units, no search over sizes; the full voltage-dependent HH neuron was not tried; eight lessons
+  never reached EXAM, so nothing is claimed about them beyond DEV.
+  IN SIMPLE: the brain now has two blocks made of the paper's neurons, sitting on top of its own weights. They learnt
+  that the link between chemical marks and (a) when DNA is copied, (b) which large zone it lies in, is curved, not a
+  straight line -- and that carried over to two of three other cell types. On genes, stop signs and everything over
+  time the neurons added nothing worth keeping, and the brain kept its plain weights. The neuron's "inner state" did
+  not matter here: a simple neuron or an ordinary unit did the same.

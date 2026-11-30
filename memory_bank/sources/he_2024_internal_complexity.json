@@ -1,0 +1,14 @@
+{
+ "name": "He et al. 2024 -- Network model with internal complexity bridges artificial intelligence and neuroscience (the neurons of the hybrid brain)",
+ "looked_at": "2026-11-30",
+ "what": {
+  "paper": "He L, Xu Y, He W, Lin Y, Tian Y, Wu Y, Wang W, Zhang Z, Han J, Tian Y, Xu B, Li G. Nat Comput Sci 4:584-599 (2024). PMID 39152312. doi 10.1038/s43588-024-00674-9. According to PubMed (abstract): a network of Hodgkin-Huxley neurons with rich internal complexity is shown to be equivalent in dynamics and performance to a larger network of simpler leaky integrate-and-fire neurons; internal complexity is proposed as a route next to making networks larger.",
+  "access": "The article is behind a paywall (no PMC copy); it was NOT read. Everything used was read from the authors' public code.",
+  "code": "github.com/helx-20/complexity (MIT licence), commit 3c4dfdc. Read: multi-task/models/HH_fc.py, LIF_fc.py, fourLIF_fc.py; drl_InvertedPendulum/models/model_hh.py, model_lif.py; simplified_simulation/hh_model.m; time_varied_simulation/xor/hh_model.m. Nothing of it was executed; the units were re-written in rem/atlas/neurocell.py with the same numbers.",
+  "units": "hh (image-task networks): v += (I - 120 h m^3 (v-115) - 36 n^4 (v+12) - 0.3 (v-10.6)) * 0.01; gates n, m, h start at 0 with fixed random rates < 0.01; output 1 while v > 0.2 (surrogate slope window 0.3); no reset; input held 15 steps; mean output -> linear readout. hh2 (control-task networks): rates < 0.1, per-neuron dt < 0.2, threshold 2 (window 0.4). lif: mem = 0.2 * mem * (1 - spike) + I; spike at 0.3 (window 0.5).",
+  "read_from_the_code": "In hh the gates move < 0.0001 per step; over 15-35 steps the channel currents stay below 2e-6 against a leak current of 3: the unit is an integrator with a threshold. In hh2 the channel currents reach 2 (15 steps) to 44 (35 steps). Gate rates are constants in both (not voltage-dependent); the voltage-dependent neuron appears only in the MATLAB simulation files."
+ },
+ "layers": "none (no data taken); a code and method source.",
+ "licence": "Code MIT. Article: publisher's terms (not copied).",
+ "use_for_cellbrain": "NEUROLEARN (2026-11-30): hybrid block = the brain's plain weights + 16 of these neurons. Passed on EXAM for copy timing (0.879 vs 0.857) and large zones (0.882 vs 0.866) in K562; the copy-timing block carried over to GM12878 and IMR-90 (not HepG2). Eight other lessons (genes on / waking, stop signs in use, RNA and reading over time) stopped at the DEV gate. The paper's own statement (complex vs simple neuron) could not be tested as a claim (2 lessons on EXAM, 3 needed); on those two, the paper's neuron, the simple neuron, four times more simple neurons and an ordinary unit all added the same (within 0.01)."
+}
