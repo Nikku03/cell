@@ -1,0 +1,65 @@
+{
+ "fitted_on": "DEV (odd autosomes); two halves cross-check each other",
+ "unit": "hh2",
+ "learning_rates": {
+  "chrom": 0.003,
+  "whole": 0.003
+ },
+ "passes": {
+  "0": {
+   "chrom": [
+    16,
+    16,
+    16
+   ],
+   "whole": [
+    16,
+    16,
+    16
+   ]
+  },
+  "1": {
+   "chrom": [
+    16,
+    16,
+    16
+   ],
+   "whole": [
+    16,
+    16,
+    16
+   ]
+  }
+ },
+ "genes": {
+  "dev_median": {
+   "fluid_chrom": 0.1977180290507803,
+   "ridge_chrom": 0.19771802904729202,
+   "tide": 0.19814108621405835,
+   "fluid_whole": 0.2044763591139289,
+   "ridge_whole": 0.20447635761834776
+  },
+  "whole_vs_chrom": {
+   "sign_p": 0.005859375,
+   "median_gain": 0.008221292361624166
+  },
+  "fluid_vs_ridge_whole": 3.796466196970272e-10,
+  "gate": false
+ },
+ "processes": {
+  "dev_median": {
+   "fluid_chrom": 0.3439315437657069,
+   "ridge_chrom": 0.3439315450726556,
+   "tide": 0.33853276831054135,
+   "fluid_whole": 0.3982646117497413,
+   "ridge_whole": 0.39826462041248634
+  },
+  "whole_vs_chrom": {
+   "sign_p": 0.005859375,
+   "median_gain": 0.0542632843283517
+  },
+  "fluid_vs_ridge_whole": -1.513877190273405e-09,
+  "gate": true
+ },
+ "seconds": 20
+}
