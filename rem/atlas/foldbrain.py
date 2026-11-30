@@ -1,0 +1,226 @@
+"""FOLDBRAIN -- the folding rules, written into the brain as a network whose weights are set by hand. Nothing is trained.
+
+Asked by the user: "ok, add this to brain directly by adding weights no training."
+In the brain's own terms (Nikku03/money, docs/NEURO.md and brain/neuro/subjects.py) this is a PLANTED network: "a
+network written from that construction by hand, never trained". Here the construction is what G19-G23 tested: every
+weight below is a number that is already on record in a results file of a claim that PASSED on unseen chromosomes
+(or a number computed from such records by the one-line formula given). No gradient step, no fit, no new data.
+A claim that failed writes no weight; what was left out is listed in the network's own record.
+
+THE NETWORK (blocks of weights; `card` prints the numbers and the claims each block rests on)
+  stop_sign.direction         which leg of the motor a stop sign holds: + site the leg moving left, - site the leg moving
+                              right (so a loop sits between two signs that face each other)            G19-R1
+  stop_sign.strength          a motif counts as clear from relative score 0.8; a clear sign holds with its strength
+                              rank, a weak one (no clear motif) with 0.3 x rank                         G19-R1, G22-U1, U2
+  stop_sign.methylation_gate  chance that a possible site is in use = sigmoid(bias + w x methylation); the two numbers
+                              follow from the recorded bound shares of unmethylated and methylated sites  G23-P1, P2
+  sign_from_dna               with no protein measurement: the top 6% of clear motifs (ranked by the gate) are signs  G23-P3
+  motor                       a motor reels 400 kb, one motor per 150 kb; contact = (distance along the looped
+                              chain + 1)^-0.75, a motor counts as 0.3 of a step                         G21-S1, G22-U1, U2
+  zone.like_with_like         contact x exp(0.06 z z' of H3K4me1 + 0.06 z z' of methylation)             G23-Z2, Z3
+  zone.one_mark               where methylation is not measured: contact x exp(0.1 z z' of H3K27ac)      G22-U1, E1
+  zone.large_from_marks       the large zones (100 kb) as a weighted sum of twelve tracks                G19-M1, G22-Z1
+  chain3d                     the 3D chain: motor spring 3, contact radius 1.5, zone spring 0.001        G22-D1, D2, E2
+  copy_timing.from_marks      when DNA is copied (early = high) as a weighted sum of seven tracks        G23-R1, R2
+  time.rate_per_hour          how fast each layer follows a signal: activity mark, loops, zones; rate =
+                              -ln(1 - share of the 72 h change reached at 6 h) / 6                       G20-D2, M3
+  loop_to_gene                how closely a gene follows a distant switch: looped / same distance, not looped  G20-E1
+  motor_removal               share of loop signal lost without cohesin; time constant of its return =
+                              -60 / ln(1 - share back after 60 min)                                      G19-K1, K2
+Its name in the bank is NN-<sha of its weights>, as for every network of the brain; a `subject` fact says it is planted
+and each block is a derived fact citing the CLAIM facts it was read from (cellbrain bank, local cache). The numbers
+are also kept in outputs/foldbrain/foldbrain_weights.json.
+
+`check` (DEV chromosomes only, nothing new is claimed): the hand-written weights must behave like the rules they were
+read from -- the methylation gate against bound sites, copy timing from marks in four cell types, folded maps of K562
+and HCT116 against the measured maps.
+
+Run: python3 -I rem/atlas/foldbrain.py build | card | check
+"""
+
+from __future__ import annotations
+import hashlib
+import importlib.util
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+R = lambda *p: os.path.normpath(os.path.join(HERE, "..", "..", *p))
+OUT = R("outputs", "foldbrain")
+WJSON = os.path.join(OUT, "foldbrain_weights.json")
+FILES = {"G16": ("k562_3d", "k562_3d_tests.json", "k562_3d_test"), "G17": ("thp1_3d", "thp1_3d_tests.json", "thp1_3d_test"), "G19": ("loopcode", "loopcode_tests.json", "loopcode_test"),
+         "G20": ("loopcode", "loopdyn_tests.json", "loopdyn_test"), "G21": ("foldsim", "foldsim_tests.json", "foldsim_test"), "G22": ("foldsim", "foldsim2_tests.json", "foldsim2_test"),
+         "G23": ("foldsim", "epi_tests.json", "epi_test")}
+LEFT_OUT = [
+    ("masked genes (a methylated or silenced gene start keeps the gene off)", ["G23-M1", "G23-M2"], "both claims failed: the mask barely beat the zone and masked genes woke almost as often"),
+    ("predicting a cell whose motor or stop signs were destroyed", ["G22-B1", "G22-B2", "G23-Z4", "G23-Z5"], "failed four times: the broken cell is not matched best by the network with that part removed"),
+    ("a gain from the methylation term in K562 itself", ["G23-Z1"], "failed: 0.603 against 0.602; the term is kept because it helps in the other cell types (G23-Z2, Z3)"),
+    ("the 3D chain against microscope distances in HCT116", ["G22-D3"], "failed with zone springs; the 3D block rests on K562 only"),
+    ("leaky stop signs, anchors without direction, motors landing on active DNA, one term per histone mark", [], "tried on practice chromosomes only and dropped there (ledger notes G22, G23)"),
+    ("which change comes first, marks or folding", [], "methylation was measured at one time point; no weight can be written for it"),
+]
+
+
+def _load(name):
+    argv = sys.argv; sys.argv = [sys.argv[0]]
+    s = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+    sys.argv = argv; return m
+
+
+def results(cid):
+    d, f, _ = FILES[cid.split("-")[0]]; return json.load(open(R("outputs", d, f)))[cid]
+
+
+def passed(cid):
+    return results(cid)["gate"]["verdict"] == "PASS"
+
+
+def logit(p):
+    return math.log(p / (1 - p))
+
+
+def blocks():
+    """every block of weights, read from the results files; a block is written only when all its claims passed."""
+    P1 = json.load(open(R("outputs", "foldsim", "fit.json")))["params"]; P2 = json.load(open(R("outputs", "foldsim", "fit2.json")))["params"]; K3 = json.load(open(R("outputs", "foldsim", "fit3.json")))
+    r = results; bs = r("G23-P1")["bound_share"]; w = (logit(bs["methylated"]) - logit(bs["unmethylated"])) / 0.8; b = logit(bs["unmethylated"]) - 0.1 * w
+    rate = lambda f: -math.log(1 - f) / 6.0; m1 = r("G19-M1")["weights"]; r2 = r("G23-R2")["weights"]; k2 = r("G19-K2")["R_by_time"]
+    B = [
+        dict(name="stop_sign.direction", claims=["G19-R1"], names=["plus_site_holds_leg_moving_left", "plus_site_holds_leg_moving_right", "minus_site_holds_leg_moving_left", "minus_site_holds_leg_moving_right"],
+             values=[1, 0, 0, 1], how=f"the rule tested in G19-R1 ({r('G19-R1')['share_convergent'] * 100:.0f}% of loops sit between two signs facing each other); wired into foldsim.capture_p"),
+        dict(name="stop_sign.strength", claims=["G19-R1", "G22-U1", "G22-U2"], names=["clear_motif_bar", "capture_clear", "capture_weak"], values=[0.8, P2["c"], P2["w"]],
+             how="0.8 is the bar of every test since G19; the two capture scales are the recorded numbers of version 2 (outputs/foldsim/fit2.json); capture = scale x strength rank"),
+        dict(name="stop_sign.methylation_gate", claims=["G23-P1", "G23-P2"], names=["bias", "methylation"], values=[b, w],
+             how=f"from the recorded bound shares {bs['unmethylated']:.4f} (methylation < 0.2, taken at 0.1) and {bs['methylated']:.4f} (> 0.8, taken at 0.9): w = (logit - logit) / 0.8, bias = logit(unmethylated) - 0.1 w; "
+                 f"at 0.5 this gives {1 / (1 + math.exp(-(b + 0.5 * w))):.4f}, recorded for partly methylated sites: {bs['partly']:.4f}"),
+        dict(name="sign_from_dna", claims=["G23-P3"], names=["share_of_clear_motifs_that_are_signs"], values=[r("G23-P3")["share_of_motifs_bound_dev"]], how="the recorded share of clear motifs that are bound (K562)"),
+        dict(name="motor", claims=["G21-S1", "G22-U1", "G22-U2"], names=["reach_kb", "one_motor_per_kb", "site_bp", "motor_tie", "contact_exponent"],
+             values=[P2["processivity_kb"], P2["separation_kb"], 5000, 0.3, P2["alpha"]], how=f"the recorded numbers of version 2 (fit2.json); version 1 had reach {P1['processivity_kb']} kb"),
+        dict(name="zone.like_with_like", claims=["G23-Z2", "G23-Z3"], names=["H3K27ac", "H3K4me1", "methylation", "smooth_bins_each_side"], values=[float(x) for x in K3["kap"]] + [4],
+             how="the recorded strengths of version 3 (outputs/foldsim/fit3.json); tracks per 25 kb bin, running mean, standardised in the cell type and in the window"),
+        dict(name="zone.one_mark", claims=["G22-U1", "G22-E1"], names=["H3K27ac_signal", "smooth_bins_each_side"], values=[P2["kappa"], P2["smooth"]], how="the recorded zone strength of version 2 (fit2.json), for cells without methylation data"),
+        dict(name="zone.large_from_marks", claims=["G19-M1", "G22-Z1"], names=list(m1), values=[float(m1[k]) for k in m1], how="the recorded weights of G19-M1 (tracks per 100 kb bin, standardised)"),
+        dict(name="chain3d", claims=["G22-D1", "G22-D2", "G22-E2"], names=["motor_spring", "contact_radius", "zone_spring"], values=[P2["k_loop"], P2["radius"], P2["k_zone"]], how="the recorded numbers of the 3D chain (fit2.json)"),
+        dict(name="copy_timing.from_marks", claims=["G23-R1", "G23-R2"], names=list(r2), values=[float(r2[k]) for k in r2], how="the recorded weights of G23-R2 (tracks per 100 kb bin, smoothed, standardised in the cell type); high = copied early"),
+        dict(name="time.rate_per_hour", claims=["G20-D2", "G20-M3"], names=["activity_mark", "loops", "zones"], values=[rate(r("G20-D2")["F_act"]), rate(r("G20-D2")["F_loop"]), rate(r("G20-M3")["F_zone"])],
+             how=f"rate = -ln(1 - F) / 6 with the recorded shares of the 72 h change reached at 6 h: activity {r('G20-D2')['F_act']:.3f}, loops {r('G20-D2')['F_loop']:.3f}, zones {r('G20-M3')['F_zone']:.3f}"),
+        dict(name="loop_to_gene", claims=["G20-E1"], names=["looped_switch", "same_distance_not_looped"], values=[r("G20-E1")["r_looped"], r("G20-E1")["r_control"]], how="the recorded correlations of G20-E1"),
+        dict(name="motor_removal", claims=["G19-K1", "G19-K2"], names=["share_of_loop_signal_lost", "return_time_constant_min"], values=[r("G19-K1")["share_lost"], -60.0 / math.log(1 - k2["60"])],
+             how=f"share lost: recorded in G19-K1; time constant = -60 / ln(1 - {k2['60']:.3f}), the recorded share back 60 min after cohesin returns"),
+    ]
+    out, skipped = [], []
+    for x in B:
+        bad = [c for c in x["claims"] if not passed(c)]
+        (skipped if bad else out).append(dict(x, values=[float(v) for v in x["values"]], **({"failed_claims": bad} if bad else {})))
+    return out, skipped
+
+
+def sha(arrays):
+    """as brain.neuro.subjects.sha: the network is named by its weights."""
+    h = hashlib.sha256()
+    for a in arrays:
+        h.update(np.ascontiguousarray(a, dtype=np.float64).tobytes())
+    return h.hexdigest()[:16]
+
+
+class FoldBrain:
+    """the planted network: named blocks of weights and the rules that use them."""
+    kind = "planted"
+
+    def __init__(self, blocks_):
+        self.blocks = blocks_; self.w = {b["name"]: dict(zip(b["names"], b["values"])) for b in blocks_}; self.weights = [np.array(b["values"], float) for b in blocks_]
+        self.entity = "NN-" + sha(self.weights)[:12].upper()
+
+    @classmethod
+    def load(cls):
+        d = json.load(open(WJSON)); n = cls(d["blocks"]); assert n.entity == d["entity"], "the weights file was changed by hand: its name no longer matches its weights"; return n
+
+    # ---- the rules
+    def stop_sign_in_use(self, methylation):
+        g = self.w["stop_sign.methylation_gate"]; return 1.0 / (1.0 + np.exp(-(g["bias"] + g["methylation"] * np.asarray(methylation, float))))
+
+    def capture(self, strength_rank, clear=True):
+        s = self.w["stop_sign.strength"]; return np.clip(np.where(clear, s["capture_clear"], s["capture_weak"]) * np.asarray(strength_rank, float), 0, 1)
+
+    def zone_strengths(self):
+        z = self.w["zone.like_with_like"]; return [z["H3K27ac"], z["H3K4me1"], z["methylation"]]
+
+    def copy_timing(self, Z7):
+        return np.asarray(Z7, float) @ self.weights[[b["name"] for b in self.blocks].index("copy_timing.from_marks")]
+
+    def large_zone(self, Z12):
+        return np.asarray(Z12, float) @ self.weights[[b["name"] for b in self.blocks].index("zone.large_from_marks")]
+
+    def share_after(self, layer, hours):
+        """share of its final change that a layer (activity_mark, loops, zones) has made `hours` after a signal."""
+        return 1.0 - np.exp(-self.w["time.rate_per_hour"][layer] * np.asarray(hours, float))
+
+    def loops_back(self, minutes):
+        return 1.0 - np.exp(-np.asarray(minutes, float) / self.w["motor_removal"]["return_time_constant_min"])
+
+    def params(self):
+        """the numbers the folding simulator (foldsim.py) runs on, taken from this network's weights."""
+        m, s, c, z1 = self.w["motor"], self.w["stop_sign.strength"], self.w["chain3d"], self.w["zone.one_mark"]
+        return dict(processivity_kb=m["reach_kb"], separation_kb=m["one_motor_per_kb"], c=s["capture_clear"], w=s["capture_weak"], alpha=m["contact_exponent"], release=0.0, e=0.0, beta=0.0,
+                    kappa=z1["H3K27ac_signal"], smooth=int(z1["smooth_bins_each_side"]), k_loop=c["motor_spring"], radius=c["contact_radius"], k_zone=c["zone_spring"])
+
+    def fold(self, D, cell, chroms, rng, quick=True):
+        """contact maps of the fixed regions of a cell type on `chroms`: motors and stop signs, then the zone terms."""
+        et = _load("epitest") if "et" not in D else D["et"]; f2 = et.f2; P = self.params(); kw = dict(R_=10, snaps=100, max_snaps=600) if quick else {}
+        base = f2.maps(D, cell, chroms, dict(P, kappa=0.0), rng, **kw)
+        return et.with_zone(D, base, et.chan(D, cell), self.zone_strengths()) if cell in D["XM"] else {r: M * f2.zfac(D, cell, r, P) for r, M in base.items()}
+
+
+def card(n, left_out=LEFT_OUT):
+    L = [f"{n.entity}   planted network (weights written by hand, never trained): how a chromosome folds, and the marks above it", ""]
+    for b in n.blocks:
+        L.append(f"  {b['name']:28s} " + ", ".join(f"{k} {v:.4g}" for k, v in zip(b["names"], b["values"]))[:150]); L.append(f"  {'':28s} from {', '.join(b['claims'])}")
+    L += ["", "  left out (no weight written):"] + [f"    - {w}" + (f" [{', '.join(c)}]" if c else "") + f": {why}" for w, c, why in left_out]
+    return "\n".join(L)
+
+
+def build():
+    B, skipped = blocks(); n = FoldBrain(B); os.makedirs(OUT, exist_ok=True); cbb = _load("cellbrain_bank"); Fact = cbb.Fact if hasattr(cbb, "Fact") else _load("epitest").Fact
+    commit = subprocess.run(["git", "-C", R(), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(); t = cbb.now(); bank = cbb.bank()
+    left = [dict(what=w, claims=c, why=why) for w, c, why in LEFT_OUT] + [dict(what=x["name"], claims=x["failed_claims"], why="a claim this block needs did not pass") for x in skipped]
+    json.dump(dict(entity=n.entity, kind="planted", trained=False, weights_sha=sha(n.weights), written=t, blocks=B, left_out=left), open(WJSON, "w"), indent=1)
+    subj = Fact(n.entity, "subject", dict(task="fold a chromosome from its stop signs and marks; say which stop signs are in use, when DNA is copied, how fast each layer follows a signal",
+                                          kind="planted", trained=False, construction="every weight is a recorded number of a claim that passed on unseen chromosomes (G19-G23), or computed from such numbers by a stated formula",
+                                          weights_sha=sha(n.weights), blocks=[b["name"] for b in B], left_out=left), t[:10], t, "reported", {"name": "rem.atlas.foldbrain", "commit": commit})
+
+    def refs(claims):
+        out = []
+        for c in claims:
+            f = bank.facts("CLAIM-" + c, FILES[c.split("-")[0]][2])
+            if f:
+                out.append(f[-1].ref)
+        return tuple(out)
+    facts = [subj] + [Fact(n.entity, "weights/" + b["name"], dict(names=b["names"], values=b["values"], how=b["how"], claims=b["claims"]), t[:10], t, "derived", {"name": "foldbrain:write", "commit": commit},
+                           inputs=refs(b["claims"]) + (subj.ref,)) for b in B]
+    k = bank.add_many(facts); print(card(n)); print(f"\n{k} facts written to the brain's bank as {n.entity}; weights in {os.path.relpath(WJSON, R())}")
+
+
+def check():
+    """DEV chromosomes only: do the hand-written weights behave like the rules they were read from?"""
+    n = FoldBrain.load(); et = _load("epitest"); f2 = et.f2; D = et.load(); D["et"] = et; DEV = et.DEV; rng = np.random.default_rng(20261206); out = dict(entity=n.entity, chromosomes="DEV (odd autosomes)"); t0 = time.time()
+    S = et.sites(D); d = np.isin(S["chrom"], DEV) & np.isfinite(S["meth_k562"]); p = n.stop_sign_in_use(S["meth_k562"][d]); y = S["bound_k562"][d]; me = S["meth_k562"][d]
+    cls = {"unmethylated": me < 0.2, "partly": (me >= 0.2) & (me <= 0.8), "methylated": me > 0.8}
+    out["methylation_gate"] = dict(sites=int(d.sum()), auc=et.auc(y, p), said_by_gate={k: float(p[m].mean()) for k, m in cls.items()}, measured={k: float(y[m].mean()) for k, m in cls.items()})
+    bc = D["A"]["bin_chrom"].astype(str); out["copy_timing"] = {}
+    for k in et.WG:
+        pr = n.copy_timing(et.x100(D, et.x7(D, k))); out["copy_timing"][k] = float(np.median(list(et.per_chrom_r(pr, D["EP"][f"rt_{k}"].astype(float), bc, DEV).values())))
+    out["fold"] = {}
+    for k in ("k562", "hct116"):
+        M = et.measured(D, k); m = n.fold(D, k, DEV, rng); P = n.params(); v2 = {r: x * f2.zfac(D, k, r, P) / (et.zf3(D, r, et.chan(D, k), n.zone_strengths())) for r, x in m.items()}
+        out["fold"][k] = dict(regions=len(et.scores(m, M)), match=et.med(et.scores(m, M)), match_one_mark_zone=et.med(et.scores(v2, M)))
+    out["time"] = {k: [round(float(n.share_after(k, h)), 3) for h in (1, 6, 24, 72)] for k in ("activity_mark", "loops", "zones")}; out["loops_back_min"] = {str(m): round(float(n.loops_back(m)), 3) for m in (20, 40, 60, 180)}
+    json.dump(out, open(os.path.join(OUT, "check_dev.json"), "w"), indent=1); print(json.dumps(out, indent=1)); print(f"({time.time() - t0:.0f}s)")
+
+
+if __name__ == "__main__":
+    {"build": build, "card": lambda: print(card(FoldBrain.load())), "check": check}[sys.argv[1]]()
