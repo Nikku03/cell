@@ -201,7 +201,7 @@ def build(out, g22dir=None):
     ]
     lsteps = [
         dict(k="How it learns", v="Try, predict, test, write", t="A change is tried on practice chromosomes. If it helps there, a prediction is written down and tested once on held-out chromosomes. Only a pass changes the weights."),
-        dict(k="Learnt", v=f"{len(learnt)} lessons", t=f"Gene masks and the motor's dose. The network took a new name: {cyc[0]['network_before']} became {NW['entity']}."),
+        dict(k="Learnt", v=f"{len(learnt)} lessons", t=f"Gene masks and the motor's dose. The network took a new name: {cyc[0]['network_before']} became {cyc[-1]['network_after']}."),
         dict(k="Not learnt", v="2 lessons", t="Zone scale failed its test. The 3D lesson could not be tested fairly. In both cases the old weights stay."),
         dict(k="Waiting", v="2 lessons need data", t="Removing the stop signs needs fresh maps. 'Marks or folding first' needs methylation measured over time."),
     ]
@@ -215,6 +215,46 @@ def build(out, g22dir=None):
         dict(title="Which sleeping genes wake after a signal?", fmt="pct", max=0.3,
              items=[dict(label="Least masked third", v=lM2["woken_most_unmasked_third"]), dict(label="Most masked third", v=lM2["woken_most_masked_third"], alt=True)],
              note=f"{lM2['off_genes']:,} genes that were off before the signal, ranked by the learnt mask."),
+    ]
+    NT = J("foldbrain", "neuro_tests.json"); NF = J("foldbrain", "neuro_fit.json")["lessons"]; NS = J("foldbrain", "neuro_state.json"); NI = J("foldbrain", "neuro_inside.json"); nC, nZ, nT = NT["NRN-COPY-A"], NT["NRN-ZONE-A"], NT["NRN-COPY-T"]
+    dv = lambda les: (NF[les]["dev_median"]["plain"], NF[les]["dev_median"][NF[les]["paper_neuron"]]); tc = nT["cells"]; unit = dict(hh="the paper's neuron, image-task version", hh2="the paper's neuron, control-task version")
+    sim += [
+        dict(q="Hybrid: do the brain's weights plus a layer of neurons tell when DNA is copied better than the weights alone? (K562)", verdict=v(nC), n=void(nC, f"{nC['median_hybrid']:.3f} vs {nC['median_plain']:.3f} (all 11 chromosomes)")),
+        dict(q="Hybrid: and the large zones? (K562)", verdict=v(nZ), n=void(nZ, f"{nZ['median_hybrid']:.3f} vs {nZ['median_plain']:.3f}")),
+        dict(q="Hybrid: does the copy-timing block, trained in K562, also help in other cell types?", verdict=v(nT), n=void(nT, "; ".join(f"{EC[k]} {tc[k]['median_hybrid']:.3f} vs {tc[k]['median_plain']:.3f}" for k in tc) + f" (better in {nT['cell_types_better']} of 3)")),
+    ]
+    kept = NS["cycles"][0]["learnt"]; stopped = [f for f in NS["cycles"][0]["failed"]]; g2 = lambda les: f"{dv(les)[0]:.3f} to {dv(les)[1]:.3f}"
+    hlessons = [
+        dict(lesson="When is a stretch of DNA copied? (K562)", result="Learnt", what=f"From six histone marks and methylation. On held-out chromosomes the brain's weights alone match the measurement at {nC['median_plain']:.3f}; with the neurons on top, {nC['median_hybrid']:.3f}. Better on all 11 chromosomes."),
+        dict(lesson="Which large zone is a stretch in? (K562)", result="Learnt", what=f"From the same seven tracks: {nZ['median_plain']:.3f} with the weights alone, {nZ['median_hybrid']:.3f} with the neurons on top."),
+        dict(lesson="Copy timing in other cell types", result="Held in 2 of 3" if nT["cell_types_better"] == 2 else f"Held in {nT['cell_types_better']} of 3",
+             what="The block was trained in K562 only and run unchanged. " + "; ".join(f"{EC[k]} {tc[k]['median_plain']:.3f} to {tc[k]['median_hybrid']:.3f}" + ("" if tc[k]["passed"] else " (not a clear gain)") for k in tc) + "."),
+        dict(lesson="Is a gene on?", result="Not kept", what=f"A small, steady gain on practice chromosomes ({g2('gene_on')}), under the bar of +0.01. The plain weights stay."),
+        dict(lesson="Is a stop sign in use?", result="Not kept", what=f"Same: {g2('sign_in_use')} on practice chromosomes, under the bar."),
+        dict(lesson="Does a sleeping gene wake after a signal?", result="Not kept", what=f"No gain ({g2('gene_wakes')})."),
+        dict(lesson="A gene's RNA over time, from how strongly it is read (three cell lines)", result="Not kept",
+             what=f"No gain: {g2('rna_k562')}, {g2('rna_thp1')}, {g2('rna_a549')}. Plain weights with a simple hand-made memory (now, the time point before, the running mean) were already as good."),
+        dict(lesson="How strongly a gene is read over time, from its loops and zone (two cell lines)", result="Not kept", what=f"No steady gain ({g2('fold_thp1')}; {g2('fold_a549')}). Loops say little about reading to begin with."),
+    ]
+    hsteps = [
+        dict(k="Kept", v=f"{len(kept)} of 10 lessons", t=f"When DNA is copied, and which large zone it lies in. Both passed on held-out chromosomes. The network is now {NW['entity']}."),
+        dict(k="Carried over", v=f"{nT['cell_types_better']} of 3 cell types", t="The copy-timing neurons were trained in one cell line. Unchanged, they also helped in GM12878 and IMR-90, not clearly in HepG2."),
+        dict(k="Not kept", v=f"{len(stopped)} lessons", t="Genes, stop signs and everything over time. The neurons added nothing worth keeping on practice chromosomes, so these never went to the final test and the plain weights stay."),
+        dict(k="The inner state", v="Made no difference", t="On top of the brain's weights, the paper's neuron, a simple neuron, four times more simple neurons and an ordinary unit all scored the same."),
+    ]
+    arm = [("hh2", "Paper's neuron (control-task version)"), ("hh", "Paper's neuron (image-task version)"), ("lif", "Simple neuron"), ("lif4", "Four times more simple neurons"), ("ann", "Ordinary unit, no inner state")]
+    gainchart = lambda r, title: dict(title=title, fmt="num", max=3,
+                                      items=[dict(label=lab, v=100 * r["on_top_of_plain"][a]["median_gain"], alt=a != r["paper_neuron"], tip=("the block that was kept" if a == r["paper_neuron"] else "for comparison")) for a, lab in arm],
+                                      note=f"Gain over the brain's own weights on held-out chromosomes, in hundredths of the match score (weights alone: {r['median_plain']:.3f}). The bar in its own colour is the block that was kept.")
+    pm = NI["copy_timing"]["along_each_input"]["methylation"]; pk = NI["copy_timing"]["along_each_input"]["H3K27me3"]
+    charts5 = [
+        gainchart(nC, "Copy timing: what each kind of neuron adds"), gainchart(nZ, "Large zones: what each kind of neuron adds"),
+        dict(type="line", title="What the neurons learnt: the link is curved", xlab="from least to most methylated DNA", x=["least", "", "middle", "", "most"],
+             series=[dict(name="weights alone: error", y=[p_ - t_ for p_, t_ in zip(pm["plain"], pm["truth"])]), dict(name="with neurons: error", y=[h_ - t_ for h_, t_ in zip(pm["hybrid"], pm["truth"])])],
+             note=(f"Predicted minus measured copy time (scale 0 to 100, high = early), for five equal groups of DNA stretches on practice chromosomes. A straight-line sum says {pm['plain'][0]:.0f} for the least methylated fifth; measured is {pm['truth'][0]:.0f}; "
+                   f"with the neurons {pm['hybrid'][0]:.0f}. The same bend shows along the Polycomb mark.")),
+        dict(title="The K562 block in other cell types", fmt="num", max=4, ref=1.0, refLabel="bar for 'better'",
+             items=[dict(label=EC[k], v=100 * tc[k]["median_gain"], alt=not tc[k]["passed"]) for k in tc], note="Gain of the unchanged block over its own plain weights, in hundredths of the match score, on held-out chromosomes of each cell type."),
     ]
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
@@ -346,8 +386,14 @@ def build(out, g22dir=None):
               trace("HCT116, motor destroyed", "hct116_34_auxin", "hct116", D3["r_auxin"], 34.6)]
     kap = g23["reported"]["strengths"]
     fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, lessons=lessons, lsteps=lsteps, sim=sim, steps=steps, esteps=esteps, rule5=rule5, fitnote=fitnote,
-                learn_intro=(f"The brain holds the folding rules as one network of weights ({NW['entity']}). It can now change those weights by itself, through evidence only. "
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, hlessons=hlessons, hsteps=hsteps, lessons=lessons, lsteps=lsteps,
+                hyb_intro=("A 2024 paper argues that a few neurons with an inner state can do the work of many simple ones. We gave the brain such neurons. A small layer of them sits on top of the brain's own weights and learns "
+                           "only what those weights miss. The learner took ten questions from the memory bank, where both the inputs and the true answers are stored, and ran each through the same loop: try, predict, test, write."),
+                hyb_note=("Limits: one small layer of 16 neurons, no search over sizes. In the version of the neuron used in the paper's image networks the inner gates stay shut for the short time a network runs; "
+                          "we also used the version whose gates move. The full neuron was not tried. The paper's own claim, that the complex neuron beats the simple one, could not be tested as a prediction here: it needed three "
+                          "lessons on held-out data and two got there. A first design, neurons in place of the brain's weights, was worse on time courses and was dropped on practice data. "
+                          "The look inside the neurons is a description on practice chromosomes, not a tested claim."), sim=sim, steps=steps, esteps=esteps, rule5=rule5, fitnote=fitnote,
+                learn_intro=(f"The brain holds the folding rules as one network of weights. It can now change those weights by itself, through evidence only. "
                              f"{len(cyc)} learning cycles so far; the lessons were the things that had failed."),
                 learn_note=(f"Limits: the search per lesson is small and hand-listed. The held-out chromosomes are reused (K562 maps {uses['K562 maps']} times, HCT116 maps {uses['HCT116 maps']}); the loop counts this "
                             "and corrects for the number of claims in a cycle. The wash-out maps were fresh."),
@@ -376,6 +422,8 @@ def build(out, g22dir=None):
                       *(["In HCT116 the 3D model does not match the microscope distances. A version without zone springs did on practice runs (0.69 with the motor, 0.39 without), so the zone springs look wrong for that region."] if not yes(D3) else []),
                       "The microscope data cover one 2 Mb region per cell line, so those tests are narrow.",
                       "Gene masks now work with two signals the brain picked itself. Methylation of the gene's start was on offer and was not picked.",
+                      "The added neurons helped only where the link between marks and the answer is curved (copy timing, large zones). For genes, stop signs and anything over time they added nothing worth keeping, "
+                      "and their inner state made no difference. A neuron with a real, voltage-driven inner state has not been tried.",
                       "What holds for the broken cell: the motor part's effect follows the amount of motor, down and back up. What does not: drawing the broken cell better than the whole network does.",
                       "Methylation is measured at one moment. Whether marks change first and folding follows needs a time course of methylation, which we do not have.",
                       "Only the removal experiments prove cause. The other tests show what goes together and in which order.",

@@ -192,6 +192,15 @@ a{color:var(--blue)}
   <p class="note" id="learn-note"></p>
 </section>
 
+<section aria-label="Hybrid">
+  <h2>A hybrid: the brain's weights plus neurons with an inner state</h2>
+  <p class="muted" id="hyb-intro"></p>
+  <div class="steps" id="hsteps"></div>
+  <div class="tw panel"><table id="hybtable"><thead><tr><th>Question from the memory bank</th><th>Result</th><th>What happened</th></tr></thead><tbody></tbody></table></div>
+  <div class="charts" id="charts5"></div>
+  <p class="note" id="hyb-note"></p>
+</section>
+
 <section aria-label="Evidence">
   <h2>The evidence, rule by rule</h2>
   <p class="muted">Every test was written down before it ran and scored once on chromosomes kept aside (the even-numbered ones).</p>
@@ -211,7 +220,7 @@ a{color:var(--blue)}
 
 <section aria-label="Sources">
   <h2>Where the data came from</h2>
-  <p class="small muted">K562 time course: Bond et al. 2023, Genome Research (GEO GSE213909, GSE214123). THP-1: Reed et al. 2022, Cell Reports (GSE201376). A549, HCT116 (cohesin, CTCF and RNA polymerase II removal), GM12878, IMR-90 and HepG2 maps, CTCF and histone marks, DNA methylation (WGBS) and replication timing (Repli-seq; Hansen et al. 2010): ENCODE (Reddy, Aiden, Snyder, Bernstein, Myers and Stamatoyannopoulos labs; Rao et al. 2017, Cell). HCT116 methylation: Blattler et al. 2014, Genome Biology. Microscope traces of single chromosomes: Bintu et al. 2018, Science (the page shows medians over thousands of chromosomes). CTCF motif: JASPAR MA0139.1. Genome: UCSC hg38. The contact maps shown on this page are from ENCODE.</p>
+  <p class="small muted">K562 time course: Bond et al. 2023, Genome Research (GEO GSE213909, GSE214123). THP-1: Reed et al. 2022, Cell Reports (GSE201376). A549, HCT116 (cohesin, CTCF and RNA polymerase II removal), GM12878, IMR-90 and HepG2 maps, CTCF and histone marks, DNA methylation (WGBS) and replication timing (Repli-seq; Hansen et al. 2010): ENCODE (Reddy, Aiden, Snyder, Bernstein, Myers and Stamatoyannopoulos labs; Rao et al. 2017, Cell). HCT116 methylation: Blattler et al. 2014, Genome Biology. Microscope traces of single chromosomes: Bintu et al. 2018, Science (the page shows medians over thousands of chromosomes). CTCF motif: JASPAR MA0139.1. Genome: UCSC hg38. The contact maps shown on this page are from ENCODE. Neurons of the hybrid: He et al. 2024, Nature Computational Science 4:584 (<a href="https://doi.org/10.1038/s43588-024-00674-9">doi 10.1038/s43588-024-00674-9</a>; record from PubMed, PMID 39152312), re-written from the authors' public code (github.com/helx-20/complexity, MIT licence); the article itself is behind a paywall and was not read.</p>
 </section>
 </div>
 <div id="tip" hidden></div>
@@ -347,6 +356,8 @@ function fill(){DATA.charts.forEach(c=>chart(c));DATA.charts2.forEach(c=>(c.type
   tiles(DATA.steps,'#steps');tiles(DATA.esteps,'#esteps');DATA.charts3.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts3')));
   tiles(DATA.lsteps,'#lsteps');DATA.charts4.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts4')));$('#learn-intro').textContent=DATA.learn_intro;$('#learn-note').textContent=DATA.learn_note;
   const lt=$('#learntable tbody');DATA.lessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.result==='Learnt'?'pass':(r.result==='Waiting'?'muted':'fail'))+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;lt.appendChild(tr);});
+  tiles(DATA.hsteps,'#hsteps');DATA.charts5.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts5')));$('#hyb-intro').textContent=DATA.hyb_intro;$('#hyb-note').textContent=DATA.hyb_note;
+  const ht=$('#hybtable tbody');DATA.hlessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(/^(Learnt|Held)/.test(r.result)?'pass':'muted')+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;ht.appendChild(tr);});
   $('#epi-intro').textContent=DATA.epi_intro;$('#epi-note').textContent=DATA.epi_note;$('#rule5-b').textContent=DATA.rule5[0];$('#rule5-t').textContent=DATA.rule5[1];
   $('#fitnote').textContent=DATA.fitnote;$('#real-intro').textContent=DATA.real_intro;$('#real-note').textContent=DATA.real_note;$('#up-intro').textContent=DATA.up_intro;$('#micro-intro').textContent=DATA.micro_intro;$('#micro-note').textContent=DATA.micro_note;
   DATA.open.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#open').appendChild(li);});}
