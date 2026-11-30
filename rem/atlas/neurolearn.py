@@ -79,11 +79,22 @@ CLAIMS (one per lesson that passes the gate; two on the paper's statement)
               random starts must count as 'not worse' by the same count.
    NRN-P1 and NRN-P2 write no weights; they are judged by their rule and controls and stay out of the
    Benjamini-Hochberg family, which is the A claims.
+CYCLE 2 -- does what the neurons learnt hold in other cell types? (lesson copy_timing_other_cells)
+   The block neuro.copy_timing was trained on K562 only. It is now run, unchanged, on the same seven tracks of GM12878,
+   IMR-90 and HepG2 (each standardised within its cell type, as always) and scored against those cells' own Repli-seq.
+   Gate on DEV chromosomes (the claim's rule there); trial: controls on DEV; then
+   NRN-COPY-T  THE K562-TRAINED HYBRID BLOCK TELLS COPY TIMING IN OTHER CELL TYPES BETTER THAN ITS OWN PLAIN WEIGHTS.
+               Per cell type: gain rule on Spearman(hybrid) - Spearman(plain part of the same block) over the 11 EXAM
+               chromosomes. PASS: in at least 2 of the 3 cell types.
+               Controls (same count rule): tracks moved 10 Mb along the chromosome must not pass; a planted answer
+               (the hybrid block's own answer + noise of the same spread) must pass.
+`inside` (DEV chromosomes, a description, no claim): what the neuron layer adds to the plain sum -- the correction is
+   regressed on every squared input and every product of two inputs; the terms that explain most of it are reported.
 NOT: the full Hodgkin-Huxley neuron with voltage-dependent gates is not used (the paper's learning networks do not use
 it either; see neurocell.py). One layer of 16 units, no search over sizes. The EXAM chromosomes are the ones used since
 G16; `status` counts the uses.
 
-Run: python3 -I rem/atlas/neurolearn.py tables | fit | trial | declare | test | write | status | cycle
+Run: python3 -I rem/atlas/neurolearn.py tables | fit | trial | declare | test | write | status | cycle | inside | transfer fit|declare|test
 """
 
 from __future__ import annotations
@@ -543,6 +554,79 @@ def write():
     json.dump(hist, open(STATE, "w"), indent=1, default=float); print(f"\nlearnt: {learnt}\nnot learnt: {[(f['lesson'], f['stage']) for f in failed]}\nwaiting: {list(waiting)}\nnetwork {before} -> {after}\nnumpy check: {json.dumps(checks)}")
 
 
+# ---------------------------------------------------------------- a look inside (DEV; description only)
+def inside():
+    fb = _load("foldbrain"); net = fb.FoldBrain.load(); out = {}
+    for les in net.neuron_blocks():
+        tab = load_tab(les); d = rows(tab, DEV); b = next(x for x in net.blocks if x["name"] == "neuro." + les)["neuro"]; names = b["inputs"]
+        Z = (tab["X"][d] - np.asarray(b["x_mean"], np.float32)) / np.asarray(b["x_sd"], np.float32); pl = nc.plain_np(b["plain"], Z)[:, 0, 0]; c = nc.run_block(b, tab["X"][d])[:, 0, 0] - pl; z = Z[:, 0, :].astype(float)
+        terms = {f"{names[i]} squared": z[:, i] ** 2 for i in range(len(names))}; terms.update({f"{names[i]} x {names[j]}": z[:, i] * z[:, j] for i in range(len(names)) for j in range(i + 1, len(names))})
+
+        def r2(cols):
+            A = np.c_[np.ones(len(c)), z, np.stack(cols, 1)] if cols else np.c_[np.ones(len(c)), z]; return 1 - ((c - A @ np.linalg.lstsq(A, c, rcond=None)[0]) ** 2).sum() / ((c - c.mean()) ** 2).sum()
+        base = r2([]); chosen = []
+        for _ in range(3):                                 # forward selection of the three curved terms that explain most of the correction
+            best = max((k for k in terms if k not in chosen), key=lambda k: r2([terms[x] for x in chosen + [k]])); chosen.append(best)
+        A = np.c_[np.ones(len(c)), z, np.stack([terms[k] for k in chosen], 1)]; w = np.linalg.lstsq(A, c, rcond=None)[0][-3:]
+        prof = {}
+        for i, n in enumerate(names):                      # the answer along one input (five equal groups of the DEV items): plain sum and hybrid
+            q = np.quantile(z[:, i], [0.2, 0.4, 0.6, 0.8]); g = np.digitize(z[:, i], q); prof[n] = dict(plain=[float(pl[g == k].mean()) for k in range(5)], hybrid=[float((pl + c)[g == k].mean()) for k in range(5)], truth=[float(tab["Y"][d][g == k].mean()) for k in range(5)])
+        out[les] = dict(items=int(len(d)), spread_of_answer=float(np.std(pl + c)), spread_of_correction=float(np.std(c)), share_of_correction_straight_line=float(base), share_with_three_curved_terms=float(r2([terms[k] for k in chosen])),
+                        curved_terms=[dict(term=k, weight=float(x)) for k, x in zip(chosen, w)], along_each_input=prof)
+    json.dump(out, open(os.path.join(OUT, "neuro_inside.json"), "w"), indent=1); print(json.dumps({k: {x: y for x, y in v.items() if x != "along_each_input"} for k, v in out.items()}, indent=1))
+
+
+# ---------------------------------------------------------------- cycle 2: the K562-trained block in other cell types
+T_CELLS = ("gm12878", "imr90", "hepg2")
+T_CID = "NRN-COPY-T"
+T_TEXT = ("THE K562-TRAINED HYBRID BLOCK neuro.copy_timing TELLS COPY TIMING IN OTHER CELL TYPES BETTER THAN ITS OWN PLAIN WEIGHTS. The block is run unchanged on the seven tracks of GM12878, IMR-90 and HepG2 (standardised within each cell type) "
+          "and scored against each cell type's Repli-seq per 100 kb. Per cell type: gain rule (one-sided sign test p < 0.05 and median gain >= +0.01) on Spearman(hybrid) - Spearman(plain part of the same block) over the 11 EXAM chromosomes. "
+          "PASS: at least 2 of the 3 cell types. Controls (same count rule): tracks moved 10 Mb along the chromosome must not pass; a planted answer (the block's own answer + noise of the same spread) must pass.")
+
+
+def transfer_eval(chroms):
+    fb = _load("foldbrain"); net = fb.FoldBrain.load(); b = next(x for x in net.blocks if x["name"] == "neuro.copy_timing")["neuro"]; D = et.load(); bc = D["A"]["bin_chrom"].astype(str); rng = np.random.default_rng(SEED + 11)
+    roll = lambda v: np.concatenate([np.roll(v[bc == c], 100, axis=0) for c in dict.fromkeys(bc)]); cells, neg, pl = {}, 0, 0
+
+    def both(X):
+        Z = (X.astype(np.float32)[:, None, :] - np.asarray(b["x_mean"], np.float32)) / np.asarray(b["x_sd"], np.float32); return nc.run_block(b, X[:, None, :])[:, 0, 0], nc.plain_np(b["plain"], Z)[:, 0, 0]
+    for k in T_CELLS:
+        X = et.x100(D, et.x7(D, k)); rt = D["EP"][f"rt_{k}"].astype(float); h, p = both(X); g = chrom_gain(et.per_chrom_r(h, rt, bc, chroms), et.per_chrom_r(p, rt, bc, chroms), chroms)
+        cells[k] = dict(median_hybrid=g["median"], median_plain=g["median_comparison"], sign_p=g["sign_p"], median_gain=g["median_gain"], passed=g["passed"])
+        hr, pr = both(roll(X)); neg += chrom_gain(et.per_chrom_r(hr, rt, bc, chroms), et.per_chrom_r(pr, rt, bc, chroms), chroms)["passed"]
+        fake = np.where(np.isfinite(rt), h + rng.normal(0, h.std(), len(h)), np.nan); pl += chrom_gain(et.per_chrom_r(h, fake, bc, chroms), et.per_chrom_r(p, fake, bc, chroms), chroms)["passed"]
+    n = sum(c["passed"] for c in cells.values()); ps = sorted(c["sign_p"] for c in cells.values())
+    out = ctl(dict(lesson="copy_timing_other_cells", cells=cells, cell_types_better=int(n), passed=bool(n >= 2), p_second_best=ps[1], control_detail=dict(moved_tracks_pass_in=int(neg), planted_pass_in=int(pl))), neg >= 2, pl >= 2)
+    out["gate"] = dict(real=out["passed"], controls_ok=out["controls"]["ok"], verdict=("PASS" if out["passed"] else "FAIL") if out["controls"]["ok"] else "VOID (controls)"); return out
+
+
+def transfer(step):
+    Fall = json.load(open(FITJ)); L_ = Fall["lessons"].setdefault("copy_timing_other_cells", {})
+    if step == "fit":                                       # gate and trial on DEV chromosomes
+        r = transfer_eval(DEV); L_.update(asked="when is a 100 kb stretch copied in GM12878, IMR-90, HepG2?", given="the K562-trained block neuro.copy_timing, unchanged, on that cell type's seven tracks", dev={k: dict(hybrid=v["median_hybrid"], plain=v["median_plain"], gain=v["median_gain"]) for k, v in r["cells"].items()},
+                                        dev_cell_types_better=r["cell_types_better"], gate=bool(r["passed"]), trial_controls_ok=bool(r["controls"]["ok"]), layer_facts=[cbb.layer(n)[0].ref for n in ("EPI_ENCODE", "LOOPCODE_K562")])
+        if not r["controls"]["ok"]:
+            L_.update(gate=False, closed="a control of this lesson failed in the trial")
+        json.dump(Fall, open(FITJ, "w"), indent=1, default=float); print(json.dumps(L_, indent=1)); return
+    if step == "declare":
+        assert L_.get("gate") and not L_.get("done")
+        with open(LEDGER, "a") as f:
+            f.write(json.dumps(dict(op="declare", id=T_CID, at=cbb.now(), code_sha=code_sha(), commit=gx._git("rev-parse", "HEAD").stdout.strip(), claim=T_TEXT, lesson="copy_timing_other_cells", fitted={k: v for k, v in L_.items() if k != "layer_facts"}, trial=False), sort_keys=True, default=float) + "\n")
+        print("declared", T_CID); return
+    head = gx._git("show", "HEAD:rem/atlas/cellbrain_ledger.jsonl").stdout; dec = {json.loads(x)["id"]: json.loads(x) for x in head.splitlines() if x.strip() and json.loads(x)["op"] == "declare"}
+    if T_CID not in dec or dec[T_CID]["code_sha"] != code_sha() or any(r["op"] == "result" and r["id"] == T_CID for r in _read()):
+        raise SystemExit(f"{T_CID}: not declared in HEAD, the code changed since, or already tested")
+    r = transfer_eval(EXAM); r["bh_q"] = r["p_second_best"]; r["counts_for_learning"] = bool(r["gate"]["verdict"] == "PASS" and r["bh_q"] < 0.10); allr = json.load(open(TESTJ)); allr[T_CID] = r; json.dump(allr, open(TESTJ, "w"), indent=1, default=float)
+    t = cbb.now(); cbb.bank().add_many([Fact(f"CLAIM-{T_CID}", "neurolearn_test", r, t[:10], t, "derived", {"name": "neurolearn", "code_sha": code_sha()}, inputs=tuple(L_["layer_facts"]))])
+    with open(LEDGER, "a") as f:
+        f.write(json.dumps(dict(op="result", id=T_CID, at=cbb.now(), code_sha=code_sha(), inputs=["EPI_ENCODE", "LOOPCODE_K562"], **r), sort_keys=True, default=float) + "\n")
+    L_["done"] = ("held" if r["counts_for_learning"] else "failed") + " on EXAM in cycle 2"; json.dump(Fall, open(FITJ, "w"), indent=1, default=float); hist = json.load(open(STATE))
+    hist["cycles"].append(dict(cycle=2, at=t, learnt=[], failed=[] if r["counts_for_learning"] else [dict(lesson="copy_timing_other_cells", stage="confirm on EXAM", claims=[T_CID], why=r["gate"]["verdict"])], held_in_other_cells=["copy_timing"] if r["counts_for_learning"] else [],
+                               waiting={}, network_before=hist["cycles"][-1]["network_after"], network_after=hist["cycles"][-1]["network_after"], verdicts={T_CID: r["gate"]["verdict"]}))
+    hist["exam_uses"]["GM12878 / IMR-90 / HepG2 copy timing (100 kb)"] = hist["exam_uses"].get("GM12878 / IMR-90 / HepG2 copy timing (100 kb)", 0) + 1; json.dump(hist, open(STATE, "w"), indent=1, default=float)
+    print(T_CID, r["gate"]["verdict"], json.dumps(r["cells"], indent=1), r["controls"])
+
+
 def status():
     if not os.path.exists(STATE):
         print("no cycle finished yet"); return
@@ -574,4 +658,4 @@ def cycle():
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if x != "--trial"]
-    {"tables": lambda: print(json.dumps({k: {x: y for x, y in v.items() if x != "layer_facts"} for k, v in tables().items()}, indent=1)), "fit": fit, "trial": trial, "declare": declare, "test": test, "write": write, "status": status, "cycle": cycle}[a[0]]()
+    {"tables": lambda: print(json.dumps({k: {x: y for x, y in v.items() if x != "layer_facts"} for k, v in tables().items()}, indent=1)), "fit": fit, "trial": trial, "declare": declare, "test": test, "write": write, "status": status, "cycle": cycle, "inside": inside, "transfer": lambda: transfer(a[1])}[a[0]]()
