@@ -73,5 +73,37 @@
    "processes": 0.006520516080782135
   }
  },
- "seconds": 31
+ "seconds": 31,
+ "trial": {
+  "NRN-CELL-G": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "shuffled": {
+    "median_gain": -0.00014150223550288277,
+    "sign_p": 0.7255859375
+   },
+   "planted": {
+    "median_gain": 0.3060318234326287,
+    "sign_p": 0.00048828125
+   }
+  },
+  "NRN-CELL-P": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "shuffled": {
+    "median_gain": 0.0013403553983203365,
+    "sign_p": 0.5
+   },
+   "planted": {
+    "median_gain": 0.25063790059018276,
+    "sign_p": 0.00048828125
+   }
+  }
+ }
 }
