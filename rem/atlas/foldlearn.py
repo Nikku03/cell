@@ -70,10 +70,16 @@ CYCLE 1 -- the lessons are the things that failed or were left out of the networ
    of cells with another amount of CTCF. On DEV no amount of stop signs in the network matches the CTCF-less cell
    better than any other (0.32-0.34).
  WAITING marks_or_folding_first: needs methylation measured over time; ENCODE has no such series for K562, THP-1, A549.
+CYCLE 2 -- lesson chain3d_springs again, with its comparison repaired. In cycle 1 the lesson was closed in the trial: the
+   'random places' runs moved the zone tracks by a fixed 20 Mb, which on chr21 lands in an empty stretch, so those
+   runs had no zone springs and almost any structured model beat them. Now every random-place run moves the tracks by
+   its own random amount (and puts the stop signs at random places, as before). Claims LRN-D1, D2, D3, E2 as written
+   above; nothing of them was declared or scored in cycle 1.
+A lesson that failed on EXAM is not run again unless its design changes (`reopen` records why).
 NOT: the learner searches a small, hand-listed space per lesson (tracks on offer, strength grids), not every possible
-model; the EXAM chromosomes are the same ones used since G21 (the use counter is in `status`); one cycle so far.
+model; the EXAM chromosomes are the same ones used since G21 (the use counter is in `status`).
 
-Run: python3 -I rem/atlas/foldlearn.py fit | declare | test [--trial] | write | status | cycle
+Run: python3 -I rem/atlas/foldlearn.py fit | declare | test [--trial] | write | status | cycle | close LESSON WHY | reopen LESSON WHY
 """
 
 from __future__ import annotations
@@ -254,7 +260,7 @@ def springs(Z, kap, kz):
 
 
 def maps3d(D, cell, chroms, P, rng, kap, kz, random=False, snaps=None, max_snaps=600):
-    X = et.chan(D, cell, shift=SHIFT if random else 0); out = {}; rg = f2.regs(D, cell, chroms)
+    X = et.chan(D, cell, shift=int(rng.integers(400, 1200)) if random else 0); out = {}; rg = f2.regs(D, cell, chroms)
     for c in chroms:
         rc = [r for r in rg if r[1] == c]
         if rc:
@@ -265,7 +271,8 @@ def maps3d(D, cell, chroms, P, rng, kap, kz, random=False, snaps=None, max_snaps
 
 
 def trace_model(D, cell, start, nseg, P, rng, kap, kz, random=False, motors=True, n_s=2000):
-    L, Rr, n = f2.simulate(D, cell, "21", P, rng, shuffle="signs" if random else None, R_=20, snaps=100, motors=motors); X = et.chan(D, cell, shift=SHIFT if random else 0)
+    L, Rr, n = f2.simulate(D, cell, "21", P, rng, shuffle="signs" if random else None, R_=20, snaps=100, motors=motors); nb21 = len(D["ix"]["21"])
+    X = et.chan(D, cell, shift=int(rng.integers(120, nb21 - 120)) if random else 0)          # each random-place run moves the tracks by its own amount
     ix = D["boff"]["21"] + (start + (np.arange(nseg) * 6 + 3) * SITE) // BINBP; lo = start // SITE
     Xs = fs.chain3d(L, Rr, lo, lo + nseg * 6, 6, P["k_loop"], P["radius"], max_snaps=n_s, rng=rng, sample=True, springs=springs(X[ix], kap, kz))[2]; M = np.zeros((nseg, nseg))
     for i in range(nseg):
@@ -339,7 +346,7 @@ def fit():
 
 
 def open_lessons():
-    F = json.load(open(FITJ))["lessons"]; return [k for k in LESSONS if F[k]["gate"]], F
+    F = json.load(open(FITJ))["lessons"]; return [k for k in LESSONS if F[k]["gate"] and not F[k].get("done")], F
 
 
 # ---------------------------------------------------------------- steps 3 + 5: trial / confirm
@@ -414,7 +421,8 @@ def test():
     q = bh(np.array([pvalue(out[c]) for c in claims]))
     for c, x in zip(claims, q):
         out[c]["bh_q"] = float(x); out[c]["counts_for_learning"] = bool(out[c]["gate"]["verdict"] == "PASS" and x < 0.10)
-    json.dump(out, open(TESTJ, "w"), indent=1, default=float); t = cbb.now(); src = {"name": "foldlearn:cycle1", "code_sha": code_sha()}; inp = tuple(sorted(gx.USED))
+    allr = json.load(open(TESTJ)) if os.path.exists(TESTJ) else {}; allr.update(out); json.dump(allr, open(TESTJ, "w"), indent=1, default=float)
+    t = cbb.now(); src = {"name": "foldlearn", "code_sha": code_sha()}; inp = tuple(sorted(gx.USED))
     cbb.bank().add_many([Fact(f"CLAIM-{cid}", "foldlearn_test", out[cid], t[:10], t, "derived", src, inputs=inp) for cid in claims])
     with open(LEDGER, "a") as f:
         for cid in claims:
@@ -423,40 +431,60 @@ def test():
 
 
 # ---------------------------------------------------------------- step 6: write the weights (only what was confirmed)
+USES0 = {"K562 maps": 3, "HCT116 maps": 3, "GM12878 / IMR-90 / HepG2 maps": 2, "K562 genes": 1, "microscope traces (chr21, DEV)": 2, "HCT116 wash-out maps": 0}      # before the learner (G21-G23)
+LESSON_USES = {"gene_mask": ["K562 genes"], "motor_dose": ["HCT116 maps", "HCT116 wash-out maps"], "zone_scale": ["K562 maps", "HCT116 maps", "GM12878 / IMR-90 / HepG2 maps"],
+               "chain3d_springs": ["K562 maps", "HCT116 maps", "microscope traces (chr21, DEV)"]}
+
+
+def exam_uses(hist):
+    u = dict(USES0)
+    for c in hist["cycles"]:
+        for les in c["learnt"] + [f["lesson"] for f in c["failed"] if f["stage"] == "confirm on EXAM"]:
+            for k in LESSON_USES[les]:
+                u[k] += 1
+    return u
+
+
+def block_of(les, T, P):
+    if les == "gene_mask":
+        m = T["LRN-M1"]; names = m["tracks"]
+        return [dict(name="gene.mask", claims=LESSONS[les], names=names + ["bias"], values=[m["weights"][n] for n in names] + [m["bias"]],
+                     how="learnt: logistic weights recorded in LRN-M1 (tracks standardised with gene.mask.scale); high = unmasked (the gene can be on / can wake up)"),
+                dict(name="gene.mask.scale", claims=LESSONS[les], names=[f"{n}_{s}" for n in names for s in ("mean", "sd")], values=[x for n in names for x in m["scale"][n]], how="learnt: the DEV means and spreads recorded in LRN-M1")]
+    if les == "motor_dose":
+        b = T["LRN-B1"]["share_of_untreated"]
+        return [dict(name="motor.dose", claims=LESSONS[les], names=["cohesin_destroyed_6h"] + [f"back_{t}_min" for t in WASH_T], values=[b["auxin"]] + [b["back_" + t] for t in WASH_T],
+                     how="learnt: the motor part's advantage on each measured map as a share of its advantage in untreated cells, recorded in LRN-B1 (EXAM regions)")]
+    if les == "zone_scale":
+        z = T["LRN-Z1"]["strengths"]
+        return [dict(name="zone.like_with_like", claims=LESSONS[les] + ["G23-Z2", "G23-Z3"], names=list(et.TRACKS) + ["smooth_bins_each_side", "rescale_in_window"], values=[z[k] for k in et.TRACKS] + [4, 0],
+                     how=f"learnt: version 3 strengths x {T['LRN-Z1']['multiplier']} with the tracks centred in the window but not rescaled (LRN-Z1)")]
+    return [dict(name="chain3d", claims=LESSONS[les] + ["G22-D1"], names=["motor_spring", "contact_radius", "like_spring"], values=[P["k_loop"], P["radius"], T["LRN-D1"]["spring"]],
+                 how="learnt: springs between beads in proportion to how alike their tracks are (LRN-D1, D2, D3, E2); replaces the all-or-none zone spring")]
+
+
 def write():
-    T = json.load(open(TESTJ)); todo, F = open_lessons(); P, P0, kap = et.params(); blocks, learnt, failed = [], [], []
+    T = json.load(open(TESTJ)); Fall = json.load(open(FITJ)); F = Fall["lessons"]; P, P0, kap = et.params(); hist = json.load(open(STATE)) if os.path.exists(STATE) else dict(cycles=[]); cyc = len(hist["cycles"]) + 1
+    blocks = json.load(open(LEARNED))["blocks"] if os.path.exists(LEARNED) else []; learnt, failed = [], []
     for les in LESSONS:
-        if les not in todo:
-            failed.append(dict(lesson=les, stage="trial on DEV" if F[les].get("closed") else "gate on DEV", why=F[les].get("closed", "the change did not help on DEV chromosomes it was not fitted on"))); continue
+        if F[les].get("done"):
+            continue
+        if not F[les]["gate"]:
+            st = "trial on DEV" if F[les].get("closed") else "gate on DEV"; failed.append(dict(lesson=les, stage=st, why=F[les].get("closed", "the change did not help on DEV chromosomes it was not fitted on"))); F[les]["done"] = f"not taken to EXAM in cycle {cyc} ({st})"; continue
         bad = [c for c in LESSONS[les] if not T[c]["counts_for_learning"]]
         if bad:
-            failed.append(dict(lesson=les, stage="confirm on EXAM", claims=bad, why="; ".join(f"{c} {T[c]['gate']['verdict']}" for c in bad))); continue
-        learnt.append(les)
-        if les == "gene_mask":
-            m = T["LRN-M1"]; names = m["tracks"]
-            blocks.append(dict(name="gene.mask", claims=LESSONS[les], names=names + ["bias"], values=[m["weights"][n] for n in names] + [m["bias"]],
-                               how="learnt: logistic weights recorded in LRN-M1 (tracks standardised with gene.mask.scale); high = unmasked (the gene can be on / can wake up)"))
-            blocks.append(dict(name="gene.mask.scale", claims=LESSONS[les], names=[f"{n}_{s}" for n in names for s in ("mean", "sd")], values=[x for n in names for x in m["scale"][n]], how="learnt: the DEV means and spreads recorded in LRN-M1"))
-        if les == "motor_dose":
-            b = T["LRN-B1"]["share_of_untreated"]
-            blocks.append(dict(name="motor.dose", claims=LESSONS[les], names=["cohesin_destroyed_6h"] + [f"back_{t}_min" for t in WASH_T], values=[b["auxin"]] + [b["back_" + t] for t in WASH_T],
-                               how="learnt: the motor part's advantage on each measured map as a share of its advantage in untreated cells, recorded in LRN-B1 (EXAM regions)"))
-        if les == "zone_scale":
-            z = T["LRN-Z1"]["strengths"]
-            blocks.append(dict(name="zone.like_with_like", claims=LESSONS[les] + ["G23-Z2", "G23-Z3"], names=list(et.TRACKS) + ["smooth_bins_each_side", "rescale_in_window"], values=[z[k] for k in et.TRACKS] + [4, 0],
-                               how=f"learnt: version 3 strengths x {T['LRN-Z1']['multiplier']} with the tracks centred in the window but not rescaled (LRN-Z1)"))
-        if les == "chain3d_springs":
-            blocks.append(dict(name="chain3d", claims=LESSONS[les] + ["G22-D1"], names=["motor_spring", "contact_radius", "like_spring"], values=[P["k_loop"], P["radius"], T["LRN-D1"]["spring"]],
-                               how="learnt: springs between beads in proportion to how alike their tracks are (LRN-D1, D2, D3, E2); replaces the all-or-none zone spring"))
-    hist = json.load(open(STATE)) if os.path.exists(STATE) else dict(cycles=[], exam_uses={})
-    uses = hist["exam_uses"]
-    for key in ("K562 maps", "HCT116 maps", "GM12878 / IMR-90 / HepG2 maps", "K562 genes", "microscope traces (chr21, DEV)"):
-        uses[key] = uses.get(key, dict({"K562 maps": 3, "HCT116 maps": 3, "GM12878 / IMR-90 / HepG2 maps": 2, "K562 genes": 1, "microscope traces (chr21, DEV)": 2})[key]) + 1
-    uses["HCT116 wash-out maps"] = uses.get("HCT116 wash-out maps", 0) + 1
-    json.dump(dict(blocks=blocks, from_cycle=len(hist["cycles"]) + 1), open(LEARNED, "w"), indent=1, default=float)
+            failed.append(dict(lesson=les, stage="confirm on EXAM", claims=bad, why="; ".join(f"{c} {T[c]['gate']['verdict']}" for c in bad))); F[les]["done"] = f"failed on EXAM in cycle {cyc}"; continue
+        new = block_of(les, T, P); blocks = [b for b in blocks if b["name"] not in {x["name"] for x in new}] + new; learnt.append(les); F[les]["done"] = f"learnt in cycle {cyc}"
+    json.dump(dict(blocks=blocks, through_cycle=cyc), open(LEARNED, "w"), indent=1, default=float); json.dump(Fall, open(FITJ, "w"), indent=1, default=float)
     fb = _load("foldbrain"); before = json.load(open(fb.WJSON))["entity"] if os.path.exists(fb.WJSON) else None; fb.build(); after = json.load(open(fb.WJSON))["entity"]
-    hist["cycles"].append(dict(cycle=len(hist["cycles"]) + 1, at=cbb.now(), learnt=learnt, failed=failed, waiting=WAITING, network_before=before, network_after=after, verdicts={c: T[c]["gate"]["verdict"] for c in T}))
-    json.dump(hist, open(STATE, "w"), indent=1); print(f"\nlearnt: {learnt}\nnot learnt: {[f['lesson'] for f in failed]}\nwaiting: {list(WAITING)}\nnetwork {before} -> {after}")
+    hist["cycles"].append(dict(cycle=cyc, at=cbb.now(), learnt=learnt, failed=failed, waiting=WAITING, network_before=before, network_after=after, verdicts={c: T[c]["gate"]["verdict"] for les in learnt + [f["lesson"] for f in failed if f["stage"] == "confirm on EXAM"] for c in LESSONS[les]}))
+    hist["exam_uses"] = exam_uses(hist); json.dump(hist, open(STATE, "w"), indent=1); print(f"\nlearnt: {learnt}\nnot learnt: {[f['lesson'] for f in failed]}\nwaiting: {list(WAITING)}\nnetwork {before} -> {after}")
+
+
+def reopen(lesson, why):
+    """a closed or failed lesson may run again only with a stated change of design."""
+    Fall = json.load(open(FITJ)); L_ = Fall["lessons"][lesson]; L_.setdefault("history", []).append(dict(done=L_.pop("done", None), closed=L_.pop("closed", None))); L_.update(gate=True, reopened=why)
+    json.dump(Fall, open(FITJ, "w"), indent=1, default=float); print(lesson, "reopened:", why)
 
 
 def status():
@@ -489,4 +517,4 @@ def cycle():
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if x != "--trial"]
-    {"fit": fit, "declare": declare, "test": test, "write": write, "status": status, "cycle": cycle, "close": lambda: close(a[1], a[2])}[a[0]]()
+    {"fit": fit, "declare": declare, "test": test, "write": write, "status": status, "cycle": cycle, "close": lambda: close(a[1], a[2]), "reopen": lambda: reopen(a[1], a[2])}[a[0]]()

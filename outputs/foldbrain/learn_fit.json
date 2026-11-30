@@ -21,7 +21,8 @@
    "dev_auc_zone": 0.6413934484110924,
    "dev_woken_difference": 0.1316060575361833,
    "threshold": 0.06,
-   "gate": true
+   "gate": true,
+   "done": "learnt in cycle 1"
   },
   "zone_scale": {
    "multiplier": 2.0,
@@ -39,7 +40,8 @@
     "hepg2": 0.00958158893148961,
     "hct116": 0.000348457348617659
    },
-   "gate": true
+   "gate": true,
+   "done": "failed on EXAM in cycle 1"
   },
   "motor_dose": {
    "dev_advantage": {
@@ -54,7 +56,8 @@
    "dev_median_rho": 0.8999999999999998,
    "threshold": 0.4,
    "regions": 35,
-   "gate": true
+   "gate": true,
+   "done": "learnt in cycle 1"
   },
   "chain3d_springs": {
    "spring": 0.002,
@@ -76,8 +79,14 @@
      "old": 0.3570857319642408
     }
    },
-   "gate": false,
-   "closed": "trial: the K562 microscope claim cannot tell the right region from others with this model (38 other-region windows: 87% reach p_MC < 0.05); cause: the random-place runs take their zone tracks from an empty stretch of chr21 (fixed 20 Mb shift), so the Monte Carlo comparison is too weak"
+   "gate": true,
+   "history": [
+    {
+     "done": "not taken to EXAM in cycle 1 (trial on DEV)",
+     "closed": "trial: the K562 microscope claim cannot tell the right region from others with this model (38 other-region windows: 87% reach p_MC < 0.05); cause: the random-place runs take their zone tracks from an empty stretch of chr21 (fixed 20 Mb shift), so the Monte Carlo comparison is too weak"
+    }
+   ],
+   "reopened": "cycle 2: every random-place run now moves the zone tracks by its own random amount (the fixed 20 Mb shift landed in an empty stretch of chr21 and made the comparison too weak)"
   }
  },
  "waiting": {

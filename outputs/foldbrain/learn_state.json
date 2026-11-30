@@ -1,0 +1,48 @@
+{
+ "cycles": [
+  {
+   "cycle": 1,
+   "at": "2026-11-30T07:20:14Z",
+   "learnt": [
+    "gene_mask",
+    "motor_dose"
+   ],
+   "failed": [
+    {
+     "lesson": "zone_scale",
+     "stage": "confirm on EXAM",
+     "claims": [
+      "LRN-Z1"
+     ],
+     "why": "LRN-Z1 FAIL"
+    },
+    {
+     "lesson": "chain3d_springs",
+     "stage": "trial on DEV",
+     "why": "trial: the K562 microscope claim cannot tell the right region from others with this model (38 other-region windows: 87% reach p_MC < 0.05); cause: the random-place runs take their zone tracks from an empty stretch of chr21 (fixed 20 Mb shift), so the Monte Carlo comparison is too weak"
+    }
+   ],
+   "waiting": {
+    "stop_sign_removal": "needs maps of cells with another amount of CTCF than the two already used (G22-B1, G23-Z5 failed on those)",
+    "marks_or_folding_first": "needs methylation measured over time; ENCODE has no such series for K562, THP-1 or A549"
+   },
+   "network_before": "NN-8AE07D0B09B9",
+   "network_after": "NN-FD2CE68908E6",
+   "verdicts": {
+    "LRN-M1": "PASS",
+    "LRN-M2": "PASS",
+    "LRN-B1": "PASS",
+    "LRN-B2": "PASS",
+    "LRN-Z1": "FAIL"
+   }
+  }
+ ],
+ "exam_uses": {
+  "K562 maps": 4,
+  "HCT116 maps": 5,
+  "GM12878 / IMR-90 / HepG2 maps": 3,
+  "K562 genes": 2,
+  "microscope traces (chr21, DEV)": 2,
+  "HCT116 wash-out maps": 1
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "blocks": [
+  {
+   "name": "gene.mask",
+   "claims": [
+    "LRN-M1",
+    "LRN-M2"
+   ],
+   "names": [
+    "open_start",
+    "polycomb_cover",
+    "bias"
+   ],
+   "values": [
+    1.3456595334909285,
+    -0.4797241522184387,
+    0.7603893846935678
+   ],
+   "how": "learnt: logistic weights recorded in LRN-M1 (tracks standardised with gene.mask.scale); high = unmasked (the gene can be on / can wake up)"
+  },
+  {
+   "name": "gene.mask.scale",
+   "claims": [
+    "LRN-M1",
+    "LRN-M2"
+   ],
+   "names": [
+    "open_start_mean",
+    "open_start_sd",
+    "polycomb_cover_mean",
+    "polycomb_cover_sd"
+   ],
+   "values": [
+    5.84341203101659,
+    4.3623176777682255,
+    0.014073033387234852,
+    0.04244388452402253
+   ],
+   "how": "learnt: the DEV means and spreads recorded in LRN-M1"
+  },
+  {
+   "name": "motor.dose",
+   "claims": [
+    "LRN-B1",
+    "LRN-B2"
+   ],
+   "names": [
+    "cohesin_destroyed_6h",
+    "back_20_min",
+    "back_40_min",
+    "back_60_min",
+    "back_180_min"
+   ],
+   "values": [
+    0.0939293025630319,
+    0.1002703187805565,
+    0.2951320167656195,
+    0.4455216767891985,
+    0.7322532709835406
+   ],
+   "how": "learnt: the motor part's advantage on each measured map as a share of its advantage in untreated cells, recorded in LRN-B1 (EXAM regions)"
+  }
+ ],
+ "from_cycle": 1
+}
