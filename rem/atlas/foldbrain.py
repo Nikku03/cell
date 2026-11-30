@@ -31,6 +31,8 @@ THE NETWORK (blocks of weights; `card` prints the numbers and the claims each bl
   loop_to_gene                how closely a gene follows a distant switch: looped / same distance, not looped  G20-E1
   motor_removal               share of loop signal lost without cohesin; time constant of its return =
                               -60 / ln(1 - share back after 60 min)                                      G19-K1, K2
+  neuro.<lesson> **           blocks of neurons with an inner state (He et al. 2024), trained by the hybrid learner
+                              (neurolearn.py) and written only after their claim passed on unseen chromosomes  NRN-...
 Its name in the bank is NN-<sha of its weights>, as for every network of the brain; a `subject` fact says it is planted
 and each block is a derived fact citing the CLAIM facts it was read from (cellbrain bank, local cache). The numbers
 are also kept in outputs/foldbrain/foldbrain_weights.json.
@@ -59,7 +61,8 @@ R = lambda *p: os.path.normpath(os.path.join(HERE, "..", "..", *p))
 OUT = R("outputs", "foldbrain")
 WJSON = os.path.join(OUT, "foldbrain_weights.json")
 LEARNED = os.path.join(OUT, "learned.json")
-FILES = {"LRN": ("foldbrain", "learn_tests.json", "foldlearn_test"), "G16": ("k562_3d", "k562_3d_tests.json", "k562_3d_test"), "G17": ("thp1_3d", "thp1_3d_tests.json", "thp1_3d_test"), "G19": ("loopcode", "loopcode_tests.json", "loopcode_test"),
+NEURO = os.path.join(OUT, "neuro_blocks.json")
+FILES = {"LRN": ("foldbrain", "learn_tests.json", "foldlearn_test"), "NRN": ("foldbrain", "neuro_tests.json", "neurolearn_test"), "G16": ("k562_3d", "k562_3d_tests.json", "k562_3d_test"), "G17": ("thp1_3d", "thp1_3d_tests.json", "thp1_3d_test"), "G19": ("loopcode", "loopcode_tests.json", "loopcode_test"),
          "G20": ("loopcode", "loopdyn_tests.json", "loopdyn_test"), "G21": ("foldsim", "foldsim_tests.json", "foldsim_test"), "G22": ("foldsim", "foldsim2_tests.json", "foldsim2_test"),
          "G23": ("foldsim", "epi_tests.json", "epi_test")}
 LEFT_OUT = [
@@ -124,6 +127,8 @@ def blocks():
     if os.path.exists(LEARNED):                            # blocks the brain learnt by itself (foldlearn.py): they replace a block of the same name, or are added
         for x in json.load(open(LEARNED))["blocks"]:
             B = [b for b in B if b["name"] != x["name"]] + [dict(x, learnt=True)]
+    if os.path.exists(NEURO):                              # blocks of neurons with an inner state, trained by the hybrid learner (neurolearn.py)
+        B += [dict(x, learnt=True) for x in json.load(open(NEURO))["blocks"]]
     out, skipped = [], []
     for x in B:
         bad = [c for c in x["claims"] if not passed(c)]
@@ -166,6 +171,14 @@ class FoldBrain:
         m, sc = self.w["gene.mask"], self.w["gene.mask.scale"]
         return m["bias"] + sum(m[n] * (np.asarray(tracks[n], float) - sc[n + "_mean"]) / sc[n + "_sd"] for n in m if n != "bias")
 
+    def neuro(self, lesson, X):
+        """a block of neurons (He et al. 2024) trained by the hybrid learner: raw inputs (items x time points x inputs) -> answer.
+        Runs on numpy alone (neurocell.run_block); for a yes / no lesson the answer is a score, higher = yes."""
+        b = next(b for b in self.blocks if b["name"] == "neuro." + lesson); X = np.asarray(X, float); return _load("neurocell").run_block(b["neuro"], X[:, None, :] if X.ndim == 2 else X)
+
+    def neuron_blocks(self):
+        return [b["name"][6:] for b in self.blocks if b["name"].startswith("neuro.")]
+
     def motor_share(self, condition):
         """learnt: how much of the motor part's effect is present (cohesin_destroyed_6h, back_20_min, ... back_180_min)."""
         return self.w["motor.dose"][condition]
@@ -204,10 +217,14 @@ class FoldBrain:
 
 
 def card(n, left_out=LEFT_OUT):
-    L = [f"{n.entity}   planted network (weights written by hand, never trained): how a chromosome folds, and the marks above it", ""]
+    nb = n.neuron_blocks(); L = [f"{n.entity}   " + ("hybrid network: weights written by hand, blocks learnt by the loop, and blocks of trained neurons" if nb else "planted network (weights written by hand, never trained)") + ": how a chromosome folds, and the marks above it", ""]
     for b in n.blocks:
-        L.append(f"  {b['name'] + (' *' if b.get('learnt') else ''):28s} " + ", ".join(f"{k} {v:.4g}" for k, v in zip(b["names"], b["values"]))[:150]); L.append(f"  {'':28s} from {', '.join(b['claims'])}")
-    L += ["", "  * = learnt by the brain itself (foldlearn.py)", "", "  left out (no weight written):"] + [f"    - {w}" + (f" [{', '.join(c)}]" if c else "") + f": {why}" for w, c, why in left_out]
+        if "neuro" in b:
+            L.append(f"  {b['name'] + ' **':28s} {len(b['neuro']['members'])} nets x {b['neuro']['members'][0]['H']} neurons, {len(b['neuro']['inputs'])} inputs, {len(b['values'])} numbers")
+        else:
+            L.append(f"  {b['name'] + (' *' if b.get('learnt') else ''):28s} " + ", ".join(f"{k} {v:.4g}" for k, v in zip(b["names"], b["values"]))[:150])
+        L.append(f"  {'':28s} from {', '.join(b['claims'])}")
+    L += ["", "  * = learnt by the brain itself (foldlearn.py)   ** = neurons with an inner state (He et al. 2024), trained by the hybrid learner (neurolearn.py)", "", "  left out (no weight written):"] + [f"    - {w}" + (f" [{', '.join(c)}]" if c else "") + f": {why}" for w, c, why in left_out]
     return "\n".join(L)
 
 
@@ -216,10 +233,12 @@ def build():
     commit = subprocess.run(["git", "-C", R(), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(); t = cbb.now(); bank = cbb.bank()
     prev = json.load(open(WJSON))["entity"] if os.path.exists(WJSON) else None; prev = None if prev == n.entity else prev
     left = [dict(what=w, claims=c, why=why) for w, c, why in LEFT_OUT] + [dict(what=x["name"], claims=x["failed_claims"], why="a claim this block needs did not pass") for x in skipped]
-    json.dump(dict(entity=n.entity, kind="planted", trained=False, weights_sha=sha(n.weights), written=t, supersedes=prev, blocks=B, left_out=left), open(WJSON, "w"), indent=1)
+    nb = n.neuron_blocks(); kind = "hybrid: planted weights, blocks learnt by the loop, and blocks of trained neurons (He et al. 2024)" if nb else "planted"
+    json.dump(dict(entity=n.entity, kind=kind, trained="the neuron blocks only" if nb else False, weights_sha=sha(n.weights), written=t, supersedes=prev, blocks=B, left_out=left), open(WJSON, "w"), indent=1)
     subj = Fact(n.entity, "subject", dict(task="fold a chromosome from its stop signs and marks; say which stop signs are in use, when DNA is copied, how fast each layer follows a signal",
-                                          kind="planted", trained=False, construction="every weight is a recorded number of a claim that passed on unseen chromosomes (G19-G23), or computed from such numbers by a stated formula",
-                                          weights_sha=sha(n.weights), blocks=[b["name"] for b in B], learnt_blocks=[b["name"] for b in B if b.get("learnt")], supersedes=prev, left_out=left), t[:10], t, "reported", {"name": "rem.atlas.foldbrain", "commit": commit})
+                                          kind=kind, trained="the neuron blocks only" if nb else False, construction="every hand-written weight is a recorded number of a claim that passed on unseen chromosomes (G19-G23), or computed from such "
+                                          "numbers by a stated formula; a neuron block is written only after its claim passed on unseen chromosomes (neurolearn.py)",
+                                          weights_sha=sha(n.weights), blocks=[b["name"] for b in B], learnt_blocks=[b["name"] for b in B if b.get("learnt")], neuron_blocks=["neuro." + x for x in nb], supersedes=prev, left_out=left), t[:10], t, "reported", {"name": "rem.atlas.foldbrain", "commit": commit})
 
     def refs(claims):
         out = []
@@ -228,7 +247,7 @@ def build():
             if f:
                 out.append(f[-1].ref)
         return tuple(out)
-    facts = [subj] + [Fact(n.entity, "weights/" + b["name"], dict(names=b["names"], values=b["values"], how=b["how"], claims=b["claims"]), t[:10], t, "derived", {"name": "foldbrain:write", "commit": commit},
+    facts = [subj] + [Fact(n.entity, "weights/" + b["name"], dict(names=b["names"], values=b["values"], how=b["how"], claims=b["claims"], **({"neuro": {k: v for k, v in b["neuro"].items() if k not in ("members", "x_mean", "x_sd", "y_mean", "y_sd")}} if "neuro" in b else {})), t[:10], t, "derived", {"name": "foldbrain:write", "commit": commit},
                            inputs=refs(b["claims"]) + (subj.ref,)) for b in B]
     k = bank.add_many(facts); print(card(n)); print(f"\n{k} facts written to the brain's bank as {n.entity}; weights in {os.path.relpath(WJSON, R())}")
 
