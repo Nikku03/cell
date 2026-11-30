@@ -39,7 +39,27 @@ on PASS (BH q < 0.10 over the two claims).
 NOT: one cell line, one kind of switching off (CRISPRi, ~6 days), RNA only (no metabolites, no protein readout); the
 knockdown screen was used before (wholecell.py: hash split of genes; best model there r 0.138 against the tide 0.145).
 
-Run: python3 -I rem/atlas/celllearn.py build | fit | trial | lock | declare | test | write
+CYCLE 2 (asked by the user: "do both" -- (1) let the brain keep the process skill, (2) find out why the partners'
+responses did not help and use them more directly).
+ (2) DEV only: partners' measured responses, averaged, predict worse than the tide alone (complex partners 0.24 against
+     0.28), because one knockdown's response is mostly noise: the same knockdown measured twice (genome-wide screen
+     against the K562 essential screen, 832 DEV genes) agrees at median r 0.23. Their specific part is real but small
+     (r 0.16-0.18 for complex partners, 0.04-0.09 for pathways and interaction partners) and only a quarter of the genes
+     have a knocked-down complex partner. Tried on DEV against the before block: the current design +0.011; trained on
+     cleaner answers (the two measurements averaged where both exist) +0.008; plus complex partners added directly
+     +0.008 / +0.010. None beats the current design, so the gene-level question is not taken to EXAM again.
+ (1) The process claim NRN-CELL-P passed on EXAM, but the block was not written (the rule needed both claims). The
+     EXAM chromosomes cannot test it again, so the SAME LOCKED BLOCKS (shas in cell_locked.json, file beb9b31da7602939)
+     get a fresh test on knockdowns that were never used for anything here: genes on chromosome X (126 knockdowns with
+     >= 50 measured genes moving).
+   NRN-CELL-PX  THE LOCKED WHOLE-CELL BLOCK PREDICTS THE RESPONSE OF THE CELL'S PROCESSES TO SWITCHING OFF A GENE ON
+                CHROMOSOME X BETTER THAN THE LOCKED BEFORE BLOCK. One chromosome, so the gain rule runs over knockdowns:
+                one-sided paired sign test p < 0.05 over the 126 knockdowns AND median gain >= +0.01.
+                Controls (the locked control blocks): whole-cell inputs shuffled among the X knockdowns must not pass;
+                the planted answer must pass (same rule).
+   On PASS the locked block goes into the network as cell.process_response (claims NRN-CELL-P, NRN-CELL-PX).
+
+Run: python3 -I rem/atlas/celllearn.py build | fit | trial | lock | declare | test | write | fresh_declare | fresh_test | fresh_write
 """
 
 from __future__ import annotations
@@ -369,5 +389,76 @@ def write():
     json.dump(dict(at=cbb.now(), learnt=bool(ok and T_), verdicts={c: T_[c]["gate"]["verdict"] for c in T_}, network_before=before, network_after=after), open(STATE, "w"), indent=1); print("network", before, "->", after)
 
 
+# ---------------------------------------------------------------- cycle 2: a fresh test of the process skill on chromosome X
+FRESH = "NRN-CELL-PX"
+FRESH_TEXT = ("THE LOCKED WHOLE-CELL BLOCK PREDICTS THE RESPONSE OF THE CELL'S PROCESSES TO SWITCHING OFF A GENE ON CHROMOSOME X BETTER THAN THE LOCKED BEFORE BLOCK. Same locked blocks as NRN-CELL-P (before {sb}, whole cell {sw}; "
+              "file {sf}); knockdowns of genes on chromosome X with >= 50 measured genes at -log10 p > 3, never used for fitting, gating, trial or test. Score: Pearson r over the Reactome processes with 15-300 measured genes. "
+              "PASS: one-sided paired sign test p < 0.05 over the knockdowns AND median gain >= +0.01. Controls (the locked control blocks): whole-cell inputs shuffled among the X knockdowns must not pass; the planted answer must pass.")
+
+
+def per_knock(a, b):
+    from scipy.stats import binom
+    x = np.asarray(a) - np.asarray(b); x = x[x != 0]; n = len(x); k = int((x > 0).sum()); p = float(binom.sf(k - 1, n, 0.5)) if n else 1.0; mg = float(np.median(np.asarray(a) - np.asarray(b)))
+    return dict(sign_p=p, median_gain=mg, better_in=k, knockdowns=n, passed=bool(p < 0.05 and mg >= 0.01))
+
+
+def fresh_declare():
+    L = json.load(open(LOCKJ)); have = {r["id"] for r in _read() if r["op"] == "declare"}
+    if FRESH in have:
+        print("already declared"); return
+    with open(LEDGER, "a") as f:
+        f.write(json.dumps(dict(op="declare", id=FRESH, at=cbb.now(), code_sha=code_sha(), commit=gx._git("rev-parse", "HEAD").stdout.strip(), claim=FRESH_TEXT.format(sb=L["shas"]["before"], sw=L["shas"]["whole"], sf=L["shas"]["file"]),
+                            weights_locked=L["shas"], knockdowns="chromosome X"), sort_keys=True) + "\n")
+    print("declared", FRESH)
+
+
+def fresh_test():
+    head = gx._git("show", "HEAD:rem/atlas/cellbrain_ledger.jsonl").stdout; dec = {json.loads(x)["id"]: json.loads(x) for x in head.splitlines() if x.strip() and json.loads(x)["op"] == "declare"}
+    if FRESH not in dec or dec[FRESH]["code_sha"] != code_sha():
+        raise SystemExit(f"{FRESH}: not declared in HEAD, or the code or the locked weights changed since")
+    if any(r["op"] == "result" and r["id"] == FRESH for r in _read()):
+        raise SystemExit("already tested")
+    L = json.load(open(LOCKJ))
+    if hashlib.sha256(open(LOCKZ, "rb").read()).hexdigest()[:16] != L["shas"]["file"]:
+        raise SystemExit("the locked weights changed since they were locked")
+    d = data(); Z = dict(np.load(LOCKZ)); T, perm = Z["T"], Z["perm"]; E = np.nonzero(d["chrom"] == "X")[0]; assert not np.isin(E, T).any()
+    get = lambda n: {k.split(".", 1)[1]: Z[k] for k in Z if k.startswith(n + ".")}; mb, mw, mpb, mpw, ms = (dict(get(n), T=T) for n in ("before", "whole", "planted_before", "planted_whole", "shuffled"))
+    sc = {k: rscore(p, d, E)[1] for k, p in (("before", predict(d, mb, "before", E)), ("whole", predict(d, mw, "whole", E)), ("tide", np.broadcast_to(mb["tide"], (len(E), len(mb["tide"])))))}
+    gsc = {k: rscore(p, d, E)[0] for k, p in (("before", predict(d, mb, "before", E)), ("whole", predict(d, mw, "whole", E)))}
+    ss = rscore(mb["tide"] + ridge_run(ms, shuffled_inputs(d, "whole", E, T, mb["PT"], perm)) @ mb["V"], d, E)[1]; dp = dict(d, R=Z["planted_R"]); spb, spw = rscore(predict(dp, mpb, "before", E), dp, E)[1], rscore(predict(dp, mpw, "whole", E), dp, E)[1]
+    g = per_knock(sc["whole"], sc["before"]); neg = per_knock(ss, sc["before"]); pl = per_knock(spw, spb)
+    o = dict(score="Pearson r over processes, per knockdown", chromosome="X", knockdowns_scored=int(len(E)), median_whole=float(np.median(sc["whole"])), median_before=float(np.median(sc["before"])), median_tide=float(np.median(sc["tide"])),
+             sign_p=g["sign_p"], median_gain=g["median_gain"], better_in=g["better_in"], passed=g["passed"], genes_level=dict(median_whole=float(np.median(gsc["whole"])), median_before=float(np.median(gsc["before"]))),
+             control_detail=dict(shuffled=neg, planted=pl), locked=L["shas"], training_library_loaded_in_test="torch" in sys.modules)
+    o = ctl(o, neg["passed"], pl["passed"]); o["gate"] = dict(real=o["passed"], controls_ok=o["controls"]["ok"], verdict=("PASS" if o["passed"] else "FAIL") if o["controls"]["ok"] else "VOID (controls)")
+    o["bh_q"] = o["sign_p"]; o["counts_for_learning"] = bool(o["gate"]["verdict"] == "PASS")
+    allr = json.load(open(TESTJ)); allr[FRESH] = o; json.dump(allr, open(TESTJ, "w"), indent=1, default=float); t = cbb.now()
+    cbb.bank().add_many([Fact(f"CLAIM-{FRESH}", "celllearn_test", o, t[:10], t, "derived", {"name": "celllearn", "code_sha": code_sha()}, inputs=tuple(json.load(open(os.path.join(OUT, "cell_build.json")))["layer_facts"]))])
+    with open(LEDGER, "a") as f:
+        f.write(json.dumps(dict(op="result", id=FRESH, at=cbb.now(), code_sha=code_sha(), inputs=LAYERS, **o), sort_keys=True, default=float) + "\n")
+    print(FRESH, o["gate"]["verdict"], json.dumps({k: o[k] for k in ("median_tide", "median_before", "median_whole", "median_gain", "sign_p", "better_in", "knockdowns_scored")}), json.dumps(o["control_detail"]))
+
+
+def fresh_write():
+    T_ = json.load(open(TESTJ)); L = json.load(open(LOCKJ)); fb = _load("foldbrain"); before = json.load(open(fb.WJSON))["entity"]; d = json.load(open(nl.BLOCKS)); after = before
+    if T_["NRN-CELL-P"]["counts_for_learning"] and T_.get(FRESH, {}).get("counts_for_learning"):
+        Z = dict(np.load(LOCKZ)); names, vals = [], []
+        for k in ("coef", "intercept", "x_mean", "x_sd", "fill"):
+            a = np.ravel(Z["whole." + k]).astype(float); names += [f"{k}.{j}" for j in range(len(a))]; vals += a.tolist()
+        lay = os.path.join(cbb.LAY, "cellresp_k562.npz"); c = np.load(os.path.join(CACHE, "cell.npz")); S = __import__("scipy.sparse", fromlist=["load_npz"]).load_npz(os.path.join(CACHE, "processes.npz"))
+        np.savez_compressed(lay, tide=Z["whole.tide"], V=Z["whole.V"], PT=Z["whole.PT"], T=Z["T"], genes=c["genes"], measured=c["measured"], proc_data=S.data, proc_indices=S.indices, proc_indptr=S.indptr, proc_shape=np.array(S.shape))
+        f = cbb.layer_fact("CELLRESP_K562", 1, "genewhole", lay, "the whole-cell response basis of the brain: tide + 50 patterns over 8,248 measured genes, the pattern strengths of the DEV knockdowns, and the process table (998 processes)",
+                           "-", "log2 fold change", inputs=tuple(json.load(open(os.path.join(OUT, "cell_build.json")))["layer_facts"]), tier="derived"); cbb.bank().add_many([f])
+        blk = dict(name="cell.process_response", claims=["NRN-CELL-P", FRESH], names=names, values=vals,
+                   linear=dict(basis_layer="CELLRESP_K562", basis_sha=f.value["sha256"], locked_sha=L["shas"]["whole"], answer="the cell's response to switching a gene off, read at the level of its 998 processes",
+                               inputs="before (start + RNA level), whole-cell facts, 32 membership numbers, partners' responses (3 x 51)"),
+                   how=f"learnt by the whole-cell response learner (celllearn.py): ridge weights from the gene's inputs to 50 response patterns of the whole cell (basis and process table in layer CELLRESP_K562), trained on the DEV "
+                       f"chromosomes and locked (sha {L['shas']['whole']}); processes r {T_['NRN-CELL-P']['median_whole']:.3f} against {T_['NRN-CELL-P']['median_before']:.3f} before on EXAM, {T_[FRESH]['median_whole']:.3f} against "
+                       f"{T_[FRESH]['median_before']:.3f} on the fresh chromosome X knockdowns; gene by gene not kept (NRN-CELL-G failed)")
+        d["blocks"] = [b for b in d["blocks"] if b["name"] != blk["name"]] + [blk]; json.dump(d, open(nl.BLOCKS, "w"), indent=1, default=float); fb.build(); after = json.load(open(fb.WJSON))["entity"]
+    st = json.load(open(STATE)); st = st if "cycles" in st else dict(cycles=[st]); st["cycles"].append(dict(at=cbb.now(), cycle=2, learnt=after != before, verdicts={FRESH: T_.get(FRESH, {}).get("gate", {}).get("verdict")}, network_before=before, network_after=after))
+    json.dump(st, open(STATE, "w"), indent=1); print("network", before, "->", after)
+
+
 if __name__ == "__main__":
-    {"build": build, "fit": fit, "trial": trial, "lock": lock, "declare": declare, "test": test, "write": write}[sys.argv[1]]()
+    {"build": build, "fit": fit, "trial": trial, "lock": lock, "declare": declare, "test": test, "write": write, "fresh_declare": fresh_declare, "fresh_test": fresh_test, "fresh_write": fresh_write}[sys.argv[1]]()
