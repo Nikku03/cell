@@ -83,7 +83,7 @@ NOT: the full Hodgkin-Huxley neuron with voltage-dependent gates is not used (th
 it either; see neurocell.py). One layer of 16 units, no search over sizes. The EXAM chromosomes are the ones used since
 G16; `status` counts the uses.
 
-Run: python3 -I rem/atlas/neurolearn.py tables | fit | declare | test [--trial] | write | status | cycle
+Run: python3 -I rem/atlas/neurolearn.py tables | fit | trial | declare | test | write | status | cycle
 """
 
 from __future__ import annotations
@@ -552,14 +552,20 @@ def status():
     print("times the hybrid learner used each held-out set (earlier uses by G16-G23 and foldlearn are counted there):", json.dumps(h["exam_uses"], indent=1))
 
 
-def cycle():
-    """steps 1-6 in one go; the declaration is committed by the loop itself before the EXAM run."""
+def trial():
+    """step 3: the tests of the lessons that passed the gate, inside DEV, outcomes hidden; a lesson (or a claim on the paper's statement) whose safety checks misbehave is closed."""
     global TRIAL
-    fit(); TRIAL = True; okc = test(); TRIAL = False; F = json.load(open(FITJ))
-    for les in LESSONS:                                     # a lesson whose safety checks misbehave on DEV is not taken to EXAM
+    TRIAL = True; okc = test(); TRIAL = False; F = json.load(open(FITJ))
+    for les in LESSONS:
         if F["lessons"][les].get("gate") and not F["lessons"][les].get("done") and not okc.get(CID[les], True):
             F["lessons"][les].update(gate=False, closed="a control of this lesson failed in the trial")
     F["paper_claims_closed"] = [c for c in ("NRN-P1", "NRN-P2") if not okc.get(c, True)]; json.dump(F, open(FITJ, "w"), indent=1, default=float)
+    print("after the trial, open:", open_lessons()[0], "| closed claims on the paper's statement:", F["paper_claims_closed"])
+
+
+def cycle():
+    """steps 1-6 in one go; the declaration is committed by the loop itself before the EXAM run."""
+    fit(); trial()
     if declare():
         subprocess.run(["git", "-C", R(), "add", "rem/atlas/cellbrain_ledger.jsonl", os.path.relpath(FITJ, R())], check=True)
         subprocess.run(["git", "-C", R(), "commit", "-q", "-m", "Neurolearn: declarations of a learning cycle of the hybrid (written by the loop)"], check=True)
@@ -568,4 +574,4 @@ def cycle():
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if x != "--trial"]
-    {"tables": lambda: print(json.dumps({k: {x: y for x, y in v.items() if x != "layer_facts"} for k, v in tables().items()}, indent=1)), "fit": fit, "declare": declare, "test": test, "write": write, "status": status, "cycle": cycle}[a[0]]()
+    {"tables": lambda: print(json.dumps({k: {x: y for x, y in v.items() if x != "layer_facts"} for k, v in tables().items()}, indent=1)), "fit": fit, "trial": trial, "declare": declare, "test": test, "write": write, "status": status, "cycle": cycle}[a[0]]()

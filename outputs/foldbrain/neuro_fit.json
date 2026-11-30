@@ -1,0 +1,830 @@
+{
+ "fitted_on": "DEV (odd autosomes); two halves cross-check each other",
+ "design": "2: the neurons are added on top of the plain weights",
+ "seed": 20261210,
+ "units": {
+  "hh": 16,
+  "hh2": 16,
+  "lif": 16,
+  "lif4": 64,
+  "ann": 16,
+  "nets_per_block": 3
+ },
+ "paper_gates": {
+  "hh: one input, 15 steps": {
+   "largest_gate": 0.001370891579426825,
+   "largest_channel_current": 4.204681403052746e-08,
+   "largest_leak_current": 3.3494842052459717
+  },
+  "hh: time course, 7 x 5 steps": {
+   "largest_gate": 0.0033246660605072975,
+   "largest_channel_current": 1.4440761333389673e-06,
+   "largest_leak_current": 3.2431509494781494
+  },
+  "hh2: one input, 15 steps": {
+   "largest_gate": 0.18251386284828186,
+   "largest_channel_current": 2.3205480575561523,
+   "largest_leak_current": 3.1800003051757812
+  },
+  "hh2: time course, 7 x 5 steps": {
+   "largest_gate": 0.3418233096599579,
+   "largest_channel_current": 44.48210144042969,
+   "largest_leak_current": 5.49214506149292
+  }
+ },
+ "lessons": {
+  "gene_on": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "inputs": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone"
+   ],
+   "items": 18559,
+   "items_dev": 10513,
+   "time_points": 1,
+   "share_yes": 0.6348941326141357,
+   "dev_median": {
+    "plain": 0.8661713752665245,
+    "ann": 0.8745668976545842,
+    "lif": 0.876649120469083,
+    "hh": 0.8731093416844349,
+    "hh2": 0.874758462153518,
+    "lif4": 0.8763409514925373
+   },
+   "learning_rate": {
+    "ann": 0.003,
+    "lif": 0.03,
+    "hh": 0.03,
+    "hh2": 0.03,
+    "lif4": 0.003
+   },
+   "paper_neuron": "hh2",
+   "hybrid_vs_plain": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.0057870370370370905
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.008165333192967639,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.006823086640698861,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.006937966417910335,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.0057870370370370905,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.0057605575095658335,
+     "better": false
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.7255859375,
+    "median_gain": -0.0005737140609120006,
+    "better": false
+   },
+   "hybrid_minus_lif4": 0.001640769604156156,
+   "hybrid_minus_ann": -0.0007200720072007005,
+   "gate": false,
+   "seconds": 155
+  },
+  "gene_wakes": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "inputs": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone"
+   ],
+   "items": 5989,
+   "items_dev": 3413,
+   "time_points": 1,
+   "share_yes": 0.1073634997010231,
+   "dev_median": {
+    "plain": 0.6972696245733788,
+    "ann": 0.6948556129279021,
+    "lif": 0.6941979522184301,
+    "hh": 0.6974402730375426,
+    "hh2": 0.6954778156996587,
+    "lif4": 0.6919487473704342
+   },
+   "learning_rate": {
+    "ann": 0.003,
+    "lif": 0.003,
+    "hh": 0.003,
+    "hh2": 0.003,
+    "lif4": 0.003
+   },
+   "paper_neuron": "hh",
+   "hybrid_vs_plain": {
+    "sign_p": 0.623046875,
+    "median_gain": -5.726131924893574e-05
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.623046875,
+     "median_gain": 9.116715319790192e-05,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.0030716723549487623,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.623046875,
+     "median_gain": -5.726131924893574e-05,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.828125,
+     "median_gain": -0.0010408861541280623,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.34375,
+     "median_gain": 0.005531454199313057,
+     "better": false
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.5,
+    "median_gain": 0.0025879917184266077,
+    "better": false
+   },
+   "hybrid_minus_lif4": -0.0007528703180876839,
+   "hybrid_minus_ann": -0.0005175983436851439,
+   "gate": false,
+   "seconds": 28
+  },
+  "sign_in_use": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8"
+   ],
+   "inputs": [
+    "motif_score",
+    "methylation_at_site",
+    "H3K27ac_25kb",
+    "H3K4me1_25kb",
+    "H3K4me3_25kb",
+    "H3K36me3_25kb",
+    "H3K27me3_25kb",
+    "H3K9me3_25kb"
+   ],
+   "items": 355126,
+   "items_dev": 185019,
+   "time_points": 1,
+   "share_yes": 0.0754689872264862,
+   "dev_median": {
+    "plain": 0.8657892504702678,
+    "ann": 0.8739108348852801,
+    "lif": 0.8737345117773925,
+    "hh": 0.8701092087021822,
+    "hh2": 0.8741456835721433,
+    "lif4": 0.8748092327085051
+   },
+   "learning_rate": {
+    "ann": 0.01,
+    "lif": 0.01,
+    "hh": 0.03,
+    "hh2": 0.01,
+    "lif4": 0.01
+   },
+   "paper_neuron": "hh2",
+   "hybrid_vs_plain": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.006998590695264206
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.0068247872119576725,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.005228827617524523,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.0052120017494537985,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.006998590695264206,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.006033502872425323,
+     "better": false
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.11328125,
+    "median_gain": 0.0010694654568006445,
+    "better": false
+   },
+   "hybrid_minus_lif4": 0.0010196304030245518,
+   "hybrid_minus_ann": 0.0004983401870660709,
+   "gate": false,
+   "seconds": 214
+  },
+  "copy_timing": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8"
+   ],
+   "inputs": [
+    "H3K27ac",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K36me3",
+    "H3K27me3",
+    "H3K9me3",
+    "methylation"
+   ],
+   "items": 26526,
+   "items_dev": 13273,
+   "time_points": 1,
+   "dev_median": {
+    "plain": 0.8416177653727791,
+    "ann": 0.8610485739157947,
+    "lif": 0.8570498945498943,
+    "hh": 0.8543375041690566,
+    "hh2": 0.8612379420031577,
+    "lif4": 0.856340516326225
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.03,
+    "hh": 0.01,
+    "hh2": 0.03,
+    "lif4": 0.03
+   },
+   "paper_neuron": "hh2",
+   "hybrid_vs_plain": {
+    "sign_p": 0.03271484375,
+    "median_gain": 0.019263701237461905
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.019473882501598094,
+     "better": true
+    },
+    "lif": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.01376015413944065,
+     "better": true
+    },
+    "hh": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.00840723704213886,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.019263701237461905,
+     "better": true
+    },
+    "lif4": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.017885404790469406,
+     "better": true
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.11328125,
+    "median_gain": 0.001454151519947544,
+    "better": false
+   },
+   "hybrid_minus_lif4": 0.0013721552740210141,
+   "hybrid_minus_ann": -0.0005363013140557982,
+   "gate": true,
+   "seconds": 282
+  },
+  "zone": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6"
+   ],
+   "inputs": [
+    "H3K27ac",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K36me3",
+    "H3K27me3",
+    "H3K9me3",
+    "methylation"
+   ],
+   "items": 26562,
+   "items_dev": 13243,
+   "time_points": 1,
+   "dev_median": {
+    "plain": 0.8602868375433997,
+    "ann": 0.8690130464594064,
+    "lif": 0.8639167112364468,
+    "hh": 0.8667035959130089,
+    "hh2": 0.8651380307070073,
+    "lif4": 0.8663507669805901
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.03,
+    "hh": 0.03,
+    "hh2": 0.03,
+    "lif4": 0.03
+   },
+   "paper_neuron": "hh",
+   "hybrid_vs_plain": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.010715490669327532
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.01554507116941306,
+     "better": true
+    },
+    "lif": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.012432464625166229,
+     "better": true
+    },
+    "hh": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.010715490669327532,
+     "better": true
+    },
+    "hh2": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.010985105122087835,
+     "better": true
+    },
+    "lif4": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.014286427982628691,
+     "better": true
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.88671875,
+    "median_gain": -0.002217868597111705,
+    "better": false
+   },
+   "hybrid_minus_lif4": -0.0007028471424450622,
+   "hybrid_minus_ann": -0.002309450546397418,
+   "gate": true,
+   "seconds": 276
+  },
+  "rna_k562": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6"
+   ],
+   "inputs": [
+    "reading_now",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    30,
+    90,
+    180,
+    360,
+    1440,
+    2880,
+    4320
+   ],
+   "replicates_given": [
+    "1"
+   ],
+   "replicates_asked": [
+    "2"
+   ],
+   "items": 6901,
+   "items_dev": 3966,
+   "time_points": 7,
+   "dev_median": {
+    "plain": 0.6106602359176129,
+    "plain_now": 0.5824119900771997,
+    "ann": 0.6123584097541297,
+    "lif": 0.6117866875473992,
+    "hh": 0.6106602359176129,
+    "hh2": 0.6110031078102062,
+    "lif4": 0.6122631227196746
+   },
+   "learning_rate": {
+    "ann": 0.01,
+    "lif": 0.01,
+    "hh": 0.003,
+    "hh2": 0.03,
+    "lif4": 0.01
+   },
+   "paper_neuron": "hh2",
+   "hybrid_vs_plain": {
+    "sign_p": 0.7255859375,
+    "median_gain": -0.00012073246885613287
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.001828975109120612,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.11328125,
+     "median_gain": 0.001817073103710043,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.34375,
+     "median_gain": 0.00019845991463757207,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.00012073246885613287,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.2744140625,
+     "median_gain": 0.001602886802061776,
+     "better": false
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.88671875,
+    "median_gain": -0.0013800388862486024,
+    "better": false
+   },
+   "hybrid_minus_lif4": -0.0012600149094684765,
+   "hybrid_minus_ann": -0.0014333240860812113,
+   "gate": false,
+   "seconds": 183
+  },
+  "rna_thp1": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-THP1_LPIF_3D/dde49658a51eda3536e6"
+   ],
+   "inputs": [
+    "reading_now",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    30,
+    60,
+    90,
+    120,
+    240,
+    360,
+    1440
+   ],
+   "replicates_given": [
+    "2"
+   ],
+   "replicates_asked": [
+    "3"
+   ],
+   "items": 6806,
+   "items_dev": 3878,
+   "time_points": 7,
+   "dev_median": {
+    "plain": 0.6329825272873704,
+    "plain_now": 0.6263554386239372,
+    "ann": 0.6328863462938762,
+    "lif": 0.6296236452191996,
+    "hh": 0.6333414015702512,
+    "hh2": 0.6333097440914154,
+    "lif4": 0.6317989645580878
+   },
+   "learning_rate": {
+    "ann": 0.003,
+    "lif": 0.03,
+    "hh": 0.003,
+    "hh2": 0.003,
+    "lif4": 0.01
+   },
+   "paper_neuron": "hh",
+   "hybrid_vs_plain": {
+    "sign_p": 0.8125,
+    "median_gain": -0.00028191118846920826
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.96728515625,
+     "median_gain": -0.00021431920166092855,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.994140625,
+     "median_gain": -0.001689692131293885,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.8125,
+     "median_gain": -0.00028191118846920826,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.00013656198065159497,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.2744140625,
+     "median_gain": 0.0004947698017866431,
+     "better": false
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.005859375,
+    "median_gain": 0.0011585462376242361,
+    "better": false
+   },
+   "hybrid_minus_lif4": -0.0008137855896855894,
+   "hybrid_minus_ann": 0.00041352773265745935,
+   "gate": false,
+   "seconds": 180
+  },
+  "rna_a549": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-A549_DEX_3D/2ee671decb55ec3ce934"
+   ],
+   "inputs": [
+    "reading_now",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    60,
+    240,
+    480,
+    720
+   ],
+   "replicates_given": [
+    "1",
+    "2"
+   ],
+   "replicates_asked": [
+    "3",
+    "4"
+   ],
+   "items": 6086,
+   "items_dev": 3364,
+   "time_points": 4,
+   "dev_median": {
+    "plain": 0.19902077019687375,
+    "plain_now": 0.17073498117908387,
+    "ann": 0.2068316404059402,
+    "lif": 0.20264112619920543,
+    "hh": 0.19147973607921492,
+    "hh2": 0.19563322522821622,
+    "lif4": 0.19681486973520887
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.03,
+    "hh": 0.03,
+    "hh2": 0.01,
+    "lif4": 0.03
+   },
+   "paper_neuron": "hh2",
+   "hybrid_vs_plain": {
+    "sign_p": 0.5,
+    "median_gain": 0.0004635457089005035
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.11328125,
+     "median_gain": 0.0007555648311800556,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.5,
+     "median_gain": 0.0002673988612721945,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.0006238219775776266,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.5,
+     "median_gain": 0.0004635457089005035,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.994140625,
+     "median_gain": -0.0028760338832245214,
+     "better": false
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.2744140625,
+    "median_gain": 0.00034042002555548234,
+    "better": false
+   },
+   "hybrid_minus_lif4": 0.002111367548658649,
+   "hybrid_minus_ann": -0.00029201912227955207,
+   "gate": false,
+   "seconds": 84
+  },
+  "fold_thp1": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-THP1_LPIF_3D/dde49658a51eda3536e6"
+   ],
+   "inputs": [
+    "loop_change_at_start",
+    "zone_change_of_bin",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    30,
+    60,
+    90,
+    120,
+    240,
+    360,
+    1440
+   ],
+   "items": 4164,
+   "items_dev": 2293,
+   "time_points": 7,
+   "dev_median": {
+    "plain": 0.13449924309535888,
+    "plain_now": 0.11543138832617128,
+    "ann": 0.1552264838531265,
+    "lif": 0.14143258046852095,
+    "hh": 0.13167272160194857,
+    "hh2": 0.13449924309535888,
+    "lif4": 0.1360609013499234
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.03,
+    "hh": 0.03,
+    "hh2": 0.03,
+    "lif4": 0.01
+   },
+   "paper_neuron": "hh2",
+   "hybrid_vs_plain": {
+    "sign_p": 0.8125,
+    "median_gain": -0.007159315286151047
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.5,
+     "median_gain": 0.010526095337775071,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.11328125,
+     "median_gain": 0.00844216756653246,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.96728515625,
+     "median_gain": -0.0022635107446265512,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.8125,
+     "median_gain": -0.007159315286151047,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.0016407315464187638,
+     "better": false
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.994140625,
+    "median_gain": -0.013850357449319312,
+    "better": false
+   },
+   "hybrid_minus_lif4": -0.0003195448041055926,
+   "hybrid_minus_ann": -0.008904480963496584,
+   "gate": false,
+   "seconds": 114
+  },
+  "fold_a549": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-A549_DEX_3D/2ee671decb55ec3ce934"
+   ],
+   "inputs": [
+    "loop_change_at_start",
+    "zone_change_of_bin",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    60,
+    240,
+    480,
+    720
+   ],
+   "items": 5428,
+   "items_dev": 2987,
+   "time_points": 4,
+   "dev_median": {
+    "plain": 0.010595181764023055,
+    "plain_now": 0.014722558513629443,
+    "ann": 0.020621619776396358,
+    "lif": 0.03223338440870242,
+    "hh": 0.03790263405162164,
+    "hh2": 0.0219420295819958,
+    "lif4": 0.03566835461950473
+   },
+   "learning_rate": {
+    "ann": 0.003,
+    "lif": 0.003,
+    "hh": 0.03,
+    "hh2": 0.03,
+    "lif4": 0.003
+   },
+   "paper_neuron": "hh",
+   "hybrid_vs_plain": {
+    "sign_p": 0.03271484375,
+    "median_gain": 0.009958680074012913
+   },
+   "on_top_of_plain": {
+    "ann": {
+     "sign_p": 0.2744140625,
+     "median_gain": 0.004318366262285812,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.2744140625,
+     "median_gain": 0.008194999130279518,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.009958680074012913,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.5,
+     "median_gain": 0.001260769096966069,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.2744140625,
+     "median_gain": 0.011020067458782298,
+     "better": false
+    }
+   },
+   "hybrid_vs_lif": {
+    "sign_p": 0.5,
+    "median_gain": 0.0031442869000899015,
+    "better": false
+   },
+   "hybrid_minus_lif4": 0.0012646886833440028,
+   "hybrid_minus_ann": 0.004146135336159637,
+   "gate": false,
+   "seconds": 76
+  }
+ }
+}
