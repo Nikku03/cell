@@ -112,14 +112,18 @@ CYCLE 3 -- FLUID UNTIL IT HAS LEARNT, LOCKED FOR THE TEST (asked by the user: "A
               with other random starts must not pass by the same count; on the planted memory answer (rna_k562
               inputs, DEV only) the fluid paper's neuron must be BETTER than the simple neuron with the paper's fixed
               leak. P2 controls as in cycle 1 (plain against fluid lif4 on the planted product answer; twin).
-   On a PASS the locked block itself goes into the network (it is not trained again).
+   On a PASS the locked block itself goes into the network (it is not trained again). A lesson that does not pass the
+   gate stays FLUID (not learnt, nothing locked); it can be posed again when the design or the data change.
+   `fluid drill` (DEV chromosomes only, no claim): the lock is exercised end to end -- blocks of two lessons are trained
+   on six DEV chromosomes and locked, then only run on the other five; a locked block with one number nudged by
+   0.000001 must be refused. `fluid seal` gives the blocks already in the network their lock name.
 `inside` (DEV chromosomes, a description, no claim): what the neuron layer adds to the plain sum -- the correction is
    regressed on every squared input and every product of two inputs; the terms that explain most of it are reported.
 NOT: the full Hodgkin-Huxley neuron with voltage-dependent gates is not used (the paper's learning networks do not use
 it either; see neurocell.py). One layer of 16 units, no search over sizes. The EXAM chromosomes are the ones used since
 G16; `status` counts the uses.
 
-Run: python3 -I rem/atlas/neurolearn.py tables | fit | trial | declare | test | write | status | cycle | inside | transfer fit|declare|test | fluid fit|trial|lock|declare|test|write
+Run: python3 -I rem/atlas/neurolearn.py tables | fit | trial | declare | test | write | status | cycle | inside | transfer fit|declare|test | fluid fit|trial|lock|declare|test|write|drill|seal
 """
 
 from __future__ import annotations
@@ -760,7 +764,7 @@ def w_score3(les, chroms, tag, stored):
     t0 = time.time(); rec = json.load(open(os.path.join(CACHE, f"locked_{tag}_{les}.json"))) if tag == "trial" else json.load(open(LOCKJ))["lessons"][les]; B = rec["blocks"]
     bad = [k for k, b in B.items() if nc.block_sha(b) != rec["shas"][k]]
     if bad:
-        raise SystemExit(f"{les}: locked blocks {bad} no longer match their names")
+        raise RuntimeError(f"{les}: locked blocks {bad} no longer match their names")
     tab = load_tab(les); rng = np.random.default_rng(SEED + 3 + zlib.crc32(les.encode())); te, Y = rows(tab, chroms), tab["Y"]; Yp, Ys = permute(tab, rng), plant(tab, rng); X = tab["X"][te]; S = lambda k, Yx=Y: score(tab, te, nc.run_block(B[k], X), Yx, chroms)
     sc = {k: S(k) for k in ("plain", "hybrid", "lif", "lif4", "ann", "twin")}; against = "plain"
     if stored is not None:                                  # a lesson already learnt: the comparison is the block stored in the network
@@ -775,7 +779,7 @@ def w_score3(les, chroms, tag, stored):
                control_detail=dict(shuffled_answers=dict(median_gain=neg["median_gain"], sign_p=neg["sign_p"]), planted_answer=dict(median_gain=pl["median_gain"], sign_p=pl["sign_p"], hybrid=pl["median"], plain=pl["median_comparison"])),
                locked=dict(weights_sha=rec["shas"]["hybrid"], all_shas=rec["shas"], trained_on=rec["trained_on"], locked_at=rec["locked_at"], training_library_loaded_in_test="torch" in sys.modules), inner_numbers=rec["inner_numbers"], seconds=round(time.time() - t0))
     if out["locked"]["training_library_loaded_in_test"]:
-        raise SystemExit(f"{les}: the training library was loaded in the scoring process")
+        raise RuntimeError(f"{les}: the training library was loaded in the scoring process")
     return les, ctl(out, neg["passed"], pl["passed"])
 
 
@@ -884,7 +888,7 @@ def write3():
             continue
         if not L_["gate"]:
             st = "trial on DEV" if L_.get("closed") else "gate on DEV"; why = L_.get("closed", "the fluid block was not better than " + ("the frozen design of cycle 1" if L_["already_learnt"] else "the plain weights alone") + " on DEV chromosomes it was not trained on")
-            failed.append(dict(lesson=les, stage=st, why=why)); L_["done"] = f"not taken to EXAM in cycle {cyc} ({st})"; continue
+            failed.append(dict(lesson=les, stage=st, why=why)); L_["done"] = f"not taken to EXAM in cycle {cyc} ({st})"; L_["state"] = "the block kept in cycle 1 stays, locked" if L_["already_learnt"] else "still fluid: not learnt, nothing locked"; continue
         r = T[CID3[les]]; hist["exam_uses"][LESSONS[les]["held"]] = hist["exam_uses"].get(LESSONS[les]["held"], 0) + 1
         if not r["counts_for_learning"]:
             failed.append(dict(lesson=les, stage="confirm on EXAM", claims=[CID3[les]], why=f"{CID3[les]} {r['gate']['verdict']} (locked fluid block {r['median_hybrid']:.3f}, {r['compared_with']} {r['median_comparison']:.3f}, q {r['bh_q']:.3f})")); L_["done"] = f"failed on EXAM in cycle {cyc}"; continue
@@ -909,8 +913,32 @@ def write3():
     json.dump(hist, open(STATE, "w"), indent=1, default=float); print(f"\nlearnt: {learnt}\nnot learnt: {[(f['lesson'], f['stage']) for f in failed]}\nnetwork {before} -> {after}\nnumpy check: {json.dumps(checks)}")
 
 
+def drill(lessons=("copy_timing", "zone")):
+    """the lock, end to end, inside DEV: train on six DEV chromosomes and lock; run the locked numbers on the other five; refuse a tampered block."""
+    locks = pool(w_lock3, [(les, DEV[:6], "trial") for les in lessons]); res = pool(w_score3, [(les, DEV[6:], "trial", None) for les in lessons]); out = dict(chromosomes="DEV only: locked on " + ", ".join(DEV[:6]) + "; run on " + ", ".join(DEV[6:]), lessons={})
+    for les in lessons:
+        r = res[les]; out["lessons"][les] = dict(locked_as=r["locked"]["weights_sha"], blocks_locked=len(r["locked"]["all_shas"]), training_library_loaded_when_run=r["locked"]["training_library_loaded_in_test"], paper_neuron=r["paper_neuron"],
+                                                 plain=r["median_plain"], locked_fluid_block=r["median_hybrid"], controls=r["controls"], inner_numbers=r["inner_numbers"], seconds_to_lock=locks[les]["seconds"], seconds_to_run=r["seconds"])
+    les = lessons[0]; path = os.path.join(CACHE, f"locked_trial_{les}.json"); raw = open(path).read(); rec = json.loads(raw); rec["blocks"]["hybrid"]["members"][0]["fc_w"][0][0] += 1e-6; json.dump(rec, open(path, "w"))
+    try:
+        run_pool1(w_score3, les, DEV[6:], "trial", None); refused = False; msg = "the tampered block was run"
+    except Exception as e:
+        refused = True; msg = str(e)
+    open(path, "w").write(raw); out["tamper_check"] = dict(what=f"one input weight of the locked {les} block changed by 0.000001", refused=refused, message=msg)
+    json.dump(out, open(os.path.join(OUT, "neuro_lock_drill.json"), "w"), indent=1, default=float); print(json.dumps(out, indent=1, default=float))
+
+
+def seal():
+    """the neuron blocks already in the network get their lock name (sha of their numbers); the network's own name must not change."""
+    d = json.load(open(BLOCKS)); fb = _load("foldbrain"); before = json.load(open(fb.WJSON))["entity"]
+    for b in d["blocks"]:
+        b["neuro"].setdefault("locked_sha", nc.block_sha({k: v for k, v in b["neuro"].items() if k in ("plain", "members", "x_mean", "x_sd", "y_mean", "y_sd")}))
+    json.dump(d, open(BLOCKS, "w"), indent=1, default=float); fb.build(); after = json.load(open(fb.WJSON))["entity"]; assert after == before, "sealing changed the network"
+    print({b["name"]: b["neuro"]["locked_sha"] for b in d["blocks"]}, "network", after)
+
+
 def fluid(step):
-    {"fit": fit3, "trial": trial3, "lock": lock3, "declare": declare3, "test": test3, "write": write3}[step]()
+    {"fit": fit3, "trial": trial3, "lock": lock3, "declare": declare3, "test": test3, "write": write3, "drill": drill, "seal": seal}[step]()
 
 
 def status():

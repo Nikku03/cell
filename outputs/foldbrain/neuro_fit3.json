@@ -1,0 +1,1671 @@
+{
+ "fitted_on": "DEV (odd autosomes); two halves cross-check each other",
+ "design": "3: every number of a block is fluid until it has learnt; the block is locked before the test",
+ "seed": 20261210,
+ "units": {
+  "hh": 16,
+  "hh2": 16,
+  "lif": 16,
+  "lif4": 64,
+  "ann": 16,
+  "nets_per_block": 3
+ },
+ "schedule": {
+  "batch": 1024,
+  "stop_after_passes_without_gain": 15,
+  "cap": 300
+ },
+ "bounds": {
+  "rates": [
+   0.0,
+   1.0
+  ],
+  "dts": [
+   0.0001,
+   0.5
+  ],
+  "decay": [
+   0.0,
+   1.0
+  ],
+  "thresh": [
+   0.01,
+   5.0
+  ]
+ },
+ "lessons": {
+  "gene_on": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "inputs": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone"
+   ],
+   "items": 18559,
+   "items_dev": 10513,
+   "time_points": 1,
+   "share_yes": 0.6348941326141357,
+   "already_learnt": false,
+   "dev_median": {
+    "plain": 0.8661713752665245,
+    "frozen": 0.8744752798507462,
+    "ann": 0.876990605010661,
+    "lif": 0.8750499733475479,
+    "hh": 0.8769822761194029,
+    "hh2": 0.8743586753731343,
+    "lif4": 0.874883395522388
+   },
+   "learning_rate": {
+    "ann": 0.01,
+    "lif": 0.03,
+    "hh": 0.03,
+    "hh2": 0.03,
+    "lif4": 0.01
+   },
+   "paper_neuron": "hh",
+   "frozen_design": "hh2",
+   "gate_against": "plain",
+   "fluid_vs": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.008033740393725619
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.007359327297610241,
+     "better": false
+    },
+    "ann": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.008974628908306026,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.008100810081008047,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.008033740393725619,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.007313269817875501,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.006549707054575582,
+     "better": false
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.5,
+     "median_gain": 0.0003389256058294876,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.96728515625,
+     "median_gain": -0.00037202380952372494,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.7255859375,
+    "median_gain": -0.00014804189914729982,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     58,
+     67,
+     55
+    ],
+    "lif": [
+     51,
+     36,
+     35
+    ],
+    "hh": [
+     54,
+     51,
+     84
+    ],
+    "hh2": [
+     58,
+     45,
+     63
+    ],
+    "lif4": [
+     39,
+     33,
+     28
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.11142301633954048,
+      "middle": 0.14911597967147827,
+      "high": 0.23966385275125507
+     },
+     "rates": {
+      "low": 0.0,
+      "middle": 0.0028986636316403747,
+      "high": 0.018594371341168904
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 9.999999747378752e-05,
+      "middle": 0.210484579205513,
+      "high": 0.4990353584289551
+     },
+     "rates": {
+      "low": 0.0,
+      "middle": 0.06448850780725479,
+      "high": 0.25627736151218417
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.12211385741829874,
+      "middle": 0.7255435883998871,
+      "high": 1.0
+     },
+     "thresh": {
+      "low": 0.041183754242956644,
+      "middle": 0.39108873903751373,
+      "high": 0.7486248254776001
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 104
+  },
+  "gene_wakes": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+   ],
+   "inputs": [
+    "open_start",
+    "methylation",
+    "cpg_count",
+    "methylation_x_cpg",
+    "polycomb_cover",
+    "h3k9me3_cover",
+    "zone"
+   ],
+   "items": 5989,
+   "items_dev": 3413,
+   "time_points": 1,
+   "share_yes": 0.1073634997010231,
+   "already_learnt": false,
+   "dev_median": {
+    "plain": 0.6972696245733788,
+    "frozen": 0.6971843003412969,
+    "ann": 0.6906143344709897,
+    "lif": 0.6947952218430034,
+    "hh": 0.6969283276450512,
+    "hh2": 0.693344709897611,
+    "lif4": 0.6925415949512335
+   },
+   "learning_rate": {
+    "ann": 0.003,
+    "lif": 0.003,
+    "hh": 0.003,
+    "hh2": 0.003,
+    "lif4": 0.003
+   },
+   "paper_neuron": "hh",
+   "frozen_design": "hh",
+   "gate_against": "plain",
+   "fluid_vs": {
+    "sign_p": 0.88671875,
+    "median_gain": -0.0003340850246388305
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.85546875,
+     "median_gain": -7.044680134432602e-05,
+     "better": false
+    },
+    "ann": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.0004176062807985659,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.0021374829001368223,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.0003340850246388305,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.00023527197440242897,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.5,
+     "median_gain": 0.0045977011494252595,
+     "better": false
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.9892578125,
+     "median_gain": -0.00018913884464827335,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.5,
+     "median_gain": 0.00018821757952192097,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.2744140625,
+    "median_gain": 0.001586903867034084,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     19,
+     27,
+     43
+    ],
+    "lif": [
+     41,
+     35,
+     44
+    ],
+    "hh": [
+     17,
+     21,
+     16
+    ],
+    "hh2": [
+     16,
+     16,
+     21
+    ],
+    "lif4": [
+     35,
+     67,
+     16
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.006776561727747321,
+      "middle": 0.009831538889557123,
+      "high": 0.01645574551075697
+     },
+     "rates": {
+      "low": 0.001199858100153506,
+      "middle": 0.00521556381136179,
+      "high": 0.008605168666690588
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 0.02822911720722914,
+      "middle": 0.09741532057523727,
+      "high": 0.14862574785947802
+     },
+     "rates": {
+      "low": 0.01030788458883763,
+      "middle": 0.0524027980864048,
+      "high": 0.08815666511654854
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.14534107744693756,
+      "middle": 0.20000000298023224,
+      "high": 0.30556857883930205
+     },
+     "thresh": {
+      "low": 0.22823648452758788,
+      "middle": 0.30000001192092896,
+      "high": 0.36824857294559477
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 17
+  },
+  "sign_in_use": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8"
+   ],
+   "inputs": [
+    "motif_score",
+    "methylation_at_site",
+    "H3K27ac_25kb",
+    "H3K4me1_25kb",
+    "H3K4me3_25kb",
+    "H3K36me3_25kb",
+    "H3K27me3_25kb",
+    "H3K9me3_25kb"
+   ],
+   "items": 355126,
+   "items_dev": 185019,
+   "time_points": 1,
+   "share_yes": 0.0754689872264862,
+   "already_learnt": false,
+   "dev_median": {
+    "plain": 0.8657892504702678,
+    "frozen": 0.8746964374650159,
+    "ann": 0.8723812613216153,
+    "lif": 0.8745851424090918,
+    "hh": 0.8693557585290248,
+    "hh2": 0.8741514148530847,
+    "lif4": 0.8760452908691033
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.03,
+    "hh": 0.01,
+    "hh2": 0.03,
+    "lif4": 0.01
+   },
+   "paper_neuron": "hh2",
+   "frozen_design": "hh2",
+   "gate_against": "plain",
+   "fluid_vs": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.007288337744797202
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.006449828739866326,
+     "better": false
+    },
+    "ann": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.005161970625733314,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.006686258792207966,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.7255859375,
+     "median_gain": -5.592662334796827e-06,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.007288337744797202,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.006472759624464475,
+     "better": false
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.99951171875,
+     "median_gain": -0.005189319331433073,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.2744140625,
+     "median_gain": 0.00015012983675988245,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.2744140625,
+    "median_gain": 0.0010446635858825104,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     23,
+     33,
+     27
+    ],
+    "lif": [
+     23,
+     49,
+     18
+    ],
+    "hh": [
+     17,
+     16,
+     16
+    ],
+    "hh2": [
+     36,
+     39,
+     26
+    ],
+    "lif4": [
+     23,
+     38,
+     30
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.006688690185546875,
+      "middle": 0.009999999776482582,
+      "high": 0.028430638089776077
+     },
+     "rates": {
+      "low": 0.001220841147005558,
+      "middle": 0.0051924188155680895,
+      "high": 0.008582775387912989
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 9.999999747378752e-05,
+      "middle": 0.12720883265137672,
+      "high": 0.48876361846923827
+     },
+     "rates": {
+      "low": 0.0,
+      "middle": 0.05243773013353348,
+      "high": 0.2532665073871613
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.13938605934381484,
+      "middle": 0.43114902079105377,
+      "high": 0.9803975820541382
+     },
+     "thresh": {
+      "low": 0.12430443689227104,
+      "middle": 0.38270172476768494,
+      "high": 0.647150963544846
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 131
+  },
+  "copy_timing": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8"
+   ],
+   "inputs": [
+    "H3K27ac",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K36me3",
+    "H3K27me3",
+    "H3K9me3",
+    "methylation"
+   ],
+   "items": 26526,
+   "items_dev": 13273,
+   "time_points": 1,
+   "already_learnt": true,
+   "dev_median": {
+    "plain": 0.8416177653727791,
+    "frozen": 0.8612603438274018,
+    "ann": 0.8629057793124169,
+    "lif": 0.8605101454231855,
+    "hh": 0.8576649595775401,
+    "hh2": 0.8638422615429698,
+    "lif4": 0.8618979360468518
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.03,
+    "hh": 0.01,
+    "hh2": 0.01,
+    "lif4": 0.03
+   },
+   "paper_neuron": "hh2",
+   "frozen_design": "hh2",
+   "gate_against": "frozen",
+   "fluid_vs": {
+    "sign_p": 0.994140625,
+    "median_gain": -0.0005296580050475619
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.01887810229525877,
+     "better": true
+    },
+    "ann": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.021502890286070886,
+     "better": true
+    },
+    "lif": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.019863184071673645,
+     "better": true
+    },
+    "hh": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.019909223575409807,
+     "better": true
+    },
+    "hh2": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.021397863064146483,
+     "better": true
+    },
+    "lif4": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.020574051829041595,
+     "better": true
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.001993569389558525,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.994140625,
+     "median_gain": -0.0005296580050475619,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.11328125,
+    "median_gain": 0.001218109517863497,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     79,
+     66,
+     50
+    ],
+    "lif": [
+     37,
+     65,
+     28
+    ],
+    "hh": [
+     79,
+     90,
+     86
+    ],
+    "hh2": [
+     84,
+     62,
+     64
+    ],
+    "lif4": [
+     35,
+     37,
+     55
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.03924132660031319,
+      "middle": 0.056981442496180534,
+      "high": 0.08898757770657541
+     },
+     "rates": {
+      "low": 0.0,
+      "middle": 0.004354241769760847,
+      "high": 0.009689024183899166
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 9.999999747378752e-05,
+      "middle": 0.13225561380386353,
+      "high": 0.24359821975231175
+     },
+     "rates": {
+      "low": 0.0,
+      "middle": 0.07558398321270943,
+      "high": 0.17286678403615952
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.14576494991779326,
+      "middle": 0.6367587745189667,
+      "high": 0.9998838007450104
+     },
+     "thresh": {
+      "low": 0.12037569284439087,
+      "middle": 0.4337291121482849,
+      "high": 0.7467787802219392
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 205
+  },
+  "zone": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-EPI_ENCODE/81a1ea4e92593189f43c",
+    "LAYER-LOOPCODE_K562/4a2899c51840174e9dc8",
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6"
+   ],
+   "inputs": [
+    "H3K27ac",
+    "H3K4me1",
+    "H3K4me3",
+    "H3K36me3",
+    "H3K27me3",
+    "H3K9me3",
+    "methylation"
+   ],
+   "items": 26562,
+   "items_dev": 13243,
+   "time_points": 1,
+   "already_learnt": true,
+   "dev_median": {
+    "plain": 0.8602868375433997,
+    "frozen": 0.8647751549688771,
+    "ann": 0.8671970305115286,
+    "lif": 0.8716053455952323,
+    "hh": 0.8699600013098058,
+    "hh2": 0.8713230675651404,
+    "lif4": 0.8629490177945054
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.01,
+    "hh": 0.03,
+    "hh2": 0.03,
+    "lif4": 0.01
+   },
+   "paper_neuron": "hh2",
+   "frozen_design": "hh",
+   "gate_against": "frozen",
+   "fluid_vs": {
+    "sign_p": 0.005859375,
+    "median_gain": 0.006342507502564154
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.010219558908220683,
+     "better": true
+    },
+    "ann": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.020627922440177304,
+     "better": true
+    },
+    "lif": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.013356137219212805,
+     "better": true
+    },
+    "hh": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.011037641103181284,
+     "better": true
+    },
+    "hh2": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.01746741688859277,
+     "better": true
+    },
+    "lif4": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.012934269703684942,
+     "better": true
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.11328125,
+     "median_gain": 0.0046619041970054065,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.006342507502564154,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.2744140625,
+    "median_gain": 0.0007113516129616526,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     97,
+     100,
+     112
+    ],
+    "lif": [
+     50,
+     54,
+     36
+    ],
+    "hh": [
+     75,
+     45,
+     88
+    ],
+    "hh2": [
+     60,
+     62,
+     94
+    ],
+    "lif4": [
+     78,
+     68,
+     63
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.08038581386208535,
+      "middle": 0.13126938790082932,
+      "high": 0.17188677191734314
+     },
+     "rates": {
+      "low": 0.0,
+      "middle": 0.0023478217190131545,
+      "high": 0.224174602329731
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 9.999999747378752e-05,
+      "middle": 0.14503609389066696,
+      "high": 0.3528781056404115
+     },
+     "rates": {
+      "low": 0.0,
+      "middle": 0.044981252402067184,
+      "high": 0.2520747482776642
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.18131435215473174,
+      "middle": 0.5837815999984741,
+      "high": 1.0
+     },
+     "thresh": {
+      "low": 0.13005423471331598,
+      "middle": 0.3094334453344345,
+      "high": 0.45329691767692565
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 183
+  },
+  "rna_k562": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-K562_PMA_3D/5d4b9f93ebcbfe0308b6"
+   ],
+   "inputs": [
+    "reading_now",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    30,
+    90,
+    180,
+    360,
+    1440,
+    2880,
+    4320
+   ],
+   "replicates_given": [
+    "1"
+   ],
+   "replicates_asked": [
+    "2"
+   ],
+   "items": 6901,
+   "items_dev": 3966,
+   "time_points": 7,
+   "already_learnt": false,
+   "dev_median": {
+    "plain": 0.6106602359176129,
+    "frozen": 0.6110190810268603,
+    "plain_now": 0.5824119900771997,
+    "ann": 0.6120915380865207,
+    "lif": 0.6133843065865218,
+    "hh": 0.6106915876034924,
+    "hh2": 0.6106486808247141,
+    "lif4": 0.6116599638631461
+   },
+   "learning_rate": {
+    "ann": 0.01,
+    "lif": 0.03,
+    "hh": 0.01,
+    "hh2": 0.003,
+    "lif4": 0.01
+   },
+   "paper_neuron": "hh",
+   "frozen_design": "hh2",
+   "gate_against": "plain",
+   "fluid_vs": {
+    "sign_p": 0.96875,
+    "median_gain": -3.61474358180347e-05
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.88671875,
+     "median_gain": -9.642851064084468e-05,
+     "better": false
+    },
+    "ann": {
+     "sign_p": 0.005859375,
+     "median_gain": 0.0014313021689078553,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.0014890442454860153,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.96875,
+     "median_gain": -3.61474358180347e-05,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.88671875,
+     "median_gain": -2.789445168638327e-05,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.11328125,
+     "median_gain": 0.001535712911768572,
+     "better": false
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.2744140625,
+     "median_gain": 9.61725623710441e-05,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.5,
+     "median_gain": 2.8442251479465774e-05,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.994140625,
+    "median_gain": -0.0014890442454860153,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     19,
+     32,
+     20
+    ],
+    "lif": [
+     25,
+     37,
+     42
+    ],
+    "hh": [
+     26,
+     24,
+     22
+    ],
+    "hh2": [
+     50,
+     24,
+     38
+    ],
+    "lif4": [
+     50,
+     88,
+     29
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.009999999776482582,
+      "middle": 0.009999999776482582,
+      "high": 0.009999999776482582
+     },
+     "rates": {
+      "low": 0.001220841147005558,
+      "middle": 0.005230311769992113,
+      "high": 0.008605162799358369
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 0.005438963323831559,
+      "middle": 0.08937642723321915,
+      "high": 0.14892907589673998
+     },
+     "rates": {
+      "low": 0.005209780856966974,
+      "middle": 0.05263575352728367,
+      "high": 0.09461032450199128
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.11502693146467209,
+      "middle": 0.20000000298023224,
+      "high": 0.5514947175979616
+     },
+     "thresh": {
+      "low": 0.29465438723564147,
+      "middle": 0.35267575085163116,
+      "high": 0.5093695640563967
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 105
+  },
+  "rna_thp1": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-THP1_LPIF_3D/dde49658a51eda3536e6"
+   ],
+   "inputs": [
+    "reading_now",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    30,
+    60,
+    90,
+    120,
+    240,
+    360,
+    1440
+   ],
+   "replicates_given": [
+    "2"
+   ],
+   "replicates_asked": [
+    "3"
+   ],
+   "items": 6806,
+   "items_dev": 3878,
+   "time_points": 7,
+   "already_learnt": false,
+   "dev_median": {
+    "plain": 0.6329825272873704,
+    "frozen": 0.6329825272873704,
+    "plain_now": 0.6263554386239372,
+    "ann": 0.632178031186813,
+    "lif": 0.6320895043875654,
+    "hh": 0.6329825272873704,
+    "hh2": 0.6329825272873704,
+    "lif4": 0.6287344013154312
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.01,
+    "hh": 0.003,
+    "hh2": 0.003,
+    "lif4": 0.03
+   },
+   "paper_neuron": "hh",
+   "frozen_design": "hh",
+   "gate_against": "plain",
+   "fluid_vs": {
+    "sign_p": 1.0,
+    "median_gain": 0.0
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 1.0,
+     "median_gain": 0.0,
+     "better": false
+    },
+    "ann": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.00016078583083256603,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.0007766543304756901,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 1.0,
+     "median_gain": 0.0,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.109375,
+     "median_gain": 0.00010226525031897804,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.99951171875,
+     "median_gain": -0.0012095853983279392,
+     "better": false
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 1.0,
+     "median_gain": 0.0,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.109375,
+     "median_gain": 0.00010226525031897804,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.2744140625,
+    "median_gain": 0.0007766543304756901,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     24,
+     27,
+     45
+    ],
+    "lif": [
+     24,
+     38,
+     73
+    ],
+    "hh": [
+     91,
+     38,
+     33
+    ],
+    "hh2": [
+     34,
+     18,
+     36
+    ],
+    "lif4": [
+     24,
+     36,
+     32
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.009999999776482582,
+      "middle": 0.009999999776482582,
+      "high": 0.009999999776482582
+     },
+     "rates": {
+      "low": 0.001220841147005558,
+      "middle": 0.005230311769992113,
+      "high": 0.008605162799358369
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 0.010729419626295566,
+      "middle": 0.09106143563985825,
+      "high": 0.15106996893882751
+     },
+     "rates": {
+      "low": 0.009521439392119649,
+      "middle": 0.05250246077775955,
+      "high": 0.09304594323039055
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.055554034933447835,
+      "middle": 0.20529700070619583,
+      "high": 0.41840743720531465
+     },
+     "thresh": {
+      "low": 0.2401482954621315,
+      "middle": 0.34653718769550323,
+      "high": 0.41404916942119596
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 100
+  },
+  "rna_a549": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-A549_DEX_3D/2ee671decb55ec3ce934"
+   ],
+   "inputs": [
+    "reading_now",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    60,
+    240,
+    480,
+    720
+   ],
+   "replicates_given": [
+    "1",
+    "2"
+   ],
+   "replicates_asked": [
+    "3",
+    "4"
+   ],
+   "items": 6086,
+   "items_dev": 3364,
+   "time_points": 4,
+   "already_learnt": false,
+   "dev_median": {
+    "plain": 0.19902077019687375,
+    "frozen": 0.1981838514889172,
+    "plain_now": 0.17073498117908387,
+    "ann": 0.1996666141953528,
+    "lif": 0.20443737951891863,
+    "hh": 0.1978052622122849,
+    "hh2": 0.20035094913655277,
+    "lif4": 0.19444833162143746
+   },
+   "learning_rate": {
+    "ann": 0.01,
+    "lif": 0.03,
+    "hh": 0.03,
+    "hh2": 0.03,
+    "lif4": 0.03
+   },
+   "paper_neuron": "hh2",
+   "frozen_design": "hh2",
+   "gate_against": "plain",
+   "fluid_vs": {
+    "sign_p": 0.7255859375,
+    "median_gain": -0.0003605242602944536
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.5,
+     "median_gain": 0.00026123835924424244,
+     "better": false
+    },
+    "ann": {
+     "sign_p": 0.5,
+     "median_gain": 0.00020756021365825328,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.5,
+     "median_gain": 0.0004829484311513199,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.2744140625,
+     "median_gain": 0.00014510231390907347,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.0003605242602944536,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.00011709709079191222,
+     "better": false
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.5,
+     "median_gain": 0.0001227595141989335,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.0003548020487562087,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.7255859375,
+    "median_gain": -0.0019244613826512047,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     21,
+     116,
+     16
+    ],
+    "lif": [
+     19,
+     31,
+     45
+    ],
+    "hh": [
+     30,
+     41,
+     37
+    ],
+    "hh2": [
+     28,
+     41,
+     35
+    ],
+    "lif4": [
+     27,
+     38,
+     29
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.009999999776482582,
+      "middle": 0.009999999776482582,
+      "high": 0.17503051310777668
+     },
+     "rates": {
+      "low": 0.0007043192454148086,
+      "middle": 0.004971298389136791,
+      "high": 0.009104763343930245
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 0.005244070757180453,
+      "middle": 0.13503209501504898,
+      "high": 0.2360440850257875
+     },
+     "rates": {
+      "low": 0.0,
+      "middle": 0.053953807801008224,
+      "high": 0.23132663816213608
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.1383651502430439,
+      "middle": 0.20000000298023224,
+      "high": 0.4086373269557953
+     },
+     "thresh": {
+      "low": 0.2634559482336044,
+      "middle": 0.30046015977859497,
+      "high": 0.423580139875412
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 79
+  },
+  "fold_thp1": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-THP1_LPIF_3D/dde49658a51eda3536e6"
+   ],
+   "inputs": [
+    "loop_change_at_start",
+    "zone_change_of_bin",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    30,
+    60,
+    90,
+    120,
+    240,
+    360,
+    1440
+   ],
+   "items": 4164,
+   "items_dev": 2293,
+   "time_points": 7,
+   "already_learnt": false,
+   "dev_median": {
+    "plain": 0.13449924309535888,
+    "frozen": 0.14076773488650657,
+    "plain_now": 0.11543138832617128,
+    "ann": 0.13449924309535888,
+    "lif": 0.13662808415297575,
+    "hh": 0.13449924309535888,
+    "hh2": 0.13443752678071882,
+    "lif4": 0.13699190902244923
+   },
+   "learning_rate": {
+    "ann": 0.03,
+    "lif": 0.03,
+    "hh": 0.003,
+    "hh2": 0.03,
+    "lif4": 0.03
+   },
+   "paper_neuron": "hh",
+   "frozen_design": "hh2",
+   "gate_against": "plain",
+   "fluid_vs": {
+    "sign_p": 1.0,
+    "median_gain": 0.0
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.96728515625,
+     "median_gain": -0.0013738390316416077,
+     "better": false
+    },
+    "ann": {
+     "sign_p": 0.1875,
+     "median_gain": 0.009000860498316332,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.1875,
+     "median_gain": 0.015137394950128655,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 1.0,
+     "median_gain": 0.0,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.11328125,
+     "median_gain": 0.0011427646658183632,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.03125,
+     "median_gain": 0.0260192521708342,
+     "better": true
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.11328125,
+     "median_gain": 0.0013738390316416077,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.2744140625,
+     "median_gain": 0.005140556930761361,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.96875,
+    "median_gain": -0.015137394950128655,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     22,
+     22,
+     30
+    ],
+    "lif": [
+     33,
+     38,
+     26
+    ],
+    "hh": [
+     36,
+     39,
+     18
+    ],
+    "hh2": [
+     27,
+     21,
+     24
+    ],
+    "lif4": [
+     25,
+     25,
+     21
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.009999999776482582,
+      "middle": 0.009999999776482582,
+      "high": 0.009999999776482582
+     },
+     "rates": {
+      "low": 0.001220841147005558,
+      "middle": 0.005230311769992113,
+      "high": 0.008605162799358369
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 0.018716255016624928,
+      "middle": 0.10665973275899887,
+      "high": 0.17085539102554326
+     },
+     "rates": {
+      "low": 0.00214805848663673,
+      "middle": 0.05246240831911564,
+      "high": 0.10193869024515152
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.20000000298023224,
+      "middle": 0.20000000298023224,
+      "high": 0.20000000298023224
+     },
+     "thresh": {
+      "low": 0.30000001192092896,
+      "middle": 0.30000001192092896,
+      "high": 0.30000001192092896
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 76
+  },
+  "fold_a549": {
+   "available": true,
+   "layer_facts": [
+    "LAYER-A549_DEX_3D/2ee671decb55ec3ce934"
+   ],
+   "inputs": [
+    "loop_change_at_start",
+    "zone_change_of_bin",
+    "log10_minutes_since_previous_point"
+   ],
+   "times_min": [
+    60,
+    240,
+    480,
+    720
+   ],
+   "items": 5428,
+   "items_dev": 2987,
+   "time_points": 4,
+   "already_learnt": false,
+   "dev_median": {
+    "plain": 0.010595181764023055,
+    "frozen": 0.015362939017367946,
+    "plain_now": 0.014722558513629443,
+    "ann": 0.003363414883609458,
+    "lif": 0.017978713032163907,
+    "hh": 0.009192032041735384,
+    "hh2": 0.010892150978514882,
+    "lif4": 0.015291976494226325
+   },
+   "learning_rate": {
+    "ann": 0.003,
+    "lif": 0.003,
+    "hh": 0.003,
+    "hh2": 0.003,
+    "lif4": 0.003
+   },
+   "paper_neuron": "hh2",
+   "frozen_design": "hh",
+   "gate_against": "plain",
+   "fluid_vs": {
+    "sign_p": 0.0625,
+    "median_gain": 0.002583733845803668
+   },
+   "on_top_of_plain": {
+    "frozen": {
+     "sign_p": 0.11328125,
+     "median_gain": 0.0009233278685567906,
+     "better": false
+    },
+    "ann": {
+     "sign_p": 0.5,
+     "median_gain": 0.0012178783590880288,
+     "better": false
+    },
+    "lif": {
+     "sign_p": 0.5,
+     "median_gain": 0.007383531268140852,
+     "better": false
+    },
+    "hh": {
+     "sign_p": 0.5,
+     "median_gain": 0.0016446446752643798,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.0625,
+     "median_gain": 0.002583733845803668,
+     "better": false
+    },
+    "lif4": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.005440868597908988,
+     "better": false
+    }
+   },
+   "fluid_vs_frozen": {
+    "hh": {
+     "sign_p": 0.7255859375,
+     "median_gain": -0.0002885789247116001,
+     "better": false
+    },
+    "hh2": {
+     "sign_p": 0.5,
+     "median_gain": 0.0006148908330721181,
+     "better": false
+    }
+   },
+   "fluid_vs_lif": {
+    "sign_p": 0.7255859375,
+    "median_gain": -0.005626830020057394,
+    "better": false
+   },
+   "passes": {
+    "ann": [
+     30,
+     21,
+     74
+    ],
+    "lif": [
+     51,
+     68,
+     99
+    ],
+    "hh": [
+     28,
+     42,
+     26
+    ],
+    "hh2": [
+     28,
+     20,
+     32
+    ],
+    "lif4": [
+     36,
+     41,
+     83
+    ]
+   },
+   "inner_numbers": {
+    "hh": {
+     "dts": {
+      "low": 0.004947089869529009,
+      "middle": 0.009999999776482582,
+      "high": 0.009999999776482582
+     },
+     "rates": {
+      "low": 0.0009791231888812036,
+      "middle": 0.0050602443516254425,
+      "high": 0.00841507771983743
+     }
+    },
+    "hh2": {
+     "dts": {
+      "low": 0.018716255016624928,
+      "middle": 0.10296328365802765,
+      "high": 0.15256636589765551
+     },
+     "rates": {
+      "low": 0.0045413994695991285,
+      "middle": 0.05194682441651821,
+      "high": 0.09360461235046387
+     }
+    },
+    "lif": {
+     "decay": {
+      "low": 0.12570736780762673,
+      "middle": 0.20000000298023224,
+      "high": 0.37421610951423656
+     },
+     "thresh": {
+      "low": 0.26803248524665835,
+      "middle": 0.30000001192092896,
+      "high": 0.34772130548954017
+     }
+    }
+   },
+   "gate": false,
+   "seconds": 50
+  }
+ }
+}
