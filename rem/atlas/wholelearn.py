@@ -51,11 +51,21 @@ a time course)
   `fit` also reports, on DEV (a description, not a claim), what each group of the whole cell adds on its own to the
   before inputs and what is lost when it is left out (plain weights, fast), and what the neurons add on top of the plain
   weights.
+CYCLE 2 -- a stronger safety check for the two lessons closed in the trial (cell_gene_wakes, cell_essential). In cycle 1
+  their planted check found the planted signal (median gain +0.032, +0.042) but on 3 of 5 trial chromosomes only (sign p
+  0.5): about 1 gene in 10 says yes in both, and five chromosomes are too few. Two changes, stated before re-running
+  (`reopen`, ledger note WHOLELEARN-2):
+   (a) the trial uses all 11 DEV chromosomes, as many as the test: blocks are locked on one half of the DEV chromosomes
+       (1, 5, 9, 13, 17, 21) and run on the other (3, 7, 11, 15, 19), then the other way round, and the controls are
+       judged by the gain rule over all 11 (`trial2`);
+   (b) in the planted answer the true answer enters as its rank; for a yes / no answer the ties were broken by gene
+       order -- now every yes gets the same rank and every no the same rank (average ranks).
+  Claims, thresholds and the rest of the loop are those of cycle 1 (NRN-WAKE2-W, NRN-ESS-W; never declared before).
 NOT: one cell line; the whole cell here is what the bank measured (RNA, protein, growth, knockdowns, links, partners,
 rooms) -- no metabolites, no fluxes; the EXAM genes' measurements were used before by other families with other splits
 (the earlier whole-cell test, wholecell.py, used DepMap and the knockdown screen with a hash split of genes).
 
-Run: python3 -I rem/atlas/wholelearn.py tables | fit | trial | lock | declare | test | write | status
+Run: python3 -I rem/atlas/wholelearn.py tables | fit | trial | trial2 | lock | declare | test | write | status | reopen LESSON WHY
 """
 
 from __future__ import annotations
@@ -172,7 +182,8 @@ def fills(les):
 
 def plant(tab, Xa_enh, rng):
     """true answer (ranked, standardised) + the number of enhancer links (standardised) + noise; yes / no answers keep their share of yes."""
-    Y = tab["Y"][:, :, 0].astype(float); r = np.argsort(np.argsort(Y, 0), 0) / max(len(Y) - 1, 1); z = (r - r.mean(0)) / (r.std(0) + 1e-9); e = (Xa_enh - Xa_enh.mean()) / (Xa_enh.std() + 1e-9)
+    from scipy.stats import rankdata
+    Y = tab["Y"][:, :, 0].astype(float); r = rankdata(Y, axis=0); z = (r - r.mean(0)) / (r.std(0) + 1e-9); e = (Xa_enh - Xa_enh.mean()) / (Xa_enh.std() + 1e-9)   # ties share one rank (cycle 2)
     y = z + 1.0 * e[:, None] + rng.normal(0, 0.5, z.shape)
     if tab["task"] == "bin":
         share = float(tab["Y"].mean()); y = (y > np.quantile(y, 1 - share)).astype(float)
@@ -256,7 +267,7 @@ def w_lock(les, chroms, tag):
 
 def w_score(les, chroms, tag):
     """the test: locked blocks are only RUN (numpy); no training code may be loaded here."""
-    t0 = time.time(); rec = json.load(open(os.path.join(CACHE, f"locked_{tag}_{les}.json"))) if tag == "trial" else json.load(open(LOCKJ))["lessons"][les]; B = rec["blocks"]
+    t0 = time.time(); rec = json.load(open(os.path.join(CACHE, f"locked_{tag}_{les}.json"))) if tag.startswith("trial") else json.load(open(LOCKJ))["lessons"][les]; B = rec["blocks"]
     bad = [k for k, b in B.items() if nc.block_sha(b) != rec["shas"][k]]
     if bad:
         raise RuntimeError(f"{les}: locked blocks {bad} no longer match their names")
@@ -267,6 +278,7 @@ def w_score(les, chroms, tag):
     out = dict(lesson=les, asked=LESSONS[les]["ask"], score="AUC" if tb["task"] == "bin" else "Spearman", items_trained_on=rec["items_trained_on"], items_scored=int(len(te)), chromosomes=g["chromosomes"],
                median_whole=g["median"], median_before=g["median_comparison"], sign_p=g["sign_p"], median_gain=g["median_gain"], passed=g["passed"], median={a: med(v) for a, v in sc.items()}, per_chromosome=sc,
                plain_whole_vs_plain_before=d("plain_whole", "plain_before"), neurons_on_top=dict(before=d("before", "plain_before"), whole=d("whole", "plain_whole")),
+               control_scores=dict(shuffled_whole=S("shuffled_whole", tsh), planted_whole=S("planted_whole", tw, Yp), planted_before=S("planted_before", tb, Yp)),
                control_detail=dict(shuffled_added_columns=dict(median_gain=neg["median_gain"], sign_p=neg["sign_p"]), planted_answer=dict(median_gain=pl["median_gain"], sign_p=pl["sign_p"], whole=pl["median"], before=pl["median_comparison"])),
                locked=dict(whole_sha=rec["shas"]["whole"], before_sha=rec["shas"]["before"], all_shas=rec["shas"], trained_on=rec["trained_on"], locked_at=rec["locked_at"], training_library_loaded_in_test="torch" in sys.modules), seconds=round(time.time() - t0))
     if out["locked"]["training_library_loaded_in_test"]:
@@ -293,8 +305,33 @@ def trial():
     json.dump(F, open(FITJ, "w"), indent=1, default=float); print("trial ran inside DEV; outcomes not shown. open:", open_lessons()[0])
 
 
+def reopen(les, why):
+    """a lesson closed in the trial or at the gate may run again only with a stated change of design."""
+    F = json.load(open(FITJ)); L_ = F["lessons"][les]; L_.setdefault("history", []).append(dict(done=L_.pop("done", None), closed=L_.pop("closed", None))); L_.update(gate=True, reopened=why)
+    json.dump(F, open(FITJ, "w"), indent=1, default=float); print(les, "reopened:", why)
+
+
+def trial2():
+    """the stronger trial: locked on one half of the DEV chromosomes, run on the other, both ways; controls judged over all 11 DEV chromosomes."""
+    todo, F = open_lessons()
+    if not todo:
+        print("no open lesson"); return
+    A, B = DEV[::2], DEV[1::2]; pool(w_lock, [(les, A, "trialA") for les in todo] + [(les, B, "trialB") for les in todo])
+    ra = pool(w_score, [(les, B, "trialA") for les in todo]); rb = pool(w_score, [(les, A, "trialB") for les in todo]); out = {}
+    for les in todo:
+        m = lambda k: {**ra[les]["control_scores"].get(k, ra[les]["per_chromosome"].get(k, {})), **rb[les]["control_scores"].get(k, rb[les]["per_chromosome"].get(k, {}))}
+        bef = {**ra[les]["per_chromosome"]["before"], **rb[les]["per_chromosome"]["before"]}
+        neg = chrom_gain(m("shuffled_whole"), bef, DEV); pl = chrom_gain(m("planted_whole"), m("planted_before"), DEV); v = ctl(dict(lesson=les), neg["passed"], pl["passed"])
+        v["control_detail"] = dict(chromosomes=len(bef), shuffled_added_columns=dict(median_gain=neg["median_gain"], sign_p=neg["sign_p"]), planted_answer=dict(median_gain=pl["median_gain"], sign_p=pl["sign_p"]))
+        out[les] = v; print(CID[les], "controls", "ok" if v["controls"]["ok"] else "NOT ok", json.dumps(v["controls"]), json.dumps(v["control_detail"]))
+        F["lessons"][les]["trial2"] = dict(controls=v["controls"], control_detail=v["control_detail"])
+        if not v["controls"]["ok"]:
+            F["lessons"][les].update(gate=False, closed="a control of this lesson failed in the stronger trial (cycle 2)")
+    json.dump(F, open(FITJ, "w"), indent=1, default=float); print("trial ran inside DEV on all 11 chromosomes; outcomes not shown. open:", open_lessons()[0])
+
+
 def lock():
-    todo, F = open_lessons(); res = pool(w_lock, [(les, DEV, "exam") for les in todo]); L = dict(what="blocks locked before the test of the whole-cell lessons: trained on the DEV chromosomes, named by the sha of their numbers; the test only runs them", lessons={})
+    todo, F = open_lessons(); res = pool(w_lock, [(les, DEV, "exam") for les in todo]); L = json.load(open(LOCKJ)) if os.path.exists(LOCKJ) else dict(what="blocks locked before the test of the whole-cell lessons: trained on the DEV chromosomes, named by the sha of their numbers; the test only runs them", lessons={})
     for les in todo:
         L["lessons"][les] = json.load(open(os.path.join(CACHE, f"locked_exam_{les}.json")))
     json.dump(L, open(LOCKJ, "w"), default=float); t = cbb.now()
@@ -374,7 +411,8 @@ def write():
         cl = bank.facts("CLAIM-" + CID[les], "wholelearn_test"); st = "learnt" if les in learnt else next(f for f in failed if f["lesson"] == les)
         facts.append(Fact(f"LESSON-WHOLE-{les}", "whole_lesson", dict(asked=LESSONS[les]["ask"], outcome=st, dev={x: F[les][x] for x in ("dev_median", "whole_vs_before", "each_group_added_alone", "each_group_left_out", "gate")}, network=after if les in learnt else None),
                           t[:10], t, "derived", {"name": "wholelearn:write"}, inputs=tuple(F[les]["layer_facts"]) + ((cl[-1].ref,) if cl else ())))
-    bank.add_many(facts); st = dict(at=t, learnt=learnt, failed=failed, network_before=before, network_after=after, numpy_check=checks); json.dump(st, open(STATE, "w"), indent=1, default=float)
+    bank.add_many(facts); old = json.load(open(STATE)) if os.path.exists(STATE) else dict(cycles=[]); old = old if "cycles" in old else dict(cycles=[dict(old, cycle=1)])
+    old["cycles"].append(dict(cycle=len(old["cycles"]) + 1, at=t, learnt=learnt, failed=failed, network_before=before, network_after=after, numpy_check=checks)); json.dump(old, open(STATE, "w"), indent=1, default=float)
     print(f"\nlearnt: {learnt}\nnot learnt: {[(f['lesson'], f['stage']) for f in failed]}\nnetwork {before} -> {after}\nnumpy check: {json.dumps(checks)}")
 
 
@@ -383,4 +421,4 @@ def status():
 
 
 if __name__ == "__main__":
-    {"tables": lambda: print(json.dumps({k: {x: y for x, y in v.items() if x not in ("layer_facts", "added")} for k, v in tables().items()}, indent=1)), "fit": fit, "trial": trial, "lock": lock, "declare": declare, "test": test, "write": write, "status": status}[sys.argv[1]]()
+    {"tables": lambda: print(json.dumps({k: {x: y for x, y in v.items() if x not in ("layer_facts", "added")} for k, v in tables().items()}, indent=1)), "fit": fit, "trial": trial, "lock": lock, "declare": declare, "test": test, "write": write, "status": status, "trial2": trial2, "reopen": lambda: reopen(sys.argv[2], sys.argv[3])}[sys.argv[1]]()

@@ -190,10 +190,15 @@
     "network": 0.0005108556832694733,
     "elsewhere": 0.0003412969283276279
    },
-   "gate": false,
+   "gate": true,
    "seconds": 31,
-   "closed": "a control of this lesson failed in the trial",
-   "done": "not taken to EXAM (trial on DEV)"
+   "history": [
+    {
+     "done": "not taken to EXAM (trial on DEV)",
+     "closed": "a control of this lesson failed in the trial"
+    }
+   ],
+   "reopened": "cycle 2: stronger trial on all 11 DEV chromosomes (two halves, each run on the other) instead of 5; planted answer for yes/no questions with tied ranks (average ranks) instead of ties broken by gene order"
   },
   "cell_protein": {
    "items": 5181,
@@ -411,10 +416,15 @@
     "network": -0.03044288952139984,
     "elsewhere": 1.1102230246251565e-16
    },
-   "gate": false,
+   "gate": true,
    "seconds": 26,
-   "closed": "a control of this lesson failed in the trial",
-   "done": "not taken to EXAM (trial on DEV)"
+   "history": [
+    {
+     "done": "not taken to EXAM (trial on DEV)",
+     "closed": "a control of this lesson failed in the trial"
+    }
+   ],
+   "reopened": "cycle 2: stronger trial on all 11 DEV chromosomes (two halves, each run on the other) instead of 5; planted answer for yes/no questions with tied ranks (average ranks) instead of ties broken by gene order"
   },
   "cell_ko_influence": {
    "items": 9351,

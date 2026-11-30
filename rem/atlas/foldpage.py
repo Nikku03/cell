@@ -295,7 +295,7 @@ def build(out, g22dir=None):
     wsteps = [
         dict(k="What was added", v="43 facts per gene", t="From 18 datasets in the memory bank: RNA, protein, whether the cell needs the gene, what a knockdown does, enhancer links, partners and machines, where in the cell the protein sits."),
         dict(k="Final test", v=f"{sum(v(WT[c]) == 'PASS' for _, c, _, _ in wq)} of 4 better", t="On genes of held-out chromosomes, with weights frozen before the test. Two more questions wait for a stronger safety check."),
-        dict(k="What did the work", v="The data, not the neurons", t=f"On top of the brain's plain weights the neurons added almost nothing here. The network is now {WS['network_after']}."),
+        dict(k="What did the work", v="The data, not the neurons", t=f"On top of the brain's plain weights the neurons added almost nothing here. The network is now {(WS['cycles'][-1] if 'cycles' in WS else WS)['network_after']}."),
     ]
     charts7 = [dict(title=q, fmt="num", max=1, items=[dict(label="What it saw before", v=WT[c]["median_before"], alt=True), dict(label="With the whole cell", v=WT[c]["median_whole"])],
                     note=f"{m} on held-out chromosomes (1 = perfect{', 0.5 = guessing' if m == 'AUC' else ', 0 = no relation'}). Before: " + {"cell_gene_on": "the gene's start on the DNA.", "cell_rna_time": "how strongly the gene is read at each time point."}.get(les, "the gene's start on the DNA and its RNA level.")) for les, c, q, m in wq]
