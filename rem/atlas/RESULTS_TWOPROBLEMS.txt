@@ -7166,3 +7166,38 @@ NEUROLEARN: the hybrid -- the brain's weights plus the neurons of He et al. 2024
    SEAL: the two blocks already in the network now carry their lock names (aa12af4968ab29a1, 1b945c3f18523111).
    IN SIMPLE: weights are now free to change while the brain learns and frozen before any test, and a test cannot
    quietly retrain or alter them. Letting more numbers move did not make the brain learn anything new this time.
+
+
+WHOLELEARN: the brain learns from the whole cell, not only from the DNA   (genewhole.py, wholelearn.py; 2026-11-30)
+  Asked by the user: "how about you also add the other cell data we have about the whole cell, and also let brain work
+  and learn on it. and then test".
+  THE DATA: genewhole.py puts the K562 cell into the bank gene by gene (layer GENEWHOLE_K562, 19,989 genes, 43 columns
+    from 18 bank layers) in seven groups: gene body; RNA (level, a second measurement, share in the nucleus, how much
+    is being read against how much is made); protein (two proteomics sets); function (does the cell need it, how many
+    genes change when it is knocked down, how often it changes when others are); switches (enhancer links, TFs that
+    regulate it); network (complexes, pathways, partners, paralogs, rooms of the cell); elsewhere (start open in
+    other cells, cell-cycle protein).
+  THE TEST: six questions the bank can both pose and answer; for each, the same block (plain weights + 16 paper
+    neurons, fluid until learnt, locked for the test) is trained on what the brain saw before and on that plus the
+    whole cell; a question never sees its own answer. DEV = genes on odd chromosomes, EXAM = even.
+                                  before -> with the whole cell       on EXAM (locked, run once)
+    is a gene on?                 AUC 0.862 -> 0.924                  NRN-ON2-W   PASS (11 of 11 chromosomes)
+    how much protein?             Spearman 0.458 -> 0.544             NRN-PROT-W  PASS (10 of 11)
+    how much does a knockdown     Spearman 0.258 -> 0.374             NRN-KOI-W   PASS (11 of 11)
+      change the cell?
+    RNA over time after PMA       Spearman 0.604 -> 0.690             NRN-RNAT2-W PASS (11 of 11)
+    does a sleeping gene wake?    DEV 0.693 -> 0.730                  closed in the trial (planted check: 3 of 5)
+    does the cell need the gene?  DEV 0.851 -> 0.895                  closed in the trial (planted check: 3 of 5)
+    Controls held in all four tested (whole-cell columns shuffled: no gain; planted signal: found).
+  WHAT CARRIES IT (DEV, each group added alone): gene on -- enhancer links (+0.026) and partners / complexes (+0.025);
+    protein -- a second RNA measurement and the nuclear share (+0.080); knockdown influence -- network (+0.123: genes
+    in machines and with many partners shake the cell most) and protein level (+0.059); RNA over time -- gene length
+    (+0.040: long genes take longer), enhancer links (+0.028), the gene's start (+0.024); essential -- complexes (+0.039).
+    The neurons add nothing on top of the plain weights here (0.000 to +0.007): the gain is the data, not the neurons.
+  THE NETWORK: NN-C5AFF4C7F874 -> NN-B9A4D0CD9D9B, four new locked blocks (neuro.cell_gene_on, cell_protein,
+    cell_ko_influence, cell_rna_time); the brain's own copy reproduces the EXAM scores exactly.
+  CAVEATS: gene on may see a trace of its answer through the enhancer-link map (it weighs co-activity across ~200
+    ENCODE samples, K562 among them). One cell line. The EXAM genes' measurements were used before by other families
+    with other splits. Two questions wait: their planted check needs more than five chromosomes in the trial.
+  IN SIMPLE: giving the brain the rest of the cell (proteins, partners, machines, knockdown effects, enhancer links)
+  made it better at four of four questions on genes it had never seen. The new data did the work; the neurons did not.
