@@ -61,5 +61,41 @@
   "fluid_vs_ridge_whole": -1.513877190273405e-09,
   "gate": true
  },
- "seconds": 20
+ "seconds": 20,
+ "trial": {
+  "NRN-CELLF-G": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.002473331827094527,
+     "sign_p": 0.88671875
+    },
+    "planted": {
+     "median_gain": 0.18481908338726127,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-CELLF-P": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -8.183923505794555e-05,
+     "sign_p": 0.7255859375
+    },
+    "planted": {
+     "median_gain": 0.1931837996558472,
+     "sign_p": 0.00048828125
+    }
+   }
+  }
+ }
 }
