@@ -220,7 +220,7 @@ def card(n, left_out=LEFT_OUT):
     nb = n.neuron_blocks(); L = [f"{n.entity}   " + ("hybrid network: weights written by hand, blocks learnt by the loop, and blocks of trained neurons" if nb else "planted network (weights written by hand, never trained)") + ": how a chromosome folds, and the marks above it", ""]
     for b in n.blocks:
         if "neuro" in b:
-            L.append(f"  {b['name'] + ' **':28s} {len(b['neuro']['members'])} nets x {b['neuro']['members'][0]['H']} neurons, {len(b['neuro']['inputs'])} inputs, {len(b['values'])} numbers")
+            L.append(f"  {b['name'] + ' **':28s} plain weights + {len(b['neuro']['members'])} nets x {b['neuro']['members'][0]['H']} neurons ({b['neuro']['version']}), {len(b['neuro']['inputs'])} inputs, {len(b['values'])} numbers")
         else:
             L.append(f"  {b['name'] + (' *' if b.get('learnt') else ''):28s} " + ", ".join(f"{k} {v:.4g}" for k, v in zip(b["names"], b["values"]))[:150])
         L.append(f"  {'':28s} from {', '.join(b['claims'])}")
@@ -247,7 +247,7 @@ def build():
             if f:
                 out.append(f[-1].ref)
         return tuple(out)
-    facts = [subj] + [Fact(n.entity, "weights/" + b["name"], dict(names=b["names"], values=b["values"], how=b["how"], claims=b["claims"], **({"neuro": {k: v for k, v in b["neuro"].items() if k not in ("members", "x_mean", "x_sd", "y_mean", "y_sd")}} if "neuro" in b else {})), t[:10], t, "derived", {"name": "foldbrain:write", "commit": commit},
+    facts = [subj] + [Fact(n.entity, "weights/" + b["name"], dict(names=b["names"], values=b["values"], how=b["how"], claims=b["claims"], **({"neuro": {k: v for k, v in b["neuro"].items() if k not in ("members", "plain", "x_mean", "x_sd", "y_sd")}} if "neuro" in b else {})), t[:10], t, "derived", {"name": "foldbrain:write", "commit": commit},
                            inputs=refs(b["claims"]) + (subj.ref,)) for b in B]
     k = bank.add_many(facts); print(card(n)); print(f"\n{k} facts written to the brain's bank as {n.entity}; weights in {os.path.relpath(WJSON, R())}")
 

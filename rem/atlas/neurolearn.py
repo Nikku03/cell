@@ -8,11 +8,17 @@ BEST OF BOTH
   from the brain    the memory bank (every dataset is a LAYER fact with a checksum; what is learnt is written back as
                     facts that cite what they were learnt from), the network as an entity named by its weights
                     (NN-<sha>), and the rule that a weight changes only through evidence (foldlearn.py).
-  from the paper    the neuron with an inner state (neurocell.py: `hh`, re-written from the authors' code), trained
-                    as in the paper, and the paper's comparison: H such neurons against H simple neurons (`lif`) and
-                    against 4 x H simple neurons (`lif4`).
-THE HYBRID BLOCK: bank inputs -> weights -> H = 16 paper neurons -> weights -> answer. It can stand where the brain has
-a plain weighted sum today. Three nets with different random starts answer together (mean).
+  from the paper    the neuron with an inner state (neurocell.py, re-written from the authors' code: `hh` as in the
+                    paper's image-task networks, `hh2` as in its control-task networks), trained as in the paper, and
+                    the paper's comparison: H such neurons against H simple neurons (`lif`) and against 4 x H simple
+                    neurons (`lif4`).
+THE HYBRID BLOCK: the brain's plain weighted sum of the bank's inputs, PLUS a layer of H = 16 paper neurons that learns
+what the plain sum misses (trained on top of the plain answer; three nets with different random starts, mean). The
+brain's weights stay; the neurons are added. Which of the paper's two versions a lesson uses is picked on DEV.
+DESIGN 1 (tried first, DEV only, nothing declared; outputs/foldbrain/neuro_fit_design1.json): the 16 neurons REPLACED
+the plain weights (hh only). On DEV that beat the plain weights in 1 of 10 lessons (copy_timing) and was worse on the
+gene time courses (0.54 against 0.61, 0.58 against 0.63): a neuron that never forgets cannot follow a changing signal.
+Design 2 above is what is fitted, declared and tested.
 
 CONNECTED TO THE MEMORY BANK: a LESSON is a question the bank can pose AND answer: inputs and the true answer are both
 read from the bank's layers (through cellbrain_bank.layer, which refuses a file whose checksum changed). The learner
@@ -22,7 +28,7 @@ the claim records, a record per lesson, and the weights of every block that earn
 THE LOOP (the house rules of foldlearn.py; DEV = odd autosomes, EXAM = even autosomes)
   1 fit      on DEV only. Two halves of the DEV chromosomes cross-check each other; every unit type is trained on one
              half and scored on the other (learning rate picked on a validation part of the first half, then frozen).
-  2 gate     the hybrid block must be BETTER than the brain's plain weights on DEV (gain rule below); otherwise the
+  2 gate     the hybrid block (the better of hh / hh2 on DEV) must be BETTER than the plain weights alone on DEV (gain rule below); otherwise the
              lesson stops here, the brain keeps its plain weights, and EXAM is not touched for it.
   3 trial    the lesson's test is run inside DEV with outcomes hidden: its two safety checks must behave.
   4 declare  the claims go into the ledger with the DEV record and the code sha; committed by the loop.
@@ -53,22 +59,24 @@ LESSONS (what is asked / what is given; all read from the bank)
   `plain_now` (no memory) is reported next to it.
 
 CLAIMS (one per lesson that passes the gate; two on the paper's statement)
-   NRN-<L>-A  THE HYBRID BLOCK ANSWERS LESSON <L> BETTER THAN THE BRAIN'S PLAIN WEIGHTS. PASS: gain rule on
-              score(hh) - score(plain) over the 11 EXAM chromosomes.
+   NRN-<L>-A  THE HYBRID BLOCK (PLAIN WEIGHTS + NEURONS) ANSWERS LESSON <L> BETTER THAN THE PLAIN WEIGHTS ALONE. PASS: gain
+              rule on score(hybrid) - score(plain) over the 11 EXAM chromosomes.
               Controls: with the answers shuffled among the items of each chromosome (both nets re-trained) the claim
               must not pass; with a planted answer that no weighted sum can give (static: the product of the first two
               inputs; time course: the size of the running sum of the first input; noise added) it must pass.
-   NRN-P1     AT THE SAME SIZE THE PAPER'S NEURON BEATS THE SIMPLE NEURON. PASS: hh is BETTER than lif (gain rule over
+   (in P1 and P2 every unit type sits on top of the same plain weights; 'the paper's neuron' is the version the
+   lesson's hybrid block uses)
+   NRN-P1     AT THE SAME SIZE THE PAPER'S NEURON BEATS THE SIMPLE NEURON. PASS: it is BETTER than lif (gain rule over
               the EXAM chromosomes) in more than half of the lessons taken to EXAM (at least 3 lessons).
-              Controls: hh against hh with other random starts must not pass by the same count; on the planted
-              memory answer (rna_k562 inputs, DEV chromosomes only) hh must be BETTER than lif.
-   NRN-P2     ONE OF THE PAPER'S NEURONS DOES THE WORK OF FOUR SIMPLE ONES. PASS: hh (16 units) is not worse than lif4
-              (64 units) -- median over the EXAM chromosomes of score(hh) - score(lif4) >= -0.01 -- in more than half
+              Controls: the paper's neuron against itself with other random starts must not pass by the same count; on
+              the planted memory answer (rna_k562 inputs, DEV chromosomes only) hh must be BETTER than lif.
+   NRN-P2     ONE OF THE PAPER'S NEURONS DOES THE WORK OF FOUR SIMPLE ONES. PASS: 16 of them are not worse than lif4
+              (64 units) -- median over the EXAM chromosomes of score(paper's) - score(lif4) >= -0.01 -- in more than half
               of the lessons taken to EXAM (at least 3). Reported with it: in how many lessons size matters at all
               (lif4 BETTER than lif).
               Controls: on the planted product answer (gene_on inputs, DEV only) the plain weights must NOT count as
-              'not worse' than lif4 (the check can tell a weaker unit); hh against hh with other random starts must
-              count as 'not worse' by the same count.
+              'not worse' than lif4 (the check can tell a weaker unit); the paper's neuron against itself with other
+              random starts must count as 'not worse' by the same count.
    NRN-P1 and NRN-P2 write no weights; they are judged by their rule and controls and stay out of the
    Benjamini-Hochberg family, which is the A claims.
 NOT: the full Hodgkin-Huxley neuron with voltage-dependent gates is not used (the paper's learning networks do not use
@@ -111,8 +119,9 @@ CACHE = os.path.join(cbb.HOME, "neuro")              # lesson tables and candida
 DEV, EXAM, AUTO = et.DEV, et.EXAM, et.AUTO
 SEED = 20261210
 H, BIG, SEEDS, TWIN, CAP, WORKERS = 16, 64, (0, 1, 2), (3, 4, 5), 8000, 4
-KIND = {"ann": ("ann", H), "lif": ("lif", H), "hh": ("hh", H), "lif4": ("lif", BIG)}
-ARMS = ("plain", "ann", "lif", "hh", "lif4")
+KIND = {"ann": ("ann", H), "lif": ("lif", H), "hh": ("hh", H), "hh2": ("hh2", H), "lif4": ("lif", BIG)}
+ARMS = ("plain", "ann", "lif", "hh", "hh2", "lif4")          # every neural arm sits on top of the plain weights
+PAPER = ("hh", "hh2")
 G7 = "seven tracks at the gene's start (open, methylation, CpG count, methylation x CpGs, share under H3K27me3, share under H3K9me3) and the zone value of its bin"
 B7 = "six histone marks and methylation"
 LESSONS = {
@@ -135,14 +144,15 @@ LESSONS = {
 }
 CID = {les: f"NRN-{L['code']}-A" for les, L in LESSONS.items()}
 LAYERS = sorted({n for L in LESSONS.values() for n in L["layers"]})
-TEXT_A = ("THE HYBRID BLOCK (16 neurons of He et al. 2024 between the bank's inputs and the answer) ANSWERS LESSON {les} BETTER THAN THE BRAIN'S PLAIN WEIGHTS. Asked: {ask} Given: {given}. "
-          "Trained on the DEV chromosomes. PASS: gain rule (one-sided sign test p < 0.05 and median gain >= +0.01) on score(hh) - score(plain) over the 11 EXAM chromosomes; score = {metric}. "
+TEXT_A = ("THE HYBRID BLOCK (the brain's plain weighted sum + 16 neurons of He et al. 2024, version {ver}, trained on top of it) ANSWERS LESSON {les} BETTER THAN THE PLAIN WEIGHTS ALONE. Asked: {ask} Given: {given}. "
+          "Trained on the DEV chromosomes. PASS: gain rule (one-sided sign test p < 0.05 and median gain >= +0.01) on score(hybrid) - score(plain) over the 11 EXAM chromosomes; score = {metric}. "
           "Controls: answers shuffled among the items of each chromosome (both re-trained) must not pass; a planted answer no weighted sum can give ({plant}; noise added) must pass.")
-TEXT_P = {"NRN-P1": "AT THE SAME SIZE THE PAPER'S NEURON BEATS THE SIMPLE NEURON. PASS: hh (16 units) is BETTER than lif (16 units) by the gain rule over the EXAM chromosomes in more than half of the lessons taken to EXAM "
-                    "(at least 3 lessons). Controls: hh against hh with other random starts must not pass by the same count; on the planted memory answer (rna_k562 inputs, DEV chromosomes only) hh must be BETTER than lif.",
-          "NRN-P2": "ONE OF THE PAPER'S NEURONS DOES THE WORK OF FOUR SIMPLE ONES. PASS: hh (16 units) is not worse than lif4 (64 units): median over the EXAM chromosomes of score(hh) - score(lif4) >= -0.01, in more than half of "
+TEXT_P = {"NRN-P1": "AT THE SAME SIZE THE PAPER'S NEURON BEATS THE SIMPLE NEURON (every unit type on top of the same plain weights; the paper's neuron = the version the lesson's hybrid block uses). PASS: 16 of them are BETTER than "
+                    "lif (16 units) by the gain rule over the EXAM chromosomes in more than half of the lessons taken to EXAM (at least 3 lessons). Controls: the paper's neuron against itself with other random starts must not pass by "
+                    "the same count; on the planted memory answer (rna_k562 inputs, DEV chromosomes only) hh must be BETTER than lif.",
+          "NRN-P2": "ONE OF THE PAPER'S NEURONS DOES THE WORK OF FOUR SIMPLE ONES. PASS: 16 of them are not worse than lif4 (64 units): median over the EXAM chromosomes of score(paper's) - score(lif4) >= -0.01, in more than half of "
                     "the lessons taken to EXAM (at least 3). Reported: in how many lessons lif4 is BETTER than lif. Controls: on the planted product answer (gene_on inputs, DEV only) the plain weights must NOT count as 'not worse' "
-                    "than lif4; hh against hh with other random starts must count as 'not worse' by the same count."}
+                    "than lif4; the paper's neuron against itself with other random starts must count as 'not worse' by the same count."}
 
 
 def code_sha():
@@ -252,33 +262,31 @@ def scale(tab, tr, Y):
     X = tab["X"][tr]; mu = X.mean((0, 1)); sd = X.std((0, 1)) + 1e-6; reg = tab["task"] == "reg"; return mu, sd, (float(Y[tr].mean()) if reg else 0.0), (float(Y[tr].std() + 1e-6) if reg else 1.0)
 
 
-def lag(Z):
-    """the plain model's hand-made memory: inputs now, at the previous time point, and their running mean."""
-    prev = np.concatenate([np.zeros_like(Z[:, :1]), Z[:, :-1]], 1); cm = np.cumsum(Z, 1) / np.arange(1, Z.shape[1] + 1)[None, :, None]; return np.concatenate([Z, prev, cm], 2)
-
-
 def plain(tab, tr, te, Y, now=False):
+    """the brain's plain weights on the lesson: answers for the rows te and tr, and the weights (for a time course: with the hand-made memory)."""
     from sklearn.linear_model import LogisticRegression, Ridge
-    mu, sd, _, _ = scale(tab, tr, Y); Ztr, Zte = (tab["X"][tr] - mu) / sd, (tab["X"][te] - mu) / sd; T = Ztr.shape[1]; binary = tab["task"] == "bin"; out = np.zeros((len(te), T, 1))
-    mk = (lambda: LogisticRegression(max_iter=500)) if binary else (lambda: Ridge(alpha=1.0)); pr = lambda f, A: f.decision_function(A) if binary else f.predict(A)
+    mu, sd, _, _ = scale(tab, tr, Y); Ztr, Zte = (tab["X"][tr] - mu) / sd, (tab["X"][te] - mu) / sd; T = Ztr.shape[1]; binary = tab["task"] == "bin"; out, ins = np.zeros((len(te), T, 1)), np.zeros((len(tr), T, 1))
+    mk = (lambda: LogisticRegression(max_iter=500)) if binary else (lambda: Ridge(alpha=1.0)); pr = lambda f, A: f.decision_function(A) if binary else f.predict(A); co, ic = [], []
     if tab["time"] and not now:
-        Ltr, Lte = lag(Ztr), lag(Zte)
+        Ltr, Lte = nc.lag(Ztr), nc.lag(Zte)
         for t in range(T):
-            out[:, t, 0] = pr(mk().fit(Ltr[:, t], Y[tr][:, t, 0]), Lte[:, t])
+            f = mk().fit(Ltr[:, t], Y[tr][:, t, 0]); out[:, t, 0] = pr(f, Lte[:, t]); ins[:, t, 0] = pr(f, Ltr[:, t]); co.append(np.ravel(f.coef_).tolist()); ic.append(float(np.ravel(f.intercept_)[0]))
     else:
-        f = mk().fit(Ztr.reshape(-1, Ztr.shape[2]), Y[tr].reshape(-1)); out[:, :, 0] = pr(f, Zte.reshape(-1, Zte.shape[2])).reshape(len(te), T)
-    return out
+        f = mk().fit(Ztr.reshape(-1, Ztr.shape[2]), Y[tr].reshape(-1)); out[:, :, 0] = pr(f, Zte.reshape(-1, Zte.shape[2])).reshape(len(te), T); ins[:, :, 0] = pr(f, Ztr.reshape(-1, Ztr.shape[2])).reshape(len(tr), T)
+        co, ic = [np.ravel(f.coef_).tolist()], [float(np.ravel(f.intercept_)[0])]
+    return out, ins, dict(lag=bool(tab["time"] and not now), coef=co, intercept=ic)
 
 
-def neural(tab, tr, te, Y, arm, lr=None, seeds=SEEDS, keep=False):
+def neural(tab, tr, te, Y, arm, base, lr=None, seeds=SEEDS, keep=False):
+    """a layer of units trained ON TOP of the plain answer `base` = (answers for te, answers for tr, weights): returns plain + what the layer adds."""
     kind, h = KIND[arm]; mu, sd, ym, ys = scale(tab, tr, Y); Ztr = ((tab["X"][tr] - mu) / sd).astype(np.float32); Yt = ((Y[tr] - ym) / ys).astype(np.float32); Zte = ((tab["X"][te] - mu) / sd).astype(np.float32)
-    K = nc.K_TIME if tab["time"] else nc.K_STATIC; go = lambda s, l: nc.train(kind, h, Ztr, Yt, tab["task"], s, l, K)
+    Bt = ((base[1] - ym) / ys).astype(np.float32); K = nc.K_TIME if tab["time"] else nc.K_STATIC; go = lambda s, l: nc.train(kind, h, Ztr, Yt, tab["task"], s, l, K, Bt)
     if lr is None:
         tries = {l: go(seeds[0], l) for l in nc.LRS}; lr = min(tries, key=lambda l: tries[l][1]); nets = [tries[lr][0]]
     else:
         nets = [go(seeds[0], lr)[0]]
-    nets += [go(s, lr)[0] for s in seeds[1:]]; pred = np.mean([nc.predict(n, Zte) for n in nets], 0) * ys + ym
-    return pred, lr, (dict(members=[nc.export(n) for n in nets], x_mean=mu.tolist(), x_sd=sd.tolist(), y_mean=ym, y_sd=ys) if keep else None)
+    nets += [go(s, lr)[0] for s in seeds[1:]]; pred = base[0] + np.mean([nc.predict(n, Zte) for n in nets], 0) * ys
+    return pred, lr, (dict(plain=base[2], members=[nc.export(n) for n in nets], x_mean=mu.tolist(), x_sd=sd.tolist(), y_sd=ys, version=arm) if keep else None)
 
 
 def score(tab, te, pred, Y, chroms):
@@ -290,15 +298,13 @@ def score(tab, te, pred, Y, chroms):
 
 
 def run(tab, tr, te, Y, chroms, lrs=None, arms=ARMS, keep=()):
-    """train every unit type on rows tr, score on rows te: {arm: {chromosome: score}}, learning rates, kept blocks."""
-    sc, lrs, blocks = {}, dict(lrs or {}), {}
+    """the plain weights, and every unit type on top of them, trained on rows tr and scored on rows te: {arm: {chromosome: score}}, learning rates, kept blocks."""
+    base = plain(tab, tr, te, Y); sc, lrs, blocks = {"plain": score(tab, te, base[0], Y, chroms)}, dict(lrs or {}), {}
+    if tab["time"]:
+        sc["plain_now"] = score(tab, te, plain(tab, tr, te, Y, now=True)[0], Y, chroms)
     for a in arms:
-        if a == "plain":
-            sc[a] = score(tab, te, plain(tab, tr, te, Y), Y, chroms)
-            if tab["time"]:
-                sc["plain_now"] = score(tab, te, plain(tab, tr, te, Y, now=True), Y, chroms)
-        else:
-            p, lrs[a], b = neural(tab, tr, te, Y, a, lrs.get(a), keep=a in keep); sc[a] = score(tab, te, p, Y, chroms)
+        if a != "plain":
+            p, lrs[a], b = neural(tab, tr, te, Y, a, base, lrs.get(a), keep=a in keep); sc[a] = score(tab, te, p, Y, chroms)
             if b:
                 blocks[a] = b
     return sc, lrs, blocks
@@ -338,9 +344,9 @@ def w_fit(les):
         s, lrs, _ = run(tab, cap(rows(tab, tr_c), SEED), rows(tab, te_c), tab["Y"], te_c, lrs)
         for a, v in s.items():
             sc.setdefault(a, {}).update(v)
-    g = chrom_gain(sc["hh"], sc["plain"], DEV)
-    return les, dict(items_dev=int(len(rows(tab, DEV))), dev_median={a: med(v) for a, v in sc.items()}, learning_rate=lrs, hh_vs_plain=dict(sign_p=g["sign_p"], median_gain=g["median_gain"]),
-                     hh_vs_lif=chrom_gain(sc["hh"], sc["lif"], DEV)["median_gain"], hh_minus_lif4=diff(sc["hh"], sc["lif4"], DEV), hh_minus_ann=diff(sc["hh"], sc["ann"], DEV), gate=bool(g["passed"]), seconds=round(time.time() - t0))
+    hyb = max(PAPER, key=lambda a: med(sc[a])); g = chrom_gain(sc[hyb], sc["plain"], DEV); d = lambda a, b: dict(sign_p=(x := chrom_gain(sc[a], sc[b], DEV))["sign_p"], median_gain=x["median_gain"], better=x["passed"])
+    return les, dict(items_dev=int(len(rows(tab, DEV))), dev_median={a: med(v) for a, v in sc.items()}, learning_rate=lrs, paper_neuron=hyb, hybrid_vs_plain=dict(sign_p=g["sign_p"], median_gain=g["median_gain"]),
+                     on_top_of_plain={a: d(a, "plain") for a in ARMS[1:]}, hybrid_vs_lif=d(hyb, "lif"), hybrid_minus_lif4=diff(sc[hyb], sc["lif4"], DEV), hybrid_minus_ann=diff(sc[hyb], sc["ann"], DEV), gate=bool(g["passed"]), seconds=round(time.time() - t0))
 
 
 def w_gates():
@@ -360,7 +366,8 @@ def fit():
     todo = [les for les in todo if not old.get(les, {}).get("done")]; res = pool(w_fit, [(les,) for les in todo])
     with cf.ProcessPoolExecutor(1) as ex:
         gates = ex.submit(w_gates).result()
-    F = dict(fitted_on="DEV (odd autosomes); two halves cross-check each other", seed=SEED, units=dict(hh=H, lif=H, lif4=BIG, ann=H, nets_per_block=len(SEEDS)), paper_gates=gates, lessons=dict(old))
+    F = dict(fitted_on="DEV (odd autosomes); two halves cross-check each other", design="2: the neurons are added on top of the plain weights", seed=SEED, units=dict(hh=H, hh2=H, lif=H, lif4=BIG, ann=H, nets_per_block=len(SEEDS)),
+             paper_gates=gates, lessons=dict(old))
     for les in LESSONS:
         if les in res:
             F["lessons"][les] = dict(av[les], **res[les])
@@ -374,20 +381,22 @@ def open_lessons():
 
 
 # ---------------------------------------------------------------- steps 3 + 5: trial / confirm
-def w_eval(les, dev, exam, lrs, tag):
+def w_eval(les, dev, exam, lrs, hyb, tag):
     _threads(); t0 = time.time(); tab = load_tab(les); rng = np.random.default_rng(SEED + zlib.crc32(les.encode())); tr, te, Y = cap(rows(tab, dev), SEED), rows(tab, exam), tab["Y"]
-    sc, _, blocks = run(tab, tr, te, Y, exam, lrs, keep=("hh",)); g = chrom_gain(sc["hh"], sc["plain"], exam); one = lambda Yx, arm, seeds=SEEDS: score(tab, te, neural(tab, tr, te, Yx, arm, lrs[arm], seeds)[0], Yx, exam)
-    tw = one(Y, "hh", TWIN); Yp, Ys = permute(tab, rng), plant(tab, rng)
-    neg = chrom_gain(one(Yp, "hh"), score(tab, te, plain(tab, tr, te, Yp), Yp, exam), exam); pl = chrom_gain(one(Ys, "hh"), score(tab, te, plain(tab, tr, te, Ys), Ys, exam), exam)
-    vl, v4 = chrom_gain(sc["hh"], sc["lif"], exam), chrom_gain(sc["lif4"], sc["lif"], exam)
-    out = dict(lesson=les, asked=tab["ask"], given=tab["given"], score="AUC" if tab["task"] == "bin" else "Spearman", items_trained_on=int(len(tr)), items_scored=int(len(te)), chromosomes=g["chromosomes"],
+    sc, _, blocks = run(tab, tr, te, Y, exam, lrs, keep=(hyb,)); g = chrom_gain(sc[hyb], sc["plain"], exam)
+
+    def pair(Yx, seeds=SEEDS):                              # plain weights and the hybrid block, both trained on the answers Yx
+        base = plain(tab, tr, te, Yx); return score(tab, te, neural(tab, tr, te, Yx, hyb, base, lrs[hyb], seeds)[0], Yx, exam), score(tab, te, base[0], Yx, exam)
+    tw = pair(Y, TWIN)[0]; neg = chrom_gain(*pair(permute(tab, rng)), exam); pl = chrom_gain(*pair(plant(tab, rng)), exam); vl, v4 = chrom_gain(sc[hyb], sc["lif"], exam), chrom_gain(sc["lif4"], sc["lif"], exam)
+    out = dict(lesson=les, asked=tab["ask"], given=tab["given"], score="AUC" if tab["task"] == "bin" else "Spearman", paper_neuron=hyb, items_trained_on=int(len(tr)), items_scored=int(len(te)), chromosomes=g["chromosomes"],
                median_hybrid=g["median"], median_plain=g["median_comparison"], sign_p=g["sign_p"], median_gain=g["median_gain"], passed=g["passed"], median={a: med(v) for a, v in sc.items()}, per_chromosome=sc,
-               hh_vs_lif=dict(sign_p=vl["sign_p"], median_gain=vl["median_gain"], better=vl["passed"]), lif4_vs_lif=dict(sign_p=v4["sign_p"], median_gain=v4["median_gain"], better=v4["passed"]),
-               hh_minus_lif4=diff(sc["hh"], sc["lif4"], exam), hh_minus_ann=diff(sc["hh"], sc["ann"], exam),
-               twin=dict(better_either_way=bool(chrom_gain(tw, sc["hh"], exam)["passed"] or chrom_gain(sc["hh"], tw, exam)["passed"]), median_difference=diff(tw, sc["hh"], exam)),
+               on_top_of_plain={a: dict(sign_p=(x := chrom_gain(sc[a], sc["plain"], exam))["sign_p"], median_gain=x["median_gain"], better=x["passed"]) for a in ARMS[1:]},
+               hybrid_vs_lif=dict(sign_p=vl["sign_p"], median_gain=vl["median_gain"], better=vl["passed"]), lif4_vs_lif=dict(sign_p=v4["sign_p"], median_gain=v4["median_gain"], better=v4["passed"]),
+               hybrid_minus_lif4=diff(sc[hyb], sc["lif4"], exam), hybrid_minus_ann=diff(sc[hyb], sc["ann"], exam),
+               twin=dict(better_either_way=bool(chrom_gain(tw, sc[hyb], exam)["passed"] or chrom_gain(sc[hyb], tw, exam)["passed"]), median_difference=diff(tw, sc[hyb], exam)),
                control_detail=dict(shuffled_answers=dict(median_gain=neg["median_gain"], sign_p=neg["sign_p"]), planted_answer=dict(median_gain=pl["median_gain"], sign_p=pl["sign_p"], hybrid=pl["median"], plain=pl["median_comparison"])),
                learning_rate=lrs, seconds=round(time.time() - t0))
-    json.dump(dict(blocks["hh"], lesson=les, inputs=json.load(open(os.path.join(CACHE, "tables.json")))[les]["inputs"], K=nc.K_TIME if tab["time"] else nc.K_STATIC, task=tab["task"], time=tab["time"]),
+    json.dump(dict(blocks[hyb], lesson=les, inputs=json.load(open(os.path.join(CACHE, "tables.json")))[les]["inputs"], K=nc.K_TIME if tab["time"] else nc.K_STATIC, task=tab["task"], time=tab["time"]),
               open(os.path.join(CACHE, f"block_{les}_{tag}.json"), "w"))
     return les, ctl(out, neg["passed"], pl["passed"])
 
@@ -395,18 +404,18 @@ def w_eval(les, dev, exam, lrs, tag):
 def w_global(_name):
     """controls of the two claims on the paper's statement; planted answers on DEV chromosomes only."""
     _threads(); a, b = DEV[:6], DEV[6:]; rng = np.random.default_rng(SEED + 7); out = {}
-    tab = load_tab("rna_k562"); Ys = plant(tab, rng); tr, te = cap(rows(tab, a), SEED), rows(tab, b); s = {arm: score(tab, te, neural(tab, tr, te, Ys, arm)[0], Ys, b) for arm in ("hh", "lif")}; g = chrom_gain(s["hh"], s["lif"], b)
-    out["memory_plant"] = dict(hh=g["median"], lif=g["median_comparison"], sign_p=g["sign_p"], hh_better=g["passed"])
-    tab = load_tab("gene_on"); Ys = plant(tab, rng); tr, te = cap(rows(tab, a), SEED), rows(tab, b); p = score(tab, te, plain(tab, tr, te, Ys), Ys, b); l4 = score(tab, te, neural(tab, tr, te, Ys, "lif4")[0], Ys, b)
+    tab = load_tab("rna_k562"); Ys = plant(tab, rng); tr, te = cap(rows(tab, a), SEED), rows(tab, b); base = plain(tab, tr, te, Ys); s = {arm: score(tab, te, neural(tab, tr, te, Ys, arm, base)[0], Ys, b) for arm in ("hh", "lif")}
+    g = chrom_gain(s["hh"], s["lif"], b); out["memory_plant"] = dict(hh=g["median"], lif=g["median_comparison"], plain=med(score(tab, te, base[0], Ys, b)), sign_p=g["sign_p"], hh_better=g["passed"])
+    tab = load_tab("gene_on"); Ys = plant(tab, rng); tr, te = cap(rows(tab, a), SEED), rows(tab, b); base = plain(tab, tr, te, Ys); p = score(tab, te, base[0], Ys, b); l4 = score(tab, te, neural(tab, tr, te, Ys, "lif4", base)[0], Ys, b)
     out["product_plant"] = dict(plain=med(p), lif4=med(l4), plain_minus_lif4=diff(p, l4, b), plain_counts_as_not_worse=bool(diff(p, l4, b) >= -0.01)); return "paper", out
 
 
 def paper_claims(out, todo, G):
-    n = len(todo); A = [out[CID[les]] for les in todo]; better = [x["hh_vs_lif"]["better"] for x in A]; notworse = [x["hh_minus_lif4"] >= -0.01 for x in A]; half = n / 2
-    tw_b = sum(x["twin"]["better_either_way"] for x in A); tw_nw = sum(abs(x["twin"]["median_difference"]) <= 0.01 for x in A); per = {x["lesson"]: dict(hh=x["median"]["hh"], lif=x["median"]["lif"], lif4=x["median"]["lif4"], ann=x["median"]["ann"]) for x in A}
-    p1 = ctl(dict(lessons=n, hh_better_than_lif_in=int(sum(better)), which=[x["lesson"] for x, b in zip(A, better) if b], per_lesson=per, passed=bool(n >= 3 and sum(better) > half), control_detail=dict(twin_better_in=int(tw_b), memory_plant=G["memory_plant"])),
-             tw_b > half, G["memory_plant"]["hh_better"])
-    p2 = ctl(dict(lessons=n, hh_not_worse_than_lif4_in=int(sum(notworse)), size_matters_in=int(sum(x["lif4_vs_lif"]["better"] for x in A)), median_hh_minus_lif4={x["lesson"]: x["hh_minus_lif4"] for x in A}, passed=bool(n >= 3 and sum(notworse) > half),
+    n = len(todo); A = [out[CID[les]] for les in todo]; better = [x["hybrid_vs_lif"]["better"] for x in A]; notworse = [x["hybrid_minus_lif4"] >= -0.01 for x in A]; half = n / 2
+    tw_b = sum(x["twin"]["better_either_way"] for x in A); tw_nw = sum(abs(x["twin"]["median_difference"]) <= 0.01 for x in A); per = {x["lesson"]: dict(paper_neuron=x["paper_neuron"], **{a: x["median"][a] for a in ARMS}) for x in A}
+    p1 = ctl(dict(lessons=n, paper_neuron_better_than_lif_in=int(sum(better)), which=[x["lesson"] for x, b in zip(A, better) if b], per_lesson=per, passed=bool(n >= 3 and sum(better) > half),
+                  control_detail=dict(twin_better_in=int(tw_b), memory_plant=G["memory_plant"])), tw_b > half, G["memory_plant"]["hh_better"])
+    p2 = ctl(dict(lessons=n, paper_neuron_not_worse_than_lif4_in=int(sum(notworse)), size_matters_in=int(sum(x["lif4_vs_lif"]["better"] for x in A)), median_paper_minus_lif4={x["lesson"]: x["hybrid_minus_lif4"] for x in A}, passed=bool(n >= 3 and sum(notworse) > half),
                   control_detail=dict(twin_not_worse_in=int(tw_nw), product_plant=G["product_plant"])), G["product_plant"]["plain_counts_as_not_worse"], tw_nw > half)
     return {"NRN-P1": p1, "NRN-P2": p2}
 
@@ -417,7 +426,7 @@ def claims_of(todo):
 
 
 def evaluate(dev, exam, tag):
-    todo, F = open_lessons(); res = pool(w_eval, [(les, dev, exam, F[les]["learning_rate"], tag) for les in todo]); out = {CID[les]: res[les] for les in todo}
+    todo, F = open_lessons(); res = pool(w_eval, [(les, dev, exam, F[les]["learning_rate"], F[les]["paper_neuron"], tag) for les in todo]); out = {CID[les]: res[les] for les in todo}
     if len(todo) >= 3:
         with cf.ProcessPoolExecutor(1) as ex:
             pc = paper_claims(out, todo, ex.submit(w_global, "paper").result()[1])
@@ -435,7 +444,7 @@ def claim_text(cid):
     if cid in TEXT_P:
         return TEXT_P[cid]
     les = next(k for k, v in CID.items() if v == cid); L = LESSONS[les]
-    return TEXT_A.format(les=les, ask=L["ask"], given=L["given"], metric="AUC" if L["task"] == "bin" else ("Spearman correlation, mean over the time points" if L["time"] else "Spearman correlation"),
+    return TEXT_A.format(les=les, ver=json.load(open(FITJ))["lessons"][les]["paper_neuron"], ask=L["ask"], given=L["given"], metric="AUC" if L["task"] == "bin" else ("Spearman correlation, mean over the time points" if L["time"] else "Spearman correlation"),
                          plant="the size of the running sum of the first input" if L["time"] else "the product of the first two inputs")
 
 
@@ -488,11 +497,16 @@ def test():
 # ---------------------------------------------------------------- step 6: write the neurons into the brain, and the record into the bank
 def flat(block):
     names, vals = [], []
+
+    def add(tag, a):
+        nonlocal names, vals
+        a = np.atleast_1d(np.asarray(a, float)).ravel(); names += [f"{tag}.{j}" for j in range(len(a))]; vals += a.tolist()
+    add("plain.coef", block["plain"]["coef"]); add("plain.intercept", block["plain"]["intercept"])
     for i, m in enumerate(block["members"]):
-        for k in ("fc_w", "fc_b", "out_w", "out_b", "rates"):
-            a = np.asarray(m[k], float).ravel(); names += [f"net{i}.{k}.{j}" for j in range(len(a))]; vals += a.tolist()
-    for k in ("x_mean", "x_sd", "y_mean", "y_sd"):
-        a = np.atleast_1d(np.asarray(block[k], float)); names += [f"{k}.{j}" for j in range(len(a))]; vals += a.tolist()
+        for k in ("fc_w", "fc_b", "out_w", "out_b", "rates", "dts"):
+            add(f"net{i}.{k}", m[k])
+    for k in ("x_mean", "x_sd", "y_sd"):
+        add(k, block[k])
     return names, vals
 
 
@@ -506,12 +520,12 @@ def write():
         if not L_.get("available", True):
             waiting[les] = L_["waiting"]; continue
         if not L_["gate"]:
-            st = "trial on DEV" if L_.get("closed") else "gate on DEV"; failed.append(dict(lesson=les, stage=st, why=L_.get("closed", "the hybrid block was not better than the plain weights on DEV chromosomes it was not trained on"))); L_["done"] = f"not taken to EXAM in cycle {cyc} ({st})"; continue
+            st = "trial on DEV" if L_.get("closed") else "gate on DEV"; failed.append(dict(lesson=les, stage=st, why=L_.get("closed", "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"))); L_["done"] = f"not taken to EXAM in cycle {cyc} ({st})"; continue
         r = T[CID[les]]; hist["exam_uses"][LESSONS[les]["held"]] = hist["exam_uses"].get(LESSONS[les]["held"], 0) + 1
         if not r["counts_for_learning"]:
             failed.append(dict(lesson=les, stage="confirm on EXAM", claims=[CID[les]], why=f"{CID[les]} {r['gate']['verdict']} (hybrid {r['median_hybrid']:.3f}, plain {r['median_plain']:.3f}, q {r['bh_q']:.3f})")); L_["done"] = f"failed on EXAM in cycle {cyc}"; continue
         b = json.load(open(os.path.join(CACHE, f"block_{les}_exam.json"))); names, vals = flat(b)
-        new = dict(name="neuro." + les, claims=[CID[les]], names=names, values=vals, neuro=b, how=f"learnt by the hybrid learner (neurolearn.py): three nets of {H} neurons of He et al. 2024 trained on the DEV chromosomes; "
+        new = dict(name="neuro." + les, claims=[CID[les]], names=names, values=vals, neuro=b, how=f"learnt by the hybrid learner (neurolearn.py): the plain weighted sum plus three nets of {H} neurons of He et al. 2024 (version {b['version']}) trained on top of it, on the DEV chromosomes; "
                    f"asked: {LESSONS[les]['ask']} given: {LESSONS[les]['given']}; on EXAM {r['score']} {r['median_hybrid']:.3f} against {r['median_plain']:.3f} for the plain weights ({CID[les]})")
         blocks = [x for x in blocks if x["name"] != new["name"]] + [new]; learnt.append(les); L_["done"] = f"learnt in cycle {cyc}"
     json.dump(dict(blocks=blocks, through_cycle=cyc), open(BLOCKS, "w"), indent=1, default=float); json.dump(Fall, open(FITJ, "w"), indent=1, default=float)
@@ -521,7 +535,7 @@ def write():
     t = cbb.now(); bank = cbb.bank(); src = {"name": "neurolearn:write", "code_sha": code_sha()}; facts = []
     for les in learnt + [f["lesson"] for f in failed]:
         cl = bank.facts("CLAIM-" + CID[les], "neurolearn_test"); st = "learnt" if les in learnt else next(f for f in failed if f["lesson"] == les)
-        facts.append(Fact(f"LESSON-NEURO-{les}", "neuro_lesson", dict(cycle=cyc, asked=LESSONS[les]["ask"], given=LESSONS[les]["given"], outcome=st, dev={k: v for k, v in F[les].items() if k in ("dev_median", "hh_vs_plain", "gate", "learning_rate")},
+        facts.append(Fact(f"LESSON-NEURO-{les}", "neuro_lesson", dict(cycle=cyc, asked=LESSONS[les]["ask"], given=LESSONS[les]["given"], outcome=st, dev={k: v for k, v in F[les].items() if k in ("dev_median", "hybrid_vs_plain", "paper_neuron", "gate", "learning_rate")},
                                                                        network=after if les in learnt else None), t[:10], t, "derived", src, inputs=tuple(F[les]["layer_facts"]) + ((cl[-1].ref,) if cl else ())))
     bank.add_many(facts)
     hist["cycles"].append(dict(cycle=cyc, at=t, learnt=learnt, failed=failed, waiting=waiting, network_before=before, network_after=after, numpy_check=checks,
