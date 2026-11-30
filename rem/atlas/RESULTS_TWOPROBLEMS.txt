@@ -6987,3 +6987,35 @@ G23 THE EPIGENETIC LAYER: marks, methylation, masked genes, protein on DNA, DNA 
   definition barely beats the zone), and the simulator still cannot predict a cell whose motor or stop signs were
   destroyed. Limits: one time point of methylation (no demethylation over time); 'goes with' is not 'causes'.
   PAGE: version 3 of "How a Chromosome Folds" (same link): https://claude.ai/artifact/7gx3z2cYc9fonshGQQmzb7
+
+FOLDBRAIN: the folding rules written into the brain as weights, no training   (foldbrain.py; 2026-11-30)
+    Asked: "ok, add this to brain directly by adding weights no training."
+    In the brain's own terms (docs/NEURO.md) this is a PLANTED network: written by hand, never trained. Every weight
+    is a number already on record in the results file of a claim that PASSED on unseen chromosomes (G19-G23), or is
+    computed from such numbers by a stated one-line formula. No fit, no gradient step, no new data. Nothing new is
+    claimed, so nothing was declared; the check below ran on DEV chromosomes only.
+    The network: NN-8AE07D0B09B9 (named by the sha of its weights, as every network of the brain). In the cellbrain
+    bank: one `subject` fact (kind planted, trained false, what was left out) + 13 `weights/<block>` facts, each a
+    derived fact citing the CLAIM facts it was read from. Numbers also in outputs/foldbrain/foldbrain_weights.json.
+    Blocks: stop_sign.direction (+ site holds the leg moving left, - site the leg moving right; G19-R1);
+    stop_sign.strength (clear motif from 0.8; capture 1.0 x rank, weak 0.3 x rank); stop_sign.methylation_gate
+    (chance a possible site is in use = sigmoid(-1.88 - 3.35 x methylation), from the recorded bound shares 9.8% and
+    0.7%; G23-P1, P2); sign_from_dna (top 6.2% of clear motifs; G23-P3); motor (reach 400 kb, one per 150 kb, contact
+    exponent 0.75); zone.like_with_like (H3K4me1 0.06, methylation 0.06; G23-Z2, Z3); zone.one_mark (H3K27ac 0.1);
+    zone.large_from_marks (12 weights of G19-M1); chain3d (3, 1.5, 0.001); copy_timing.from_marks (7 weights of
+    G23-R2; methylation +10.6 the largest); time.rate_per_hour (activity 0.12, loops 0.076, zones 0.068 per hour, from
+    the shares reached at 6 h; G20-D2, M3); loop_to_gene (0.217 looped vs 0.123 not; G20-E1); motor_removal (89% of
+    loop signal lost; loops return with a time constant of 58 min; G19-K1, K2).
+    Left out, because the claims failed or nothing was measured: masked genes (G23-M1, M2); predicting a cell whose
+    motor or stop signs were destroyed (G22-B1, B2, G23-Z4, Z5); the 3D chain in HCT116 (G22-D3); leaky signs, anchors
+    without direction, landing on active DNA, one term per histone mark (dropped on DEV); which changes first, marks
+    or folding (one time point of methylation).
+    CHECK on DEV chromosomes (the hand-written weights must behave like the rules they were read from):
+      methylation gate   says 12.4% / 3.2% / 0.7% of unmethylated / partly / methylated sites are in use; measured
+                         on DEV 11.5% / 3.1% / 0.7% (185,019 sites). Methylation alone ranks sites with AUC 0.68.
+      copy timing        from the seven hand-set weights: r 0.84 (K562), 0.84 (GM12878), 0.81 (IMR-90), 0.88 (HepG2).
+      folded maps        K562 0.52 and HCT116 0.47 against the measured maps (33 and 35 DEV regions); with the one-mark
+                         zone 0.47 and 0.41.
+      time               activity 52% / loops 37% / zones 33% of the way at 6 h (as recorded, by construction).
+  IN SIMPLE: the brain now holds the folding rules as one hand-written network with 13 small sets of weights. Each
+  weight points at the test it came from. Rules that failed their tests got no weight.
