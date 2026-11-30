@@ -76,7 +76,8 @@
      "old": 0.3570857319642408
     }
    },
-   "gate": true
+   "gate": false,
+   "closed": "trial: the K562 microscope claim cannot tell the right region from others with this model (38 other-region windows: 87% reach p_MC < 0.05); cause: the random-place runs take their zone tracks from an empty stretch of chr21 (fixed 20 Mb shift), so the Monte Carlo comparison is too weak"
   }
  },
  "waiting": {

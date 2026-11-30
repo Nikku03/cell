@@ -81,7 +81,7 @@ a{color:var(--blue)}
 
 <div class="wrap">
 <header style="display:flex;flex-direction:column;gap:12px">
-  <div class="mono small muted">K562 · HCT116 · THP-1 · A549 · GM12878 · IMR-90 · HepG2 &nbsp;|&nbsp; tests G16–G23</div>
+  <div class="mono small muted">K562 · HCT116 · THP-1 · A549 · GM12878 · IMR-90 · HepG2 &nbsp;|&nbsp; tests G16–G23 + learning cycle 1</div>
   <h1>How a chromosome folds</h1>
   <p class="lede">Two metres of DNA fold inside each cell by a few simple rules. We tested each rule on real measurements, then built a simulator from the rules alone and checked it against DNA it had never seen. Version 2 puts the zone rule into the maps, adds a 3D model, and is tested on cells where one part was destroyed, on microscope images and on three more cell types. Version 3 adds the layer above the DNA: chemical marks and methylation.</p>
 </header>
@@ -181,6 +181,15 @@ a{color:var(--blue)}
   <div class="steps" id="esteps"></div>
   <div class="charts" id="charts3"></div>
   <p class="note" id="epi-note"></p>
+</section>
+
+<section aria-label="Learning">
+  <h2>The brain now learns by itself</h2>
+  <p class="muted" id="learn-intro"></p>
+  <div class="steps" id="lsteps"></div>
+  <div class="tw panel"><table id="learntable"><thead><tr><th>Lesson</th><th>Result</th><th>What happened</th></tr></thead><tbody></tbody></table></div>
+  <div class="charts" id="charts4"></div>
+  <p class="note" id="learn-note"></p>
 </section>
 
 <section aria-label="Evidence">
@@ -336,6 +345,8 @@ function fill(){DATA.charts.forEach(c=>chart(c));DATA.charts2.forEach(c=>(c.type
   const tb=$('#simtable tbody');DATA.sim.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.verdict==='PASS'?'pass':(r.verdict==='FAIL'?'fail':'muted'))+'"></td><td class="mono small"></td>';tr.children[0].textContent=r.q;tr.children[1].textContent=r.verdict==='PASS'?'Yes':(r.verdict==='FAIL'?'No':'Not counted');tr.children[2].textContent=r.n;tb.appendChild(tr);});
   const tiles=(list,sel)=>list.forEach(t=>{const d=document.createElement('div');d.className='step';d.innerHTML='<span class="k"></span><span class="v"></span><span></span>';d.children[0].textContent=t.k;d.children[1].textContent=t.v;d.children[2].textContent=t.t;$(sel).appendChild(d);});
   tiles(DATA.steps,'#steps');tiles(DATA.esteps,'#esteps');DATA.charts3.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts3')));
+  tiles(DATA.lsteps,'#lsteps');DATA.charts4.forEach(c=>(c.type==='line'?linechart:chart)(c,$('#charts4')));$('#learn-intro').textContent=DATA.learn_intro;$('#learn-note').textContent=DATA.learn_note;
+  const lt=$('#learntable tbody');DATA.lessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.result==='Learnt'?'pass':(r.result==='Waiting'?'muted':'fail'))+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;lt.appendChild(tr);});
   $('#epi-intro').textContent=DATA.epi_intro;$('#epi-note').textContent=DATA.epi_note;$('#rule5-b').textContent=DATA.rule5[0];$('#rule5-t').textContent=DATA.rule5[1];
   $('#fitnote').textContent=DATA.fitnote;$('#real-intro').textContent=DATA.real_intro;$('#real-note').textContent=DATA.real_note;$('#up-intro').textContent=DATA.up_intro;$('#micro-intro').textContent=DATA.micro_intro;$('#micro-note').textContent=DATA.micro_note;
   DATA.open.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('#open').appendChild(li);});}

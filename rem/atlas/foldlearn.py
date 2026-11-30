@@ -427,7 +427,7 @@ def write():
     T = json.load(open(TESTJ)); todo, F = open_lessons(); P, P0, kap = et.params(); blocks, learnt, failed = [], [], []
     for les in LESSONS:
         if les not in todo:
-            failed.append(dict(lesson=les, stage="gate on DEV", why="the change did not help on DEV chromosomes it was not fitted on")); continue
+            failed.append(dict(lesson=les, stage="trial on DEV" if F[les].get("closed") else "gate on DEV", why=F[les].get("closed", "the change did not help on DEV chromosomes it was not fitted on"))); continue
         bad = [c for c in LESSONS[les] if not T[c]["counts_for_learning"]]
         if bad:
             failed.append(dict(lesson=les, stage="confirm on EXAM", claims=bad, why="; ".join(f"{c} {T[c]['gate']['verdict']}" for c in bad))); continue
@@ -468,6 +468,11 @@ def status():
     print("waiting for data:", json.dumps(h["cycles"][-1]["waiting"], indent=1)); print("times each held-out set has been used:", json.dumps(h["exam_uses"], indent=1))
 
 
+def close(lesson, why):
+    """step 3 by hand: a lesson whose safety checks misbehaved in the trial is closed before anything is declared."""
+    F = json.load(open(FITJ)); F["lessons"][lesson].update(gate=False, closed=why); json.dump(F, open(FITJ, "w"), indent=1, default=float); print(lesson, "closed:", why)
+
+
 def cycle():
     """steps 1-6 in one go; the declaration is committed by the loop itself before the EXAM run."""
     global TRIAL
@@ -484,4 +489,4 @@ def cycle():
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if x != "--trial"]
-    {"fit": fit, "declare": declare, "test": test, "write": write, "status": status, "cycle": cycle}[a[0]]()
+    {"fit": fit, "declare": declare, "test": test, "write": write, "status": status, "cycle": cycle, "close": lambda: close(a[1], a[2])}[a[0]]()
