@@ -228,7 +228,7 @@ def card(n, left_out=LEFT_OUT):
     for b in n.blocks:
         if "neuro" in b:
             L.append(f"  {b['name'] + ' **':28s} plain weights + {len(b['neuro']['members'])} nets x {b['neuro']['members'][0]['H']} neurons ({b['neuro']['version']}), {len(b['neuro']['inputs'])} inputs, {len(b['values'])} numbers"
-                     + (f"; fluid while learning, locked as {b['neuro']['locked_sha']}" if b["neuro"].get("fluid") else ""))
+                     + ("; fluid while learning" if b["neuro"].get("fluid") else "") + (f"; locked as {b['neuro']['locked_sha']}" if b["neuro"].get("locked_sha") else ""))
         else:
             L.append(f"  {b['name'] + (' *' if b.get('learnt') else ''):28s} " + ", ".join(f"{k} {v:.4g}" for k, v in zip(b["names"], b["values"]))[:150])
         L.append(f"  {'':28s} from {', '.join(b['claims'])}")

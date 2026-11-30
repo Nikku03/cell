@@ -3,8 +3,8 @@
  "kind": "hybrid: planted weights, blocks learnt by the loop, and blocks of trained neurons (He et al. 2024)",
  "trained": "the neuron blocks only",
  "weights_sha": "c5aff4c7f874dcf9",
- "written": "2026-11-30T08:59:34Z",
- "supersedes": "NN-FD2CE68908E6",
+ "written": "2026-11-30T10:34:07Z",
+ "supersedes": null,
  "blocks": [
   {
    "name": "stop_sign.direction",
@@ -2933,7 +2933,8 @@
     ],
     "K": 15,
     "task": "reg",
-    "time": false
+    "time": false,
+    "locked_sha": "aa12af4968ab29a1"
    },
    "how": "learnt by the hybrid learner (neurolearn.py): the plain weighted sum plus three nets of 16 neurons of He et al. 2024 (version hh2) trained on top of it, on the DEV chromosomes; asked: when is a 100 kb stretch copied in K562 (Repli-seq)? given: six histone marks and methylation; on EXAM Spearman 0.879 against 0.857 for the plain weights (NRN-COPY-A)",
    "learnt": true
@@ -5547,7 +5548,8 @@
     ],
     "K": 15,
     "task": "reg",
-    "time": false
+    "time": false,
+    "locked_sha": "1b945c3f18523111"
    },
    "how": "learnt by the hybrid learner (neurolearn.py): the plain weighted sum plus three nets of 16 neurons of He et al. 2024 (version hh) trained on top of it, on the DEV chromosomes; asked: which large zone is a 100 kb stretch in (K562 compartment value)? given: six histone marks and methylation; on EXAM Spearman 0.882 against 0.866 for the plain weights (NRN-ZONE-A)",
    "learnt": true

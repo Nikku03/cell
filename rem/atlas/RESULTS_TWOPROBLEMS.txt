@@ -7140,3 +7140,29 @@ NEUROLEARN: the hybrid -- the brain's weights plus the neurons of He et al. 2024
   straight line -- and that carried over to two of three other cell types. On genes, stop signs and everything over
   time the neurons added nothing worth keeping, and the brain kept its plain weights. The neuron's "inner state" did
   not matter here: a simple neuron or an ordinary unit did the same.
+
+  CYCLE 3 -- weights fluid until it has learnt, locked for the test
+   Asked by the user: "Also make weights fluid unit it learns and lock for test."
+   FLUID: while a block learns, every number in it may move: the plain weights under the neurons, the neurons' weights,
+     and each neuron's own inner numbers (gate rates and time step of the paper's neuron; leak and threshold of the
+     simple neuron). In cycles 1-2 the plain weights and the inner numbers were fixed. Training runs until the block
+     has stopped learning (15 passes over the data without a better validation loss), not for a set number of passes.
+   LOCKED: once a lesson passes the gate, its block is trained once on all DEV chromosomes and frozen under a name (the
+     sha of its numbers). The declaration carries that name. The test only RUNS the frozen numbers: it refuses a block
+     whose numbers do not match its name and checks that no training code is loaded. A loaded network is read-only.
+   DEV FIT, all ten lessons again: NO LESSON PASSED THE GATE.
+     not yet learnt (fluid block vs plain weights alone)   gene_on +0.008, sign_in_use +0.007 (both steady, under the
+       +0.01 bar, as before), gene_wakes 0, RNA over time 0 / 0 / 0, reading from loops 0 / +0.003.
+     already learnt (fluid vs the frozen design of cycle 1)   copy_timing -0.0005, zone +0.006: no clear gain, so the
+       blocks kept in cycle 1 stay.
+     The inner numbers did move where a layer learnt anything (time step of the paper's neuron from 0.01 to about
+     0.06-0.15; the simple neuron's leak from 0.2 to about 0.6) -- the answers did not get better. On the gene time
+     courses the neuron layers never beat the plain answer and were switched off.
+   So nothing was declared, EXAM was not touched, and the network is unchanged (NN-C5AFF4C7F874). The eight unlearnt
+   lessons stay fluid.
+   LOCK DRILL (DEV only, no claim): blocks for copy_timing and zone trained on six DEV chromosomes and locked, then
+     only run on the other five: 0.842 -> 0.862 and 0.841 -> 0.870; controls behaved; no training code loaded while
+     running (1 second); a locked block with one weight changed by 0.000001 was refused.
+   SEAL: the two blocks already in the network now carry their lock names (aa12af4968ab29a1, 1b945c3f18523111).
+   IN SIMPLE: weights are now free to change while the brain learns and frozen before any test, and a test cannot
+   quietly retrain or alter them. Letting more numbers move did not make the brain learn anything new this time.

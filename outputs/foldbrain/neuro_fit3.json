@@ -193,7 +193,9 @@
     }
    },
    "gate": false,
-   "seconds": 104
+   "seconds": 104,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "still fluid: not learnt, nothing locked"
   },
   "gene_wakes": {
    "available": true,
@@ -354,7 +356,9 @@
     }
    },
    "gate": false,
-   "seconds": 17
+   "seconds": 17,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "still fluid: not learnt, nothing locked"
   },
   "sign_in_use": {
    "available": true,
@@ -515,7 +519,9 @@
     }
    },
    "gate": false,
-   "seconds": 131
+   "seconds": 131,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "still fluid: not learnt, nothing locked"
   },
   "copy_timing": {
    "available": true,
@@ -674,7 +680,9 @@
     }
    },
    "gate": false,
-   "seconds": 205
+   "seconds": 205,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "the block kept in cycle 1 stays, locked"
   },
   "zone": {
    "available": true,
@@ -834,7 +842,9 @@
     }
    },
    "gate": false,
-   "seconds": 183
+   "seconds": 183,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "the block kept in cycle 1 stays, locked"
   },
   "rna_k562": {
    "available": true,
@@ -1003,7 +1013,9 @@
     }
    },
    "gate": false,
-   "seconds": 105
+   "seconds": 105,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "still fluid: not learnt, nothing locked"
   },
   "rna_thp1": {
    "available": true,
@@ -1172,7 +1184,9 @@
     }
    },
    "gate": false,
-   "seconds": 100
+   "seconds": 100,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "still fluid: not learnt, nothing locked"
   },
   "rna_a549": {
    "available": true,
@@ -1340,7 +1354,9 @@
     }
    },
    "gate": false,
-   "seconds": 79
+   "seconds": 79,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "still fluid: not learnt, nothing locked"
   },
   "fold_thp1": {
    "available": true,
@@ -1504,7 +1520,9 @@
     }
    },
    "gate": false,
-   "seconds": 76
+   "seconds": 76,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "still fluid: not learnt, nothing locked"
   },
   "fold_a549": {
    "available": true,
@@ -1665,7 +1683,9 @@
     }
    },
    "gate": false,
-   "seconds": 50
+   "seconds": 50,
+   "done": "not taken to EXAM in cycle 3 (gate on DEV)",
+   "state": "still fluid: not learnt, nothing locked"
   }
  }
 }
