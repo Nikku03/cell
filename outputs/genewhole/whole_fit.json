@@ -198,7 +198,25 @@
      "closed": "a control of this lesson failed in the trial"
     }
    ],
-   "reopened": "cycle 2: stronger trial on all 11 DEV chromosomes (two halves, each run on the other) instead of 5; planted answer for yes/no questions with tied ranks (average ranks) instead of ties broken by gene order"
+   "reopened": "cycle 2: stronger trial on all 11 DEV chromosomes (two halves, each run on the other) instead of 5; planted answer for yes/no questions with tied ranks (average ranks) instead of ties broken by gene order",
+   "trial2": {
+    "controls": {
+     "negative_passed": false,
+     "planted_passed": true,
+     "ok": true
+    },
+    "control_detail": {
+     "chromosomes": 11,
+     "shuffled_added_columns": {
+      "median_gain": -0.011198945981554576,
+      "sign_p": 0.96728515625
+     },
+     "planted_answer": {
+      "median_gain": 0.04484088717454193,
+      "sign_p": 0.005859375
+     }
+    }
+   }
   },
   "cell_protein": {
    "items": 5181,
@@ -424,7 +442,25 @@
      "closed": "a control of this lesson failed in the trial"
     }
    ],
-   "reopened": "cycle 2: stronger trial on all 11 DEV chromosomes (two halves, each run on the other) instead of 5; planted answer for yes/no questions with tied ranks (average ranks) instead of ties broken by gene order"
+   "reopened": "cycle 2: stronger trial on all 11 DEV chromosomes (two halves, each run on the other) instead of 5; planted answer for yes/no questions with tied ranks (average ranks) instead of ties broken by gene order",
+   "trial2": {
+    "controls": {
+     "negative_passed": false,
+     "planted_passed": true,
+     "ok": true
+    },
+    "control_detail": {
+     "chromosomes": 11,
+     "shuffled_added_columns": {
+      "median_gain": -0.005507397264407854,
+      "sign_p": 0.96728515625
+     },
+     "planted_answer": {
+      "median_gain": 0.044141252006420495,
+      "sign_p": 0.00048828125
+     }
+    }
+   }
   },
   "cell_ko_influence": {
    "items": 9351,
