@@ -277,6 +277,28 @@ def build(out, g22dir=None):
                     dict(label="Zones: weights alone", v=dl["zone"]["plain"], alt=True), dict(label="Zones: frozen block", v=dl["zone"]["locked_fluid_block"])],
              note=f"Blocks trained on six practice chromosomes, frozen, then only run on five others. Running took {dl['copy_timing']['seconds_to_run']} second and no training code was loaded. Not a final test."),
     ]
+    WT = J("genewhole", "whole_tests.json"); WF = J("genewhole", "whole_fit.json")["lessons"]; WS = J("genewhole", "whole_state.json")
+    wq = [("cell_gene_on", "NRN-ON2-W", "Is a gene on?", "AUC"), ("cell_protein", "NRN-PROT-W", "How much protein does the cell make?", "Spearman"),
+          ("cell_ko_influence", "NRN-KOI-W", "How much does knocking the gene down change the cell?", "Spearman"), ("cell_rna_time", "NRN-RNAT2-W", "A gene's RNA over 72 hours after a signal", "Spearman")]
+    up = lambda r: sum(r["per_chromosome"]["whole"][c] > r["per_chromosome"]["before"][c] for c in r["per_chromosome"]["whole"])
+    sim += [dict(q=f"Whole cell: {q} (K562)", verdict=v(WT[c]), n=void(WT[c], f"{WT[c]['median_before']:.3f} before, {WT[c]['median_whole']:.3f} with the whole cell (better on {up(WT[c])} of 11 chromosomes)")) for les, c, q, m in wq]
+    nice = dict(gene_body="gene length", rna="RNA (second measurement, nuclear share)", protein="protein level", function="growth need, knockdown effects", switches="enhancer links, regulators",
+                network="partners, complexes, rooms", elsewhere="open in other cells", start="the gene's start on the DNA", rna_static="where its RNA sits")
+
+    def top(les, n=2):
+        a = WF[les]["each_group_added_alone"]; return ", ".join(nice[g] for g in sorted(a, key=a.get, reverse=True)[:n])
+    wlessons = [dict(lesson=q, result="Learnt", what=f"{WT[c]['median_before']:.2f} before, {WT[c]['median_whole']:.2f} with the whole cell; better on {up(WT[c])} of 11 held-out chromosomes. What helped most: {top(les)}.") for les, c, q, m in wq]
+    wlessons += [dict(lesson="Does a sleeping gene wake after a signal?", result="Waiting", what=f"Better on practice data ({WF['cell_gene_wakes']['dev_median']['before']:.2f} to {WF['cell_gene_wakes']['dev_median']['whole']:.2f}), but its safety check "
+                      "found a planted signal on only 3 of 5 trial chromosomes. Only 1 gene in 10 says yes; five chromosomes are too few. Not tested yet."),
+                 dict(lesson="Does the cell need the gene to grow?", result="Waiting", what=f"Same: {WF['cell_essential']['dev_median']['before']:.2f} to {WF['cell_essential']['dev_median']['whole']:.2f} on practice data; the safety check was too weak "
+                      "on five chromosomes. Not tested yet.")]
+    wsteps = [
+        dict(k="What was added", v="43 facts per gene", t="From 18 datasets in the memory bank: RNA, protein, whether the cell needs the gene, what a knockdown does, enhancer links, partners and machines, where in the cell the protein sits."),
+        dict(k="Final test", v=f"{sum(v(WT[c]) == 'PASS' for _, c, _, _ in wq)} of 4 better", t="On genes of held-out chromosomes, with weights frozen before the test. Two more questions wait for a stronger safety check."),
+        dict(k="What did the work", v="The data, not the neurons", t=f"On top of the brain's plain weights the neurons added almost nothing here. The network is now {WS['network_after']}."),
+    ]
+    charts7 = [dict(title=q, fmt="num", max=1, items=[dict(label="What it saw before", v=WT[c]["median_before"], alt=True), dict(label="With the whole cell", v=WT[c]["median_whole"])],
+                    note=f"{m} on held-out chromosomes (1 = perfect{', 0.5 = guessing' if m == 'AUC' else ', 0 = no relation'}). Before: " + {"cell_gene_on": "the gene's start on the DNA.", "cell_rna_time": "how strongly the gene is read at each time point."}.get(les, "the gene's start on the DNA and its RNA level.")) for les, c, q, m in wq]
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
     esteps = [
@@ -407,7 +429,11 @@ def build(out, g22dir=None):
               trace("HCT116, motor destroyed", "hct116_34_auxin", "hct116", D3["r_auxin"], 34.6)]
     kap = g23["reported"]["strengths"]
     fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, fsteps=fsteps, hlessons=hlessons, hsteps=hsteps,
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, wsteps=wsteps, wlessons=wlessons, fsteps=fsteps,
+                whole_intro=("Until now the brain's questions about genes saw only the DNA: marks and methylation at the gene's start and how the DNA folds. The memory bank holds much more about the same cell. "
+                             "We gave all of it to the brain, let it learn on practice chromosomes, froze its weights, and tested it once on genes it had never seen."),
+                whole_note=("Limits: one cell line (K562). 'Is a gene on' may see a faint trace of its answer through the enhancer-link map, which was built with expression data that includes K562. "
+                            "The held-out genes' measurements were used before by other tests with other splits. A question never sees its own answer: for example 'is a gene on' is never shown RNA, protein or knockdown data."), hlessons=hlessons, hsteps=hsteps,
                 fluid_intro=("A later change to how the hybrid learns. Before, some numbers could never move: the brain's own weights under the neurons, and each neuron's inner settings. Now everything is free while a block learns, "
                              "and frozen before it is tested. All ten questions were tried again this way."), lessons=lessons, lsteps=lsteps,
                 hyb_intro=("A 2024 paper argues that a few neurons with an inner state can do the work of many simple ones. We gave the brain such neurons. A small layer of them sits on top of the brain's own weights and learns "
