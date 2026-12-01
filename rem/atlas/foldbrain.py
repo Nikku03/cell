@@ -84,8 +84,13 @@ def _load(name):
     sys.argv = argv; return m
 
 
+QKEYS = ("th1", "ls1", "b", "ph2", "ls2", "Wp", "bp", "lsig")
+
+
 def where(cid):
     """(folder, results file, fact type) of a claim; the whole-cell claims of wholelearn.py end in -W."""
+    if cid.startswith("NRN-QB-"):
+        return ("qubitbrain", "qb_tests.json", "qubitbrain_test")
     if cid.startswith(("NRN-SD-", "NRN-CELLS-")):
         return ("cellside", "side_tests.json", "cellside_test")
     if cid.startswith("NRN-CELLF-"):
@@ -166,6 +171,8 @@ class FoldBrain:
             w.setflags(write=False)
         nc = _load("neurocell") if any("neuro" in b for b in blocks_) else None
         for b in blocks_:                                   # a neuron block is run from its structured copy: that copy must be the numbers the name was made from
+            if "qubit" in b:                                # a qubit block (qubitbrain.py): its flat numbers must be its members' numbers
+                q = b["qubit"]; assert [float(x) for m in q["members"] for k in QKEYS for x in np.ravel(m[k])] == [float(x) for x in b["values"]], f"{b['name']}: the block's numbers were changed after it was locked"
             if "neuro" in b:
                 assert nc.flat_block(b["neuro"])[1] == list(b["values"]), f"{b['name']}: the block's numbers were changed after it was locked"
                 assert b["neuro"].get("locked_sha") in (None, nc.block_sha({k: v for k, v in b["neuro"].items() if k in ("plain", "members", "x_mean", "x_sd", "y_mean", "y_sd")})), f"{b['name']}: does not match its lock"
@@ -196,6 +203,15 @@ class FoldBrain:
         if "fill" in b["neuro"]:                            # a whole-cell block: a value the bank has not measured is replaced by the median it was trained with
             X = np.where(np.isfinite(X), X, np.asarray(b["neuro"]["fill"], float)[None, None, :])
         return _load("neurocell").run_block(b["neuro"], X)
+
+    def qubit(self, lesson, X):
+        """a qubit block (qubitbrain.py) on raw inputs X (rows x inputs): (average, spread) of its answer over all measurements of its qubit weights and neurons."""
+        q = next(b for b in self.blocks if b["name"] == "qubit." + lesson)["qubit"]; X = np.asarray(X, float); X = np.where(np.isfinite(X), X, np.asarray(q["fill"])); Z = (X - np.asarray(q["x_mean"])) / np.asarray(q["x_sd"]); out = []
+        for m in q["members"]:
+            m = {k: np.asarray(v, float) for k, v in m.items()}; s1 = np.exp(m["ls1"])[:, None]; m1 = s1 * np.cos(m["th1"]); v1 = (s1 * np.sin(m["th1"])) ** 2
+            mua = Z @ m1.T + m["b"]; mn = np.cos(mua) * np.exp(-((Z * Z) @ v1.T) / 2); s2 = np.exp(m["ls2"])[None, :]; m2 = s2 * np.cos(m["ph2"])
+            out.append((Z @ m["Wp"] + m["bp"] + mn @ m2, np.exp(2 * m["lsig"])[None, :] + np.maximum(m["th1"].shape[0] * s2 ** 2 - (mn ** 2) @ (m2 ** 2), 0) + 1e-6))
+        mus = np.stack([o[0] for o in out]); var = np.mean([o[1] for o in out], 0) + mus.var(0); return mus.mean(0) * q["y_sd"], np.sqrt(var) * q["y_sd"]
 
     def neuron_blocks(self):
         return [b["name"][6:] for b in self.blocks if b["name"].startswith("neuro.")]
