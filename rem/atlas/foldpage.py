@@ -330,6 +330,22 @@ def build(out, g22dir=None):
         charts8.insert(1, dict(title="Processes, fresh test on chromosome X", fmt="num", max=0.5, items=[dict(label="Every knockdown alike", v=cx["median_tide"], alt=True), dict(label="What it saw before", v=cx["median_before"], alt=True),
                                                                                                         dict(label="With the whole cell", v=cx["median_whole"])],
                                note=f"The same frozen weights on {cx['knockdowns_scored']} switch-offs of genes on chromosome X, never used before. Better for {cx['better_in']} of them. This skill is now part of the brain."))
+    charts9 = []; SDT = J("cellside", "side_tests.json") if os.path.exists(R("outputs", "cellside", "side_tests.json")) else None
+    if SDT:
+        SH = J("cellside", "how_good.json"); SFT = J("cellside", "side_fit.json")
+        sdn = dict(response_size=("SIZE", "How far the cells move from normal"), knockdown_left=("KD", "How much of the target's RNA is left"), te_share=("TE", "RNA from jumping genes"),
+                   mito_share=("MITO", "Share of RNA from mitochondria"), rna_per_cell=("RNA", "RNA per cell"), chromosome_instability=("CIN", "Chromosome gain or loss"), response_spread=("SPREAD", "How different the cells are"))
+        for a, (code, q) in sdn.items():
+            r = SDT["NRN-SD-" + code]; up = sum(r["per_chromosome"]["whole"][c] > r["per_chromosome"]["chrom"][c] for c in r["per_chromosome"]["whole"])
+            sim += [dict(q=f"Side data, every chromosome: after a gene it never saw is switched off -- {q.lower()}?", verdict=v(r), n=void(r, f"{r['median_chrom']:.3f} chromosome only, {r['median_whole']:.3f} with all data; better on {up} of 23 chromosomes"))]
+            charts9.append(dict(title=q, fmt="num", max=0.5, items=[dict(label="Chromosome data only", v=r["median_chrom"], alt=True), dict(label="All data", v=r["median_whole"])],
+                                note=f"Spearman on held-out chromosomes (0 = no relation). Better on {up} of 23. Of the switch-offs the brain ranks top 10%, {SH['side'][a]['whole']['top10_right']:.0%} really are (chance 10%)."))
+        g_, p_ = SDT["NRN-CELLS-G"], SDT["NRN-CELLS-P"]; rw = SH["response_with_readouts"]
+        for t, r, lvl in (("The cell's processes, with the side numbers", p_, "processes"), ("All 8,248 genes, with the side numbers", g_, "genes")):
+            up = sum(r["per_chromosome"]["readout"][c] > r["per_chromosome"]["whole"][c] for c in r["per_chromosome"]["whole"])
+            sim += [dict(q=f"Whole cell with the side data: the {lvl}' response when a switch-off's few side numbers are measured too", verdict=v(r), n=void(r, f"{r['median_whole']:.3f} without, {r['median_readout']:.3f} with the side numbers; better on {up} of 23 chromosomes"))]
+            charts9.append(dict(title=t, fmt="num", max=0.6, items=[dict(label="All data, no side numbers", v=r["median_whole"], alt=True), dict(label="+ the switch-off's side numbers", v=r["median_readout"])],
+                                note=f"Pearson r, every switch-off predicted by a frozen brain that never saw its chromosome. Better on {up} of 23." + (f" Clear process moves called right: {rw['direction_right']['readout']:.0%} (without: {rw['direction_right']['whole']:.0%})." if lvl == "processes" else "")))
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
     esteps = [
@@ -460,7 +476,15 @@ def build(out, g22dir=None):
               trace("HCT116, motor destroyed", "hct116_34_auxin", "hct116", D3["r_auxin"], 34.6)]
     kap = g23["reported"]["strengths"]
     fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, wsteps=wsteps,
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, wsteps=wsteps,
+                side_intro=("The same experiment measured more than RNA changes: how many cells survived each switch-off, how much RNA each cell had, its share of mitochondrial RNA and of RNA from "
+                            "jumping genes, a score for cells gaining or losing a chromosome, and how far and how unevenly the cells moved from normal. All of it is now in the memory bank. "
+                            "The brain learnt two things from it. First, to forecast these numbers for a gene it never saw switched off. Second, to use them: given a switch-off's few side numbers, "
+                            "fill in its full response."),
+                side_note=("Every chart: each chromosome held out in turn, 23 frozen brains. 'All data' = what the bank knows about the gene before any experiment (its chromosome, its whole-cell facts, "
+                           "its machines and processes, and its partners' side numbers). 'Cells captured' could not be forecast (stopped on practice data). The side numbers in the last two charts come "
+                           "from the same experiment as the response, so they help fill in a measured switch-off; they cannot forecast one nobody has made. The chromosome score and the 'how far the cells "
+                           "moved' scores were not given to the brain there, because they are made from the response itself. Data: Replogle et al. 2022 (K562)."),
                 cell_intro=("The questions above are about one gene at a time. This one is about the whole cell: when one gene is switched off, what happens to everything else? "
                             "The brain predicts the change of all 8,248 measured genes, and from them the change of the cell's 998 processes, for genes it never saw switched off. "
                             "In the latest version its weights stay fluid while it learns, it sees the gene's chromosome and the whole cell together, and it is tested on every chromosome in turn."),

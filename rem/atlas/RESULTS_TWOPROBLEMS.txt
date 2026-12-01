@@ -7280,3 +7280,49 @@ CELLFLUID: fluid weights, chromosome + whole cell, tested over the whole cell   
     (12% clearly down vs ~0.5% elsewhere): the CRISPRi tool reaching neighbours, not a change of shape; (b) 40 switch-offs move
     a whole chromosome's genes together -- mostly genes of chromosome sorting in division (SPC24, AURKA, ANAPC4/10): cells gain or lose
     a chromosome.
+
+
+CELLSIDE: the Perturb-seq side data in the brain, tested with all the other data   (cellside.py; 2026-12-01)
+  Asked by the user: "add these side data to the brain and test it along with all the other data and major data we have."
+  THE SIDE DATA (Replogle 2022, per switch-off): cells captured, target RNA left, RNA per cell, mitochondrial share,
+    chromosome gain / loss score (CIN), share of RNA from transposable elements (TE), how far the cells moved from
+    normal (mean leverage), how different the cells were from each other (std leverage). Into the bank as layer
+    PERTURBSIDE_K562 (9,854 switched-off genes).
+  PART A -- THE SIDE DATA AS NEW ANSWERS: for a switch-off the brain never saw (its chromosome held out), what will the
+    side measurements be? 9,825 switch-offs, one block answers all eight. Chromosome data only vs all data (+ the gene's
+    whole-cell facts, its machines and processes, and its partners' side data).
+                                              chromosome only   all data   (Spearman; 23 chromosomes)
+    how far the cells move                    0.197             0.377      NRN-SD-SIZE   PASS (23 of 23)
+    target RNA left                           0.257             0.370      NRN-SD-KD     PASS (23 of 23)
+    RNA from jumping genes (TE share)         0.144             0.294      NRN-SD-TE     PASS (23 of 23)
+    mitochondrial share                       0.060             0.220      NRN-SD-MITO   PASS (23 of 23)
+    RNA per cell                              0.038             0.212      NRN-SD-RNA    PASS (23 of 23)
+    chromosome gain / loss (CIN)              0.119             0.193      NRN-SD-CIN    PASS (23 of 23)
+    how different the cells are               0.088             0.188      NRN-SD-SPREAD PASS (23 of 23)
+    cells captured                            0.080             0.099      stopped on practice data (+0.003)
+  PART B -- THE MAJOR DATA WITH THE SIDE DATA: the whole cell's response (3,740 switch-offs), brain with all inputs
+    (chromosome + whole cell; the frozen brain of CELLFLUID) vs the same + the switch-off's own readouts (cells, target
+    RNA left, RNA per cell, mito share, TE share). These are measured in the same experiment: this fills in a full
+    response from a few cheap numbers; it does not predict a switch-off nobody has made. CIN and leverage were not given
+    (they are made from the response itself).
+                                              without readouts   with readouts
+    the cell's 998 processes                  0.417              0.480      NRN-CELLS-P PASS (22 of 23 chromosomes)
+    all 8,248 genes                           0.215              0.240      NRN-CELLS-G PASS (23 of 23)
+  All 9 claims PASS, controls held (shuffled inputs gained nothing; planted answers were found), BH q < 1e-5; the
+    same rule over the 12 chromosomes outside DEV passes for all 9. Fluid weights again settled on the plain weights.
+  THE BRAIN: two new frozen blocks, network NN-19DFF082E20B -> NN-984497835CF8: neuro.cell.side (the 7 side answers that
+    passed) and neuro.cell.response_readouts (needs the readouts).
+  HOW GOOD (description of the locked folds; rem/atlas/cellside_howgood.py)
+    Of the switch-offs the brain puts in its top 10% (chance 10%), really top 10%: how far the cells move 54%, TE share
+      49%, how different the cells are 43%, CIN 41%, mito share 29%, target RNA left 21%, RNA per cell 18%.
+    Its top picks make sense: ribosome parts move the cells most; transcription start factors (TAF, TFIIH) raise the
+      mitochondrial share; RNA polymerase II parts raise the TE share; the DNA-copying clamp loader (RFC) raises RNA
+      per cell.
+    With the readouts, clear process moves are called in the right direction 91% of the time (83% without) and each
+      process is tracked across switch-offs at median r 0.65 (0.56 without).
+  IN SIMPLE: from what is known about a gene before any experiment, the brain can now give a rough forecast of what
+    switching it off does to the cell's size, mitochondria, chromosomes and jumping genes -- clearly better than from the
+    chromosome alone, but far from exact (correlations 0.19-0.38). And if a few cheap side numbers of a switch-off are
+    measured, the brain fills in the cell's full process response better (0.48 instead of 0.42).
+  NOT: one cell line; DEV chromosomes are in the 23-fold test (the design was fixed on DEV halves); 'target RNA left' is
+    my reading of a column the paper does not define.

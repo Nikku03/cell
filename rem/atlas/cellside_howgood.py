@@ -1,7 +1,7 @@
 """How good is the side-data brain, in plain terms (a description of the 23 locked folds of cellside.py, not a claim).
 For every side answer: of the switch-offs the frozen brain puts in its top 10% (on chromosomes it never saw), how many are really in the measured top 10%
 (chance = 10%), and the same for the bottom 10%; with chromosome data only vs all data. For the response with readouts: the share of clear process moves
-(|change| above the 95th percentile of all process changes) called in the right direction, without and with the readouts.
+(a change beyond 2 sd of that process across switch-offs, as cellfluid_howgood.py) called in the right direction, without and with the readouts.
 Run: python3 -I rem/atlas/cellside_howgood.py  -> outputs/cellside/how_good.json"""
 import hashlib
 import importlib.util
@@ -40,8 +40,11 @@ def cells_moves():
         meas.append(np.asarray((S @ np.where(Mk, d["R"][E], 0).T).T))
         for k in out:
             out[k].append(np.asarray((S @ np.where(Mk, cs.r_pred(d, M[k], k, E), 0).T).T))
-    Y = np.concatenate(meas); thr = np.quantile(np.abs(Y), 0.95); clear = np.abs(Y) > thr
-    return dict(clear_moves=int(clear.sum()), switch_offs=int(len(Y)), direction_right={k: float(np.mean(np.sign(np.concatenate(v)[clear]) == np.sign(Y[clear]))) for k, v in out.items()})
+    Y = np.concatenate(meas); mu = Y.mean(0, keepdims=True); clear = np.abs(Y - mu) > 2 * (Y.std(0, keepdims=True) + 1e-12)     # the rule of cellfluid_howgood.py: beyond 2 sd of that process across switch-offs
+    P = {k: np.concatenate(v) for k, v in out.items()}; r = lambda a, b: np.corrcoef(a, b)[0, 1] if a.std() > 0 and b.std() > 0 else np.nan
+    return dict(rule="a clear move: a process changes by more than 2 sd of that process across all switch-offs; direction judged against the process's average change (as cellfluid_howgood.py)",
+                clear_moves=int(clear.sum()), switch_offs=int(len(Y)), direction_right={k: float(np.mean(np.sign(P[k] - mu)[clear] == np.sign(Y - mu)[clear])) for k in P},
+                process_tracked_median_r={k: float(np.nanmedian([r(P[k][:, j], Y[:, j]) for j in range(Y.shape[1])])) for k in P})
 
 
 def main():
