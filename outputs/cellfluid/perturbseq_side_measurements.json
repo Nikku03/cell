@@ -1,0 +1,213 @@
+{
+ "switch_offs": 10744,
+ "control_guides": 514,
+ "cells_per_switch_off": {
+  "median": 173.0,
+  "q10": 68.0,
+  "q90": 307.0
+ },
+ "knockdown": {
+  "median_target_rna_left": 0.15527857439797121,
+  "share_at_least_70pct_down": 0.7235265931959751
+ },
+ "share_with_a_transcriptome_change_energy_p_005": 0.49488086373790025,
+ "cells_captured_vs_depmap_need": {
+  "spearman": 0.07185374892496514,
+  "median_cells_essential": 142.0,
+  "median_cells_not": 177.0
+ },
+ "rna_per_cell": {
+  "most": [
+   [
+    "DNA2",
+    1.59
+   ],
+   [
+    "GINS4",
+    0.97
+   ],
+   [
+    "MAGEA12",
+    0.96
+   ],
+   [
+    "RFC5",
+    0.94
+   ],
+   [
+    "TONSL",
+    0.93
+   ],
+   [
+    "NEDD1",
+    0.91
+   ],
+   [
+    "PFN1",
+    0.88
+   ],
+   [
+    "UBA52",
+    0.86
+   ]
+  ],
+  "least": [
+   [
+    "MED30",
+    -1.75
+   ],
+   [
+    "MED12",
+    -1.54
+   ],
+   [
+    "LDB1",
+    -1.41
+   ],
+   [
+    "SUPT6H",
+    -1.41
+   ],
+   [
+    "MED9",
+    -1.35
+   ],
+   [
+    "MED19",
+    -1.34
+   ],
+   [
+    "FUNDC2",
+    -1.17
+   ],
+   [
+    "RPAP3",
+    -1.16
+   ]
+  ]
+ },
+ "mitochondrial_rna_share_z": {
+  "highest": [
+   [
+    "TAF10",
+    15.87
+   ],
+   [
+    "WDR5",
+    15.81
+   ],
+   [
+    "RPAP3",
+    14.94
+   ],
+   [
+    "TAF5",
+    14.56
+   ],
+   [
+    "TARS2",
+    12.16
+   ],
+   [
+    "TAF1",
+    11.99
+   ],
+   [
+    "FUNDC2",
+    11.98
+   ],
+   [
+    "TAF8",
+    11.89
+   ]
+  ],
+  "lowest": [
+   [
+    "POLRMT",
+    -37.62
+   ],
+   [
+    "LRPPRC",
+    -33.57
+   ],
+   [
+    "TFAM",
+    -33.11
+   ],
+   [
+    "MTPAP",
+    -32.78
+   ],
+   [
+    "CEBPG",
+    -31.25
+   ],
+   [
+    "PNPT1",
+    -29.63
+   ],
+   [
+    "HSPE1",
+    -29.42
+   ],
+   [
+    "CAST",
+    -28.96
+   ]
+  ]
+ },
+ "chromosome_gain_loss_cnv_score": {
+  "highest": [
+   [
+    "DERL2",
+    47.95
+   ],
+   [
+    "BGLAP",
+    40.63
+   ],
+   [
+    "PMF1",
+    36.13
+   ],
+   [
+    "SPC24",
+    34.68
+   ],
+   [
+    "CENPK",
+    29.34
+   ],
+   [
+    "DSN1",
+    25.96
+   ],
+   [
+    "SPC25",
+    25.58
+   ],
+   [
+    "HAUS1",
+    25.37
+   ],
+   [
+    "TTK",
+    25.0
+   ],
+   [
+    "NEDD8-MDP1",
+    22.79
+   ],
+   [
+    "HJURP",
+    21.47
+   ],
+   [
+    "CENPI",
+    21.42
+   ]
+  ],
+  "count_z_over_3": 581,
+  "neighbour_artefacts": "BGLAP starts 29 kb from the kinetochore gene PMF1; DERL2 starts 526 bp from the kinetochore gene MIS12"
+ }
+}
