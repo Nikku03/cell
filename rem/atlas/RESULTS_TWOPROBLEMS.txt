@@ -7326,3 +7326,32 @@ CELLSIDE: the Perturb-seq side data in the brain, tested with all the other data
     measured, the brain fills in the cell's full process response better (0.48 instead of 0.42).
   NOT: one cell line; DEV chromosomes are in the 23-fold test (the design was fixed on DEV halves); 'target RNA left' is
     my reading of a column the paper does not define.
+
+
+QUBITBRAIN: qubit-style neurons -- 'both' until data arrives   (qubitbrain.py; 2026-12-01)
+  Asked by the user: "What if we create a dynamic neural weight system. Like every neuron can be at any number between 0
+  and 1 or both just like the qubit. And when data comes to it, it has a value." -- "Build and test".
+  THE IDEA, BUILT: every weight and every neuron is 'both' (1 and 0) until it is measured, with a chance that the learning
+    sets; the incoming data turns each neuron, so the same gene always gives the same chances and a new gene new ones.
+    Measured many times, the brain gives an average (its prediction) and a spread (how sure it is). Run on an ordinary
+    computer (a simulation of the idea, not a quantum computer); the exact formulas match 4,000 simulated measurements.
+  TESTED on the brain's two whole-cell skills, with the same inputs as the current brain (only the neurons differ):
+    the side measurements, and the cell's response to a switch-off. Three questions each.
+                                              side measurements                 cell's response
+    1 more accurate than the current brain?   no (practice data: 0.254 vs 0.249,  no (practice data; on the 23 frozen folds
+                                              not better)                        0.405 vs 0.417)
+    2 does it know when it is sure?           closed in the safety check         YES: NRN-QB-CELL-C PASS (22 of 23 chromosomes)
+                                              (planted noise found on too few      surest 10% of switch-offs r 0.80,
+                                              chromosomes)                         least sure 10% r 0.31
+    3 better at that than a simple stand-in?  no (practice data)                 no (practice data; frozen folds: the
+                                                                                 stand-in sorts better, 0.51 vs 0.39)
+  The spread is about the right size for the side data (66-67% of answers inside +-1 spread; 68% is right) and too
+    wide for the cell's response (85%). What makes it 'sure' on the cell's response is mostly a large predicted change;
+    the spread by itself points the wrong way.
+  THE BRAIN: the qubit block for the cell's response is now in the network (NN-5C1C1602B8B1), trusted only for saying
+    how sure it is.
+  FOUND ON THE WAY: in the earlier fluid cycles the plain-weight start had seen the rows used to check learning, so it
+    looked unbeatable; their held-out tests stay fair, but 'the neurons found nothing extra' may partly come from this.
+    Fixed here (ledger note FLUID-START-LEAK); the earlier cycles were not re-run.
+  IN SIMPLE: the qubit idea works as a way for the brain to say how sure it is -- when it is sure it is usually right --
+    but it does not predict better, and a plain 'where am I usually wrong' model does the sureness job better.

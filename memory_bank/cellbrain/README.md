@@ -350,3 +350,10 @@ In total, 44,082 facts and 16 layers were added.
 - **Part B (major data with side data):** the whole-cell response with all inputs + the switch-off's own readouts vs the locked cellfluid block: NRN-CELLS-P PASS (processes 0.417 -> 0.480, 22/23), NRN-CELLS-G PASS (genes 0.215 -> 0.240, 23/23). Readouts come from the same experiment (a fill-in, not a forecast).
 - **Brain:** network **NN-984497835CF8** (blocks `neuro.cell.side`, `neuro.cell.response_readouts`; layer `CELLRESP3_K562`). Ledger notes `CELLSIDE-1`, `CELLSIDE-HOWGOOD`; files `outputs/cellside/`.
 - **How good (description):** top-10% picks right 18-54% (chance 10%); with readouts clear process moves called right 91% (83% without), processes tracked at median r 0.65 (0.56).
+
+
+## Qubitbrain: qubit-style neurons (qubitbrain.py; 2026-12-01)
+
+- **Design:** qubit weights (+-s when measured, chance cos^2(theta/2)) and qubit neurons turned by the data (angle a = w.x + b, +1 with chance cos^2(a/2)) on top of plain weights; average = prediction, spread = sureness (exact moments, checked against 4,000 simulated measurements); fluid until validation stops improving; locked. Same inputs as the current brain on two tasks (side data, cell response). `python3 -I rem/atlas/qubitbrain.py fit | trial | declare | cv | test | write`.
+- **Result:** not more accurate (A claims stopped on DEV; frozen folds CELL 0.405 vs 0.417); sureness honest on the cell response: NRN-QB-CELL-C PASS (surer half better by r +0.168, 22/23 chromosomes; surest 10% r 0.80 vs least sure 10% 0.31); SIDE-C closed in the trial; a plain error-predictor sorts better (S claims stopped). Spread too wide on the cell task (85% inside +-1 spread).
+- **Brain:** network **NN-5C1C1602B8B1**, block `qubit.cell` (trusted for sureness only), `FoldBrain.qubit(lesson, X)` -> (average, spread). Ledger notes `QUBITBRAIN-1`, `FLUID-START-LEAK` (earlier fluid starts had seen their validation rows); files `outputs/qubitbrain/`.

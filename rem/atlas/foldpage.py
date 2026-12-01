@@ -346,6 +346,18 @@ def build(out, g22dir=None):
             sim += [dict(q=f"Whole cell with the side data: the {lvl}' response when a switch-off's few side numbers are measured too", verdict=v(r), n=void(r, f"{r['median_whole']:.3f} without, {r['median_readout']:.3f} with the side numbers; better on {up} of 23 chromosomes"))]
             charts9.append(dict(title=t, fmt="num", max=0.6, items=[dict(label="All data, no side numbers", v=r["median_whole"], alt=True), dict(label="+ the switch-off's side numbers", v=r["median_readout"])],
                                 note=f"Pearson r, every switch-off predicted by a frozen brain that never saw its chromosome. Better on {up} of 23." + (f" Clear process moves called right: {rw['direction_right']['readout']:.0%} (without: {rw['direction_right']['whole']:.0%})." if lvl == "processes" else "")))
+    charts10 = []; QBT = J("qubitbrain", "qb_tests.json") if os.path.exists(R("outputs", "qubitbrain", "qb_tests.json")) else None
+    if QBT:
+        QD = J("qubitbrain", "qb_description.json"); qbc = QBT["NRN-QB-CELL-C"]; qbs = QD["by_share"]
+        sim += [dict(q="Qubit-style neurons: does the brain know when it is sure about a switch-off's effect on the cell's processes?", verdict=v(qbc),
+                     n=void(qbc, f"the half it is surer about is predicted better by r {qbc['median_gain']:+.2f}, on {qbc['better_on']} of 23 chromosomes"))]
+        charts10 = [dict(title="Does it know when it is sure?", fmt="num", max=1, items=[dict(label="Least sure 10%", v=qbs["0.1"]["least_sure"], alt=True), dict(label="Least sure half", v=qbs["0.5"]["least_sure"], alt=True),
+                                                                                      dict(label="Surest half", v=qbs["0.5"]["surest"]), dict(label="Surest 10%", v=qbs["0.1"]["surest"])],
+                         note=f"How well the cell's process response is predicted (median r), for the 3,740 switch-offs sorted by how sure the frozen qubit brain says it is. Passed on {qbc['better_on']} of 23 chromosomes."),
+                    dict(title="Is it more accurate?", fmt="num", max=0.6, items=[dict(label="Current brain", v=QD["accuracy"]["current"], alt=True), dict(label="Qubit brain", v=QD["accuracy"]["qubit"])],
+                         note=f"The cell's processes, every chromosome held out in turn. No: better on {QD['accuracy']['qubit_better_on']} of 23 chromosomes only (stopped on practice data, so not a tested claim)."),
+                    dict(title="Who knows better when it is sure?", fmt="num", max=0.6, items=[dict(label="Simple stand-in", v=QD["spearman_sureness_quality"]["stand_in"], alt=True), dict(label="Qubit brain", v=QD["spearman_sureness_quality"]["qubit"])],
+                         note="How closely each one's sureness follows how good its prediction turned out (rank correlation). The stand-in is the current brain plus a plain model of where it is usually wrong.")]
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
     esteps = [
@@ -476,7 +488,14 @@ def build(out, g22dir=None):
               trace("HCT116, motor destroyed", "hct116_34_auxin", "hct116", D3["r_auxin"], 34.6)]
     kap = g23["reported"]["strengths"]
     fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, wsteps=wsteps,
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, wsteps=wsteps,
+                qubit_intro=("A different kind of neuron, built on a question: what if every neuron and every weight were like a qubit, 1 and 0 at once, and only took a value when data reached it? "
+                             "Here each one is 'both' with a chance the learning sets, and the incoming gene turns each neuron. Measured many times, the brain gives an answer and a spread: how sure it is. "
+                             "It runs on an ordinary computer, as a simulation of the idea."),
+                qubit_note=("Tested on the two whole-cell skills with the same inputs as the current brain, so only the neurons differ. Six questions were written down first: more accurate, knows when it is sure, "
+                            "and better at that than a simple stand-in, each for the side measurements and for the cell's response. Only 'knows when it is sure' for the cell's response got through the practice "
+                            "data and its safety checks, and it passed. Its spread is too wide there: 85% of true answers fall inside one spread, where 68% would be right. Found on the way: in earlier cycles "
+                            "the starting weights had seen the rows used to check learning; fixed here."),
                 side_intro=("The same experiment measured more than RNA changes: how many cells survived each switch-off, how much RNA each cell had, its share of mitochondrial RNA and of RNA from "
                             "jumping genes, a score for cells gaining or losing a chromosome, and how far and how unevenly the cells moved from normal. All of it is now in the memory bank. "
                             "The brain learnt two things from it. First, to forecast these numbers for a gene it never saw switched off. Second, to use them: given a switch-off's few side numbers, "
