@@ -167,8 +167,21 @@ def fluid_run(blk, X):
     X = np.where(np.isfinite(X), X, np.asarray(blk["fill"], float)); return nc.run_block(blk, X[:, None, :])[:, 0, :]
 
 
+_BASIS = {}
+
+
+def basis(Y, T):
+    """the tide and the top 50 response patterns of the training knockdowns: exactly the top singular vectors of the centred table, computed from the
+    knockdown x knockdown cross-product (a full SVD of 3,600 x 8,248 took minutes per call); kept for the fold so the five blocks share it."""
+    key = (id(Y), hashlib.sha1(np.asarray(T).tobytes()).hexdigest())
+    if key not in _BASIS:
+        Yt = Y[T].astype(np.float64); tide = Yt.mean(0); C = Yt - tide; w, U = np.linalg.eigh(C @ C.T); top = np.argsort(w)[::-1][:cl.NPC]; s = np.sqrt(np.maximum(w[top], 1e-12))
+        V = (U[:, top].T @ C) / s[:, None]; _BASIS.clear(); _BASIS[key] = (tide, V)
+    return _BASIS[key]
+
+
 def train_arm(d, T, which, Y, lr=None, perm=None):
-    tide, V = cl.basis(Y[T]); PT = (Y[T] - tide) @ V.T; blk, lr, r = fluid_fit(inputs(d, which, T, T, PT, perm), PT, lr); return dict(blk=blk, tide=tide, V=V, PT=PT, T=np.asarray(T), lr=lr, ridge=r)
+    tide, V = basis(Y, T); PT = (Y[T] - tide) @ V.T; blk, lr, r = fluid_fit(inputs(d, which, T, T, PT, perm), PT, lr); return dict(blk=blk, tide=tide, V=V, PT=PT, T=np.asarray(T), lr=lr, ridge=r)
 
 
 def pred_arm(d, m, which, rows, perm=None, ridge=False):
@@ -267,12 +280,14 @@ def _read():
     return [json.loads(x) for x in open(LEDGER)] if os.path.exists(LEDGER) else []
 
 
-def declare():
-    have = {r["id"] for r in _read() if r["op"] == "declare"}; F = json.load(open(FITJ)); new = []
+def declare(why=None):
+    """a claim is declared once; it may be declared again (the newest declaration counts) only before it has a result, with a stated reason."""
+    have = {r["id"]: r for r in _read() if r["op"] == "declare"}; done = {r["id"] for r in _read() if r["op"] == "result"}; F = json.load(open(FITJ)); new = []
     with open(LEDGER, "a") as f:
         for cid, ok in gates().items():
-            if ok and cid not in have:
+            if ok and (cid not in have or (why and cid not in done)):
                 f.write(json.dumps(dict(op="declare", id=cid, at=cbb.now(), code_sha=code_sha(), commit=gx._git("rev-parse", "HEAD").stdout.strip(), claim=TEXT[cid], folds=ALLCH,
+                                        **({"supersedes": have[cid]["code_sha"], "why": why} if cid in have else {}),
                                         fitted={k: v for k, v in F.items() if k in ("genes", "processes", "trial", "learning_rates")}), sort_keys=True, default=float) + "\n"); new.append(cid)
     print("declared", new)
 
@@ -370,4 +385,4 @@ def write():
 
 
 if __name__ == "__main__":
-    {"build": build, "fit": fit, "trial": trial, "declare": declare, "cv": cv, "test": test, "write": write}[sys.argv[1]]()
+    {"build": build, "fit": fit, "trial": trial, "declare": lambda: declare(sys.argv[2] if len(sys.argv) > 2 else None), "cv": cv, "test": test, "write": write}[sys.argv[1]]()
