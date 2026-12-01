@@ -7274,3 +7274,9 @@ CELLFLUID: fluid weights, chromosome + whole cell, tested over the whole cell   
       switch-offs share. Strong switch-offs: 0.61; weak ones: 0.29.
     Yardstick: a second, separately run experiment on 1,565 of the same switch-offs matches at 0.47 and gets 84%
       of clear directions; the brain 0.58 and 91% on the same ones (rough: the second screen was run differently).
+
+  WHAT THE PERTURB-SEQ TABLE SAYS ABOUT CHROMOSOMES (description; rem/atlas/perturbseq_chromsig.py)
+    It reads RNA only -- no images, no loops. Two signals: (a) genes within 50 kb of a switched-off gene are dimmed too
+    (12% clearly down vs ~0.5% elsewhere): the CRISPRi tool reaching neighbours, not a change of shape; (b) 40 switch-offs move
+    a whole chromosome's genes together -- mostly genes of chromosome sorting in division (SPC24, AURKA, ANAPC4/10): cells gain or lose
+    a chromosome.
