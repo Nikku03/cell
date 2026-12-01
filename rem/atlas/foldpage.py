@@ -319,6 +319,13 @@ def build(out, g22dir=None):
         charts8.insert(0, dict(title="The whole cell, every chromosome (fluid brain)", fmt="num", max=0.5, items=[dict(label="Every knockdown alike", v=fv["median_tide"], alt=True), dict(label="Chromosome data only", v=fv["median_chrom"], alt=True),
                                                                                                                  dict(label="Chromosome + whole cell", v=fv["median_whole"])],
                                note=f"All {fv['knockdowns_scored']:,} switch-offs, each predicted by a frozen brain that never saw its chromosome (23 brains). Better on {fup} of 23 chromosomes. This brain is now part of the network."))
+    HG = J("cellfluid", "how_good.json") if os.path.exists(R("outputs", "cellfluid", "how_good.json")) else None
+    if HG:
+        cm = HG["clear_moves"]["direction_right"]
+        charts8.insert(1 if fv else 0, dict(title="How good: does it call the direction right?", fmt="pct", max=1, ref=0.5, refLabel="coin flip",
+                                            items=[dict(label="Average guess", v=cm["average"], alt=True), dict(label="Chromosome data only", v=cm["chromosome"], alt=True), dict(label="Chromosome + whole cell", v=cm["whole"])],
+                                            note=f"When one of the cell's processes clearly goes up or down after a switch-off ({HG['clear_moves']['count']:,} such moves in {HG['clear_moves']['switchoffs_with_any']:,} switch-offs), how often the frozen brain "
+                                                 f"says the right direction. Across switch-offs it follows each process at a median r of {HG['processes_tracked']['median_r']:.2f} (chromosome data alone {HG['processes_tracked']['chromosome_only_median_r']:.2f})."))
     if cx:
         charts8.insert(1, dict(title="Processes, fresh test on chromosome X", fmt="num", max=0.5, items=[dict(label="Every knockdown alike", v=cx["median_tide"], alt=True), dict(label="What it saw before", v=cx["median_before"], alt=True),
                                                                                                         dict(label="With the whole cell", v=cx["median_whole"])],

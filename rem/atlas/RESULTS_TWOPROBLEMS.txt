@@ -7263,3 +7263,14 @@ CELLFLUID: fluid weights, chromosome + whole cell, tested over the whole cell   
   IN SIMPLE: tested over the whole cell, the brain that knows the cell (not only the chromosome) says better which of
   the cell's processes go up or down when a gene is switched off -- on 22 of 23 chromosomes. Letting every weight move
   freely did not add anything beyond the plain weights.
+
+  HOW GOOD IS IT FOR THE WHOLE CELL? (description of the 23 locked folds; rem/atlas/cellfluid_howgood.py)
+    When a process clearly moves (beyond 2 sd), the brain calls the direction right 83% of the time
+      (chromosome only 53%, a coin flip; average guess 30%).
+    Across switch-offs it tracks each process at a median r of 0.56 (86% of processes above 0.5); chromosome
+      data alone 0.06. Best: ubiquitination, neddylation, DNA repair; worst: ROBO signalling, ribosome
+      quality control, amino-acid metabolism.
+    Per switch-off, the whole-response match is r 0.41; most of it (0.34) is the response all
+      switch-offs share. Strong switch-offs: 0.61; weak ones: 0.29.
+    Yardstick: a second, separately run experiment on 1,565 of the same switch-offs matches at 0.47 and gets 84%
+      of clear directions; the brain 0.58 and 91% on the same ones (rough: the second screen was run differently).
