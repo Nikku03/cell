@@ -360,6 +360,12 @@ def test():
 
 
 # ---------------------------------------------------------------- 7: write
+def input_names():
+    c = np.load(os.path.join(cl.CACHE, "cell.npz"))
+    return (list(c["bnames"]) + CNAMES + list(c["fnames"]) + [f"membership_{j}" for j in range(cl.NEMB)]
+            + [f"{k}_{x}" for k in ("complex", "pathway", "partner") for x in [f"pattern_{j}" for j in range(cl.NPC)] + ["count"]])
+
+
 def w_final():
     _threads(); d = data(); lrs = json.load(open(FITJ))["learning_rates"]; T = np.arange(len(d["genes"])); m = train_arm(d, T, "whole", d["R"], lrs["whole"]); return m
 
@@ -373,7 +379,7 @@ def write():
         np.savez_compressed(lay, tide=m["tide"], V=m["V"], PT=m["PT"], T=m["T"], genes=c["genes"], measured=c["measured"], proc_data=S.data, proc_indices=S.indices, proc_indptr=S.indptr, proc_shape=np.array(S.shape))
         f = cbb.layer_fact("CELLRESP2_K562", 1, "genewhole", lay, "the fluid whole-cell response brain's basis: tide + 50 patterns over 8,248 measured genes from all chromosomes, the pattern strengths of every knockdown, the process table",
                            "-", "log2 fold change", inputs=tuple(json.load(open(os.path.join(cl.OUT, "cell_build.json")))["layer_facts"]), tier="derived"); cbb.bank().add_many([f])
-        b = dict(m["blk"], lesson="cell.response", inputs=list(np.load(os.path.join(cl.CACHE, "cell.npz"))["bnames"]) + CNAMES + ["whole-cell facts, memberships, partners' responses"], task="reg", time=False, K=nc.K_STATIC,
+        b = dict(m["blk"], lesson="cell.response", inputs=input_names(), task="reg", time=False, K=nc.K_STATIC,
                  locked_sha=nc.block_sha({k: v for k, v in m["blk"].items() if k in ("members", "x_mean", "x_sd", "y_mean", "y_sd")}), basis_layer="CELLRESP2_K562", basis_sha=f.value["sha256"], trusted_levels=["genes" if c == "NRN-CELLF-G" else "processes" for c in ok])
         names, vals = nc.flat_block(b); d = json.load(open(nl.BLOCKS))
         blk = dict(name="neuro.cell.response", claims=ok, names=names, values=vals, neuro=b,

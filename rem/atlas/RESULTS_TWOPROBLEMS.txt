@@ -7239,3 +7239,27 @@ CELLLEARN: the whole cell at once -- what does the cell do when one gene is swit
        Tried: cleaner answers (two measurements averaged), partners added directly -- gene-level gain +0.008 to +0.010
        against +0.011 for the current design. Nothing better, so the gene-by-gene question was not tested again.
        What would help: more repeat measurements of each switch-off (less noise), not a different way of using partners.
+
+
+CELLFLUID: fluid weights, chromosome + whole cell, tested over the whole cell   (cellfluid.py; 2026-12-01)
+  Asked by the user: "Make the brain weights fluid and also this time give it whole cell data along with chromosome and
+  also test it on whole cell, not just the chromosome".
+  THE QUESTION: when one gene is switched off in K562, how does the whole cell respond (all 8,248 measured genes; all
+    998 processes)?
+  FLUID: every number of the brain's block (plain weights, 16 neurons, the neurons' inner settings) moves while it
+    learns, until it stops getting better; then it is frozen. Found on practice data: set free without restraint, the
+    numbers overfit at once; with the same restraint as before, learning settles exactly on the plain weights -- the
+    neurons found nothing extra here.
+  INPUTS: chromosome (the gene's start marks and zone, when its DNA is copied, loops at its start, stop signs nearby,
+    RNA level) with and without the whole cell (the gene's facts, its machines and processes, its partners' responses).
+  THE WHOLE-CELL TEST: every one of the 3,740 switched-off genes, on all 23 chromosomes, predicted by a frozen brain that
+    never saw its chromosome (23 brains).
+                                          average switch-off   chromosome only   chromosome + whole cell
+    the cell's 998 processes              0.341               0.347             0.417   NRN-CELLF-P PASS (22 of 23 chromosomes)
+    all 8,248 genes (practice gate)       0.198               0.198             0.204   stopped on practice data (+0.008)
+  Controls held. Over all 3,740 switch-offs the whole cell helps the process prediction for 71% of them.
+  THE BRAIN: the fluid block, trained on all chromosomes and frozen, is now part of the network (NN-19DFF082E20B), trusted
+    for the cell's processes; FoldBrain.cell_response gives the full answer for any switched-off gene.
+  IN SIMPLE: tested over the whole cell, the brain that knows the cell (not only the chromosome) says better which of
+  the cell's processes go up or down when a gene is switched off -- on 22 of 23 chromosomes. Letting every weight move
+  freely did not add anything beyond the plain weights.

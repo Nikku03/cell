@@ -202,7 +202,14 @@ class FoldBrain:
         """the cell's response to switching a gene off, from the gene's whole-cell inputs X (rows x inputs; see celllearn.inputs):
         level 'genes' -> change of the 8,248 measured genes; 'processes' -> change of the 998 processes. Basis read from the bank (checksum-checked)."""
         import scipy.sparse as sp
-        b = next(b for b in self.blocks if b["name"] == "cell.process_response"); cbb = _load("cellbrain_bank"); f, path = cbb.layer(b["linear"]["basis_layer"]); z = np.load(path)
+        cbb = _load("cellbrain_bank")
+        fluid = next((b for b in self.blocks if b["name"] == "neuro.cell.response"), None)
+        if fluid is not None:                               # the fluid whole-cell brain (cellfluid.py): chromosome + whole-cell inputs, trusted for the levels it passed
+            z = np.load(cbb.layer(fluid["neuro"]["basis_layer"])[1]); P = self.neuro("cell.response", X)[:, 0, :]; Y = z["tide"] + P @ z["V"]
+            if level == "genes":
+                return Y
+            S = sp.csr_matrix((z["proc_data"], z["proc_indices"], z["proc_indptr"]), shape=tuple(z["proc_shape"])); return np.asarray((S @ Y.T).T)
+        b = next(b for b in self.blocks if b["name"] == "cell.process_response"); f, path = cbb.layer(b["linear"]["basis_layer"]); z = np.load(path)
         v = np.asarray(b["values"], float); F = (len(v) - 50) // 53; o = 0; part = {}
         for k, n in (("coef", F * 50), ("intercept", 50), ("x_mean", F), ("x_sd", F), ("fill", F)):
             part[k] = v[o:o + n]; o += n

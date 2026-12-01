@@ -311,6 +311,14 @@ def build(out, g22dir=None):
     charts8 = [dict(title=t, fmt="num", max=0.5, items=[dict(label="Every knockdown alike", v=r["median_tide"], alt=True), dict(label="What it saw before", v=r["median_before"], alt=True), dict(label="With the whole cell", v=r["median_whole"])],
                     note=f"Match between predicted and measured response (Pearson r) for {r['knockdowns_scored']:,} genes of held-out chromosomes. {'Passed: better on all 11.' if v(r) == 'PASS' else 'Not passed: the gain is under the bar of +0.01.'}")
                for t, r in (("The cell's 998 processes", cp), ("All 8,248 measured genes", cg))]
+    FT = J("cellfluid", "fluid_tests.json"); fv = FT.get("NRN-CELLF-P")
+    if fv:
+        fup = sum(fv["per_chromosome"]["whole"][c] > fv["per_chromosome"]["chrom"][c] for c in fv["per_chromosome"]["whole"])
+        sim += [dict(q="Whole cell, every chromosome: fluid brain with chromosome + whole-cell data, each chromosome held out in turn -- the cell's processes", verdict=v(fv),
+                     n=void(fv, f"{fv['median_chrom']:.3f} chromosome only, {fv['median_whole']:.3f} with the whole cell; better on {fup} of 23 chromosomes ({fv['knockdowns_scored']:,} switch-offs)"))]
+        charts8.insert(0, dict(title="The whole cell, every chromosome (fluid brain)", fmt="num", max=0.5, items=[dict(label="Every knockdown alike", v=fv["median_tide"], alt=True), dict(label="Chromosome data only", v=fv["median_chrom"], alt=True),
+                                                                                                                 dict(label="Chromosome + whole cell", v=fv["median_whole"])],
+                               note=f"All {fv['knockdowns_scored']:,} switch-offs, each predicted by a frozen brain that never saw its chromosome (23 brains). Better on {fup} of 23 chromosomes. This brain is now part of the network."))
     if cx:
         charts8.insert(1, dict(title="Processes, fresh test on chromosome X", fmt="num", max=0.5, items=[dict(label="Every knockdown alike", v=cx["median_tide"], alt=True), dict(label="What it saw before", v=cx["median_before"], alt=True),
                                                                                                         dict(label="With the whole cell", v=cx["median_whole"])],
@@ -447,10 +455,12 @@ def build(out, g22dir=None):
     fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
     data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, wsteps=wsteps,
                 cell_intro=("The questions above are about one gene at a time. This one is about the whole cell: when one gene is switched off, what happens to everything else? "
-                            "The brain predicts the change of all 8,248 measured genes, and from them the change of the cell's 998 processes, for genes it never saw switched off."),
+                            "The brain predicts the change of all 8,248 measured genes, and from them the change of the cell's 998 processes, for genes it never saw switched off. "
+                            "In the latest version its weights stay fluid while it learns, it sees the gene's chromosome and the whole cell together, and it is tested on every chromosome in turn."),
                 cell_note=("Knockdown data: Replogle et al. 2022 (K562, genome-wide). Only knockdowns that visibly change the cell are scored (at least 50 genes move). 'Every knockdown alike' is what you get by always "
                            "predicting the average response. The process skill was kept after a fresh test on chromosome X. Gene by gene it was not: one switch-off measured in two experiments agrees at only r 0.23, "
-                           "so single measurements are mostly noise. Using the responses of the gene's partners did not help either."), wlessons=wlessons, fsteps=fsteps,
+                           "so single measurements are mostly noise. Using the responses of the gene's partners did not help either. Fluid weights: set free, every number moved while learning, but with this much data "
+                           "learning settled exactly on the plain weights; the neurons found nothing extra."), wlessons=wlessons, fsteps=fsteps,
                 whole_intro=("Until now the brain's questions about genes saw only the DNA: marks and methylation at the gene's start and how the DNA folds. The memory bank holds much more about the same cell. "
                              "We gave all of it to the brain, let it learn on practice chromosomes, froze its weights, and tested it once on genes it had never seen."),
                 whole_note=("Limits: one cell line (K562). 'Is a gene on' may see a faint trace of its answer through the enhancer-link map, which was built with expression data that includes K562. "
