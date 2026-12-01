@@ -209,5 +209,19 @@
   ],
   "count_z_over_3": 581,
   "neighbour_artefacts": "BGLAP starts 29 kb from the kinetochore gene PMF1; DERL2 starts 526 bp from the kinetochore gene MIS12"
+ },
+ "definitions_from_the_paper": {
+  "source": "Replogle et al. 2022 Cell, PMC9380471 STAR Methods (doi 10.1016/j.cell.2022.05.013); the column names themselves do not appear in the paper",
+  "TE_ratio": "share of a cell's RNA from transposable elements (LINE/SINE/LTR/DNA/retroposon; STARsolo multimapping + scTE, non-intronic), averaged over the perturbation's cells ('fraction TE', Fig 4F)",
+  "mean_leverage_score": "how far the perturbation's cells lie from controls (magnitude and penetrance): per-cell leverage in the top 20 singular vectors, log, z-normalised to controls; correlates with DEG count (rho 0.71)",
+  "std_leverage_score": "spread of those per-cell leverage scores: how variable the response is between cells",
+  "cnv_score_z": "the paper's chromosomal-instability (CIN) score: inferCNV copy-number vectors per cell, mean sum of squares, z-normalised to non-targeting controls",
+  "energy_test_p_value": "permutation energy-distance test of the cells' top 20 PCs against 5,000 control cells (10,000 permutations); no multiple-testing correction stated",
+  "anderson_darling_counts / mann_whitney_counts": "number of genes whose distribution differs from controls (BH-adjusted), by each test",
+  "z_gemgroup_UMI": "total RNA per cell, z-scored to control cells of the same lane, averaged per perturbation",
+  "mitopercent": "mitochondrial share of RNA; the paper has two definitions (all mito-encoded UMIs for QC; the 13 mtDNA protein-coding genes for 'fraction mtRNA') and does not say which this column is",
+  "core_control": "non-targeting guides kept as controls (514 of 585)",
+  "not_defined_in_the_paper": "UMI_count_unfiltered, num_cells_filtered / unfiltered, control_expr / fold_expr / pct_expr (read here as target expression in controls, ratio, and percent change: the paper defines knockdown as the ratio of mean target expression in perturbed vs control cells), and the per-gene var columns (mean, std, cv, gini, clean_*)",
+  "te_ratio_in_k562_gw": "median 0.0137 (1st-99th percentile 0.0127-0.0185)"
  }
 }
