@@ -1,0 +1,102 @@
+{
+ "read old dense": {
+  "targets": 120,
+  "lanes": 4,
+  "S_sum": 9845082.0
+ },
+ "read new sparse": {
+  "targets": 120,
+  "lanes": 4,
+  "S_sum": 9845082.0
+ },
+ "selection": {
+  "eligible": 120,
+  "selected": 25,
+  "exam": 20
+ },
+ "ORACLE": {
+  "CG-K562-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.307,
+   "comparison": 0.739,
+   "controls": {
+    "mismatch_below_true_pair_p": 9.5367431640625e-07,
+    "right_gene_beats_wrong_gene_p": 9.5367431640625e-07,
+    "ok": true
+   }
+  },
+  "CG-K562-RES": {
+   "verdict": "FAIL",
+   "cellgemma": 0.326,
+   "comparison": 0.746,
+   "controls": {
+    "mismatch_below_true_pair_p": 9.5367431640625e-07,
+    "right_gene_beats_wrong_gene_p": 9.5367431640625e-07,
+    "ok": true
+   }
+  },
+  "CG-K562-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.307,
+   "comparison": 0.007,
+   "controls": {
+    "mismatch_below_true_pair_p": 9.5367431640625e-07,
+    "right_gene_beats_wrong_gene_p": 9.5367431640625e-07,
+    "ok": true
+   }
+  },
+  "CG-K562-SEP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.325,
+   "comparison": 0.873,
+   "controls": {
+    "mismatch_below_true_pair_p": 9.5367431640625e-07,
+    "right_gene_beats_wrong_gene_p": 9.5367431640625e-07,
+    "ok": true
+   }
+  }
+ },
+ "RANDOM": {
+  "CG-K562-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.0,
+   "comparison": 0.739,
+   "controls": {
+    "mismatch_below_true_pair_p": 9.5367431640625e-07,
+    "right_gene_beats_wrong_gene_p": 0.5880985260009766,
+    "ok": false
+   }
+  },
+  "CG-K562-RES": {
+   "verdict": "VOID (controls)",
+   "cellgemma": -0.002,
+   "comparison": 0.746,
+   "controls": {
+    "mismatch_below_true_pair_p": 9.5367431640625e-07,
+    "right_gene_beats_wrong_gene_p": 0.5880985260009766,
+    "ok": false
+   }
+  },
+  "CG-K562-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.0,
+   "comparison": 0.007,
+   "controls": {
+    "mismatch_below_true_pair_p": 9.5367431640625e-07,
+    "right_gene_beats_wrong_gene_p": 0.5880985260009766,
+    "ok": false
+   }
+  },
+  "CG-K562-SEP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.006,
+   "comparison": 0.873,
+   "controls": {
+    "mismatch_below_true_pair_p": 9.5367431640625e-07,
+    "right_gene_beats_wrong_gene_p": 0.5880985260009766,
+    "ok": false
+   }
+  }
+ },
+ "pipeline_ok": true
+}
