@@ -7494,3 +7494,31 @@ CL10: THE BRAIN LEARNS EACH NEW CELL TYPE  (celltype10.py; 2026-12-02; 22 claims
     it beats it clearly only in K562 and EmeraldBay. For Tahoe, Parse and sci-Plex the gain comes from knowing the cell line /
     cell type, not the perturbation (the wrong-perturbation control fails). Limits: 49-100 training perturbations outside the four
     screens (the export kept 150 per dataset); the test half was seen once before (BR10). Outputs: outputs/celltype10/.
+
+CELL-LINE ATLAS FOR THE 10 CELLGEMMA DATASETS  (linesbank.py; 2026-12-02; data, description only)
+  Asked by the user: "get all the data that you can find for these cell lines, like which genes are active and any experimental
+    data for processes and chromosome folding or epigenetics or anything".
+  Targets: K562, HepG2, Jurkat, hTERT-RPE1, H1, A549, MCF7, A375, HA1E, HeLa, HT-29, PC-3, 52 Tahoe/EmeraldBay cancer lines in
+    DepMap (LS174T, hTERT-HPNE not), and the blood cell types of Parse/Dong. Three helpers mapped the sources; every file streamed,
+    only our lines kept.
+  ALREADY IN THE BANK: RNA (DepMap 58/60 lines; HPA incl. RPE1, Jurkat, HeLa), CRISPR dependency (48/60), proteins (ProCan 52,
+    CCLE 40), promoter DNase (most ENCODE lines and blood types), active genes for ~840 cell types (CELLxGENE).
+  NEW LAYERS (local cache; summaries committed in outputs/linesbank/):
+    LINES_DNA       DepMap 24Q4 (CC BY 4.0): copy number per gene, damaging + hotspot mutations, MSI / ploidy / WGD / CIN /
+                    aneuploidy, 2,378 fusions -- 66 models (60 lines + 6 hTERT-RPE1 clones)
+    LINES_CCLE2019  promoter DNA methylation (RRBS, 50 lines, 16,273 genes), 225 metabolites (54), 42 global histone marks (51),
+                    214 RPPA (phospho-)proteins (54)
+    LINES_DRUGS     PRISM 20Q2: AUC of 1,489 drugs in 53 lines
+    LINES_FOLD      Hi-C (ENCODE, 4DN; GRCh38) for 15: HepG2, Jurkat, RPE1, MCF7, PC-3, PANC-1, NCI-H460, RPMI-7951, A549, H1,
+                    HeLa, CD14 monocytes, naive CD4 T, B, NK -- compartments per 100 kb (oriented by gene density), loops,
+                    domain boundaries; per gene: compartment, loop anchors within 10 kb, distance to a boundary
+    LINES_EPI       293 histone-mark / open-chromatin files (H3K4me3, H3K27ac, H3K4me1, H3K27me3, H3K36me3, H3K9me3, DNase,
+                    ATAC; ENCODE + ChIP-Atlas) for 61 lines and blood cell types; promoter peak signal and body coverage per
+                    gene; 28 ENCODE RNA-seq profiles (incl. H1 and 13 blood cell types)
+    LINES_METH      promoter methylation from 10 ENCODE WGBS (HepG2, H1, A549, HeLa, K562, CD14 mono, T, B, NK, CD34+)
+  CHECKS (description): compartments follow gene activity (rho 0.17-0.44 in 9 lines; HeLa's first 4DN table failed this and was
+    replaced by the deep Dekker set: 0.27); genes with a promoter H3K4me3 / H3K27ac / DNase peak are 1.7-2.9 log-TPM more active
+    (all 28 samples), with H3K27me3 1.0-2.3 less; promoter methylation vs RNA rho -0.28 to -0.50 (K562 -0.09: globally
+    hypomethylated).
+  GAPS: replication timing (hg19 or login only); Hi-C for HT-29, HA1E and most Tahoe lines; WGBS for MCF7, PC-3 and most cancer
+    lines (CCLE RRBS covers 50); several ChIP-Atlas broad-mark calls nearly empty (e.g. RPE1 H3K27me3); HA1E has DNA / RNA only.

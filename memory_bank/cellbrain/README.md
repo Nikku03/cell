@@ -384,3 +384,9 @@ In total, 44,082 facts and 16 layers were added.
 
 - **How:** one learner per dataset, trained on that cell type's own DEV half (bank screen tables for K562 / HepG2 / Jurkat / RPE1; DEV units elsewhere), weighing its usual response, its context, related perturbations seen there, the K562 memory and the locked brain (one weight each). 22 claims (`CL10-<ENTRY>-MS/REP`) declared before scoring; second look at BR10's EXAM units.
 - **Result:** 2 of 22 pass: K562 (0.19 vs usual 0.12) and EmeraldBay (0.17 vs 0.13). Far above K562-only knowledge elsewhere (HepG2 0.25, RPE1 0.28, switch-on 0.54, Tahoe 0.44) but mostly equal to each cell type's usual response; drug and cytokine gains come from knowing the cell line, not the perturbation (controls VOID). Nothing reaches a repeat. `outputs/celltype10/cl10_tests.json`; page section "Ten more datasets".
+
+## Cell-line atlas for the 10 CellGemma datasets (linesbank.py; 2026-12-02)
+
+- **Asked:** "get all the data that you can find for these cell lines ... which genes are active ... processes and chromosome folding or epigenetics or anything".
+- **New layers (local):** `LINES_DNA` (DepMap 24Q4 copy number, mutations, genome signatures, fusions; 66 models), `LINES_CCLE2019` (promoter methylation 50 lines, 225 metabolites, 42 global histone marks, RPPA), `LINES_DRUGS` (PRISM 1,489 drugs x 53 lines), `LINES_FOLD` (Hi-C compartments / loops / boundaries for 15 lines and blood cell types), `LINES_EPI` (293 histone-mark / open-chromatin files and 28 RNA-seq for 61 lines and blood types), `LINES_METH` (10 WGBS promoter methylation). Already held: RNA, dependency, proteins, promoter DNase, CELLxGENE active genes.
+- **Checks:** compartments, promoter marks and methylation all line up with gene activity in the expected directions. Gaps: replication timing, Hi-C for most drug-screen lines, WGBS for most cancer lines. Summaries in `outputs/linesbank/`.
