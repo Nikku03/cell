@@ -503,7 +503,29 @@ def build(out, g22dir=None):
               trace("HCT116, motor destroyed", "hct116_34_auxin", "hct116", D3["r_auxin"], 34.6)]
     kap = g23["reported"]["strengths"]
     fitnote += f" Version 3 swaps the zone term for two: H3K4me1 ({kap['H3K4me1']}) and methylation ({kap['methylation']})."
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, wsteps=wsteps,
+    charts11 = []; BRT = R("outputs", "brain10", "br10_tests.json")
+    if os.path.exists(BRT):
+        BR = json.load(open(BRT)); D10 = BR["description"]; C10 = BR["claims"]
+        def v10(c):
+            x = C10.get(c, {}); return x.get("verdict", "").split(" (")[0].lower() or "not run"
+        for E, title, what in (("NADIG_K562", "K562, gene switched off (the brain's own cell)", "a second K562 screen"), ("NADIG_HEPG2", "Liver cells (HepG2), gene switched off", "K562"),
+                               ("NADIG_JURKAT", "T cells (Jurkat), gene switched off", "K562"), ("NADIG_RPE1", "Retina cells (RPE1), gene switched off", "K562"),
+                               ("VCC", "Stem cells (H1), gene switched off", "K562"), ("NORMAN", "K562, gene switched ON", "K562 switch-off, sign flipped"),
+                               ("TAHOE", "Drugs on ~50 cancer cell lines", "K562 switch-off of the drug's targets"), ("PARSE", "Cytokines on blood cells (12 donors)", None)):
+            d = D10[E]; items = [dict(label="Repeat of the experiment", v=d["r_rep"], alt=True), dict(label="Usual response", v=d["r_usual"], alt=True)]
+            if what:
+                items += [dict(label="Memory bank", v=d["r_bank"] if d["r_bank"] is not None else 0.0), dict(label="Brain", v=d["r_brain"] if d["r_brain"] is not None else 0.0)]
+            note = (f"Median r over {d['units']} test perturbations. Memory bank = the measured response in {what} ({d['with_bank']} with one); brain = the frozen brain's forecast ({d['with_brain']} with one). "
+                    f"Beats the usual response: bank {v10(f'BR10-{E}-BANK-MS')}, brain {v10(f'BR10-{E}-BRAIN-MS')}." if what else
+                    f"Median r over {d['units']} test perturbations. The brain has no way in for cytokines yet: no forecast, only the repeat and the usual response.")
+            charts11.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items], note=note))
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, wsteps=wsteps,
+                ten_intro=("Ten more datasets, the ones Google's CellGemma learnt from: genes switched off in four more cell types, genes switched on, drugs on many cancer lines, cytokines on blood "
+                           "cells, patients before and after treatment. For each perturbation the experiment was measured twice, so we know how well a repeat agrees (r, 1 = the same). "
+                           "Our brain and memory bank only know K562, so for every other cell type this asks: does knowing K562 help?"),
+                ten_note=("Forty claims were written down first. None passed. In K562 itself the memory bank (a second K562 experiment) and the brain come closest: both above the usual response, "
+                          "but not by enough to count, and well below a repeat. In every other cell type each dataset's own usual response beats anything carried over from K562: "
+                          "what a gene does when switched off depends on the cell. Drugs do not act like switching off their target genes in K562 (r near 0). Bars below 0 are shown as 0."),
                 qubit_intro=("A different kind of neuron, built on a question: what if every neuron and every weight were like a qubit, 1 and 0 at once, and only took a value when data reached it? "
                              "Here each one is 'both' with a chance the learning sets, and the incoming gene turns each neuron. Measured many times, the brain gives an answer and a spread: how sure it is. "
                              "It runs on an ordinary computer, as a simulation of the idea."),

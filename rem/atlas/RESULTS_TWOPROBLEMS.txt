@@ -7438,3 +7438,32 @@ CELLBRAIN DATA EXPORT FROM THE 10 CELLGEMMA DATASETS  (notebook ready, not yet r
     0.54-0.86), other units do not (0.05-0.10), parts rejoin exactly (outputs/cellgemma/cgx_trial.json).
   Next: bring the parts in as a bank layer; declare the brain test (does the brain predict a perturbation in a new cell type
     as well as a repeat does?) before reading its EXAM part.
+
+BR10: THE CELLBRAIN AND MEMORY BANK ON THE 10 CELLGEMMA DATASETS  (brain10.py; 2026-12-02; 40 claims declared before EXAM)
+  Asked by the user: "don't run the cellgemma, we just need data of other 10 cell types that i can give to you and we can run it
+    with brain and memory bank". Data: the user's Colab run of colab/cellbrain_data10.ipynb (code 5e058f131011c27e), 7 Drive parts,
+    every sha256 matched -> layer PERTURB10_RUNS (local only): 13 entries, 1,587 perturbations, each measured in two separate runs.
+  Per perturbation, three forecasts without its own measurement: BRAIN (the locked whole-cell brain, fold that never saw the gene's
+    chromosome), BANK (the bank's measured K562 response of the gene, or of a drug's targets), USUAL (the dataset's DEV average).
+  Trial (DEV, controls only): signs fixed for switch-ons (NORMAN) and L1000 at -1; drug controls weak already on DEV.
+  EXAM, median r with a run (repeat = r between the two runs):
+                         repeat  usual   bank   brain   claims (bank / brain beat usual)
+    K562 switch-off       0.27   0.12   0.18   0.19    FAIL (+0.019, p 0.06) / FAIL (+0.011, p 0.44)
+    HepG2 switch-off      0.27   0.27   0.10   0.19    FAIL / FAIL
+    Jurkat switch-off     0.14   0.17   0.06   0.11    FAIL / FAIL
+    RPE1 switch-off       0.33   0.29   0.06   0.18    FAIL / VOID
+    H1 switch-off (VCC)   0.80   0.13   0.04   0.06    FAIL / FAIL
+    K562 switch-ON        0.73   0.48   0.02  -0.13    VOID / VOID
+    sci-Plex drugs        0.08   0.09   0.01   0.07    VOID / VOID
+    L1000 drugs           0.06   0.01   0.00   0.02    VOID / not run (9 units)
+    Tahoe drugs           0.60   0.43   0.00  -0.01    VOID / VOID
+    EmeraldBay drugs      0.41   0.13   0.01   0.01    VOID / VOID
+    Parse cytokines       0.57   0.26     -      -     (no forecast possible; description)
+    TISCH patients       -0.05   0.24     -      -     (patient groups do not agree with each other)
+    Dong interferons      0.60   0.40     -      -     (description)
+  RESULT: 0 of 40 claims pass (21 FAIL, 17 VOID, 2 not run); no forecast reaches a repeat anywhere.
+  WHAT IT MEANS: knowing K562 helps a little in K562 itself (bank and brain above the usual response, not by enough to count).
+    In every other cell type the dataset's own usual response beats anything carried over from K562: what a switch-off does
+    depends on the cell. Drugs do not act like K562 switch-offs of their listed targets (r near 0; controls fail). The repeat
+    itself is weak where few cells carry each switch-off (single-cell essential screens: 0.14-0.33) and strong where many do
+    (H1 0.80, Norman 0.73, Tahoe 0.60, Parse 0.57). Outputs: outputs/brain10/br10_tests.json; page section "Ten more datasets".

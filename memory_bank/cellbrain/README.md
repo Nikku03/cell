@@ -373,3 +373,9 @@ In total, 44,082 facts and 16 layers were added.
 - **Claims:** 27 (`CG10-<ENTRY>-REP`, `-MS`, `CG10-NADIG_K562-SEP`), BH over all, controls (mismatch, wrong perturbation). Earlier `CG-*` claims withdrawn (never run; ledger `CG-SUPERSEDED`).
 - **Dry run on made-up data:** all formats read; fake perfect predictor passes MS in all 13, random passes nothing (`outputs/cellgemma/cg10_trial.json`).
 - **Quick version CG10Q (user: "is there easier and faster way" ... "do it"):** 6 small datasets (K562 two separate screens, Norman, sci-Plex, Parse, TISCH2, Dong), 20 EXAM units each, ~11 GB and ~240 predictions; code `0e679938d448f937` (commit `8b879b83`), notebook `colab/cellgemma_quick.ipynb`; 12 claims `CG10Q-*` declared (ledger note `CG10Q-CHOSEN`); dry run `outputs/cellgemma/cg10q_trial.json`. The full CG10 claims stay declared but are not being run now.
+
+## BR10: the brain and memory bank on the 10 CellGemma datasets (brain10.py; 2026-12-02)
+
+- **Data:** the user's Colab export (colab/cellbrain_data10.ipynb, code `5e058f131011c27e`; 7 Drive parts, sha256 checked) as layer `PERTURB10_RUNS` (local only, source `perturb10`): 13 entries, 1,587 perturbations, two separate runs each, over the brain's 8,248 response genes.
+- **Test:** per perturbation, the locked brain's forecast, the bank's measured K562 response (gene or drug targets) and the dataset's usual response, each against the runs and against the repeat. 40 claims (`BR10-<ENTRY>-BANK/BRAIN-MS/REP`) declared after a DEV trial (controls only).
+- **Result:** 0 of 40 pass (21 FAIL, 17 VOID, 2 not run). In K562 bank and brain sit above the usual response (0.18, 0.19 vs 0.12; not enough to count); in HepG2, Jurkat, RPE1 and H1 the usual response wins; drugs are not their targets' K562 switch-offs (r about 0). Repeat r: 0.14-0.33 (single-cell essential screens) to 0.80 (H1). `outputs/brain10/br10_tests.json`; page section "Ten more datasets".
