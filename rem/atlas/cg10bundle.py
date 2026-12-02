@@ -249,7 +249,8 @@ def notebook_export(commit):
            "For up to 150 perturbations per dataset it keeps the **two separate measured runs** of the change each perturbation causes, over the 8,248 genes the cellbrain predicts, and saves "
            "them to your Google Drive in small pieces (8 MB each, so Claude can read them).\n\n"
            "**You need** a normal Colab runtime (CPU is fine; *High-RAM* helps) and about 60 GB of free disk. It downloads about 170 GB in pieces (each file deleted after use): "
-           "expect a few hours. Everything is saved to Drive as it goes: if Colab stops, run the notebook again and it continues where it left off. Keep the browser tab open."),
+           "expect a few hours. Progress bars show each download (size, speed, time left), each dataset being read, and an OVERALL line with the time left for everything. "
+           "Everything is saved to Drive as it goes: if Colab stops, run the notebook again and it continues where it left off (finished datasets are kept). Keep the browser tab open."),
         py(f'# Settings\nCOMMIT = "{commit}"\nEXPECTED_CODE = "{code}"\nENTRIES = "{ids}"   # remove names to skip datasets\n'
            f'OUT = "/content/drive/MyDrive/{V["out"]}"   # the data pieces are kept here\n\n'
            'import shutil\nprint("free disk: %.0f GB" % (shutil.disk_usage("/content").free / 1e9))\n'

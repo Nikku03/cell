@@ -81,23 +81,62 @@ def drug_key(name):
     return re.sub(r"[^a-z0-9]", "", str(name).lower())
 
 
+# ---------------------------------------------------------------- progress (bars with estimated time left; user: "add which shoes download status with estimated time and bar")
+DL = dict(bytes=0, t0=time.time())                                            # bytes downloaded in this session (for the overall time estimate)
+
+
+def hms(sec):
+    sec = int(max(0, sec))
+    return f"{sec // 3600} h {sec % 3600 // 60:02d} min" if sec >= 3600 else (f"{sec // 60} min {sec % 60:02d} s" if sec >= 60 else f"{sec} s")
+
+
+def bar(label, done, total, t0, unit="GB", scale=1e9, width=28):
+    """one progress line: label [#####.....] 45%  4.50 / 10.00 GB  52 MB/s  about 1 min 45 s left (rewritten in place)."""
+    el = max(time.time() - t0, 1e-6)
+    if total:
+        f = min(1.0, done / total); fill = int(round(f * width)); rate = done / el
+        eta = (total - done) / rate if rate > 0 else 0; sp = f"  {rate / 1e6:.0f} MB/s" if unit == "GB" else ""
+        nd = 0 if scale == 1 else 2
+        line = f"{label} [{'#' * fill}{'.' * (width - fill)}] {100 * f:3.0f}%  {done / scale:.{nd}f} / {total / scale:.{nd}f} {unit}{sp}  about {hms(eta)} left   "
+    else:
+        line = f"{label}  {done / scale:.2f} {unit}  {done / el / 1e6:.0f} MB/s  {hms(el)} so far   "
+    print("\r" + line, end="", flush=True)
+
+
+def remote_size(url):
+    try:
+        r = subprocess.run(["curl", "-sSIL", "--max-time", "60", url], capture_output=True, text=True)
+        n = [int(l.split(":", 1)[1]) for l in r.stdout.splitlines() if l.lower().startswith("content-length:") and l.split(":", 1)[1].strip().isdigit()]
+        return n[-1] if n and n[-1] > 1000 else None
+    except Exception:
+        return None
+
+
 # ---------------------------------------------------------------- files
 def download(url, path, nbytes=None, quiet=False):
     if os.path.exists(path) and (nbytes is None or os.path.getsize(path) == nbytes):
         return path
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True); part = path + ".part"
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True); part = path + ".part"; total = nbytes if (nbytes or quiet) else remote_size(url)
+    start = os.path.getsize(part) if os.path.exists(part) else 0; t0 = time.time()
     if not quiet:
-        log("downloading", os.path.basename(path), f"({nbytes / 1e9:.2f} GB)" if nbytes else "")
+        log("downloading", os.path.basename(path), f"({total / 1e9:.2f} GB)" if total else "")
     for attempt in range(5):
-        r = subprocess.run(["curl", "-sSfL", "--retry", "5", "-C", "-", "-o", part, url])
-        if r.returncode == 0:
+        pr_ = subprocess.Popen(["curl", "-sSfL", "--retry", "5", "-C", "-", "-o", part, url])
+        while pr_.poll() is None:
+            time.sleep(3)
+            if not quiet and os.path.exists(part):
+                bar("  " + os.path.basename(path)[:32], os.path.getsize(part), total, t0) if total else bar("  " + os.path.basename(path)[:32], os.path.getsize(part) - start, None, t0)
+        if pr_.returncode == 0:
             break
-        if r.returncode == 33 and os.path.exists(part):                       # the server cannot resume: start again
-            os.remove(part)
+        if pr_.returncode == 33 and os.path.exists(part):                     # the server cannot resume: start again
+            os.remove(part); start = 0
         time.sleep(10 * (attempt + 1))
     else:
         raise SystemExit(f"download failed: {url}")
-    if nbytes is not None and os.path.getsize(part) != nbytes:
+    got = os.path.getsize(part); DL["bytes"] += max(0, got - start)
+    if not quiet:
+        print(); log(f"  done: {got / 1e9:.2f} GB in {hms(time.time() - t0)}")
+    if nbytes is not None and got != nbytes:
         os.remove(part); raise SystemExit(f"{path}: size differs from the expected {nbytes}")
     os.replace(part, path); return path
 
@@ -259,7 +298,7 @@ class H5adScreen(CellAdapter):
     def open(self, dset):
         import h5py
         self.path = self.fetch(); self.f = h5py.File(self.path, "r"); self.ctx, self.pert, self.half = self.labels(self.f["obs"])
-        v = self.f["var"]; gn = h5_col(v, "gene_name") if "gene_name" in h5_names(v) else h5_index(v); gidx, self.sg = colmap(gn, dset, self.B["alias"]); self.R = Rows(self.f["X"], gidx)
+        v = self.f["var"]; gn = h5_col(v, "gene_name") if "gene_name" in h5_names(v) else h5_index(v); gidx, self.sg = colmap(gn, dset, self.B["alias"]); self.R = Rows(self.f["X"], gidx); self.total_rows = self.R.n
 
     def stream(self):
         for i, j, X in self.R.chunks():
@@ -322,7 +361,7 @@ class SciPlex(H5adScreen):
         self.path = self.fetch(); self.f = h5py.File(self.path, "r"); self.ctx, self.pert, self.half = self.labels(self.f["obs"])
         v = self.f["var"]; ens = np.array([str(x) for x in h5_col(v, "ensembl_id")], dtype=object); sym = np.array([str(x) for x in h5_index(v)], dtype=object)
         sym = np.where([e.startswith("ENSG") for e in ens], sym, "")                     # mouse genes out
-        gidx, self.sg = colmap(sym, dset, self.B["alias"]); self.R = Rows(self.f["X"], gidx)
+        gidx, self.sg = colmap(sym, dset, self.B["alias"]); self.R = Rows(self.f["X"], gidx); self.total_rows = self.R.n
 
     def spec(self, pert):
         name, dose = pert.rsplit("@", 1); return dict(kind="drug", drugs=[dict(name=name, smiles=self.E["smiles"].get(drug_key(name)), conc_uM=float(dose) / 1000.0)])
@@ -347,7 +386,7 @@ class Dong(H5adScreen):
         self.ctx, self.pert, self.half = ct, np.where(ctrl, "", cond), rng.integers(0, 2, len(cond)); self.runs = "random halves of one sample (no lanes or donors in the published file)"
         raw = self.f["raw"]; X = raw["X"]; n, m = int(X.attrs["shape"][0]), int(X.attrs["shape"][1]); gidx, self.sg = colmap(h5_index(raw["var"]), dset, self.B["alias"])
         M = sp.csr_matrix((X["data"][:].astype(np.float64), X["indices"][:], X["indptr"][:]), shape=(n, m)); M.data = np.expm1(M.data); rs = np.asarray(M.sum(1)).ravel()
-        M = sp.diags(tot / np.maximum(rs, 1e-9)) @ M; M.data = np.round(M.data); self.M = M.tocsr()[:, gidx].astype(np.float32)
+        M = sp.diags(tot / np.maximum(rs, 1e-9)) @ M; M.data = np.round(M.data); self.M = M.tocsr()[:, gidx].astype(np.float32); self.total_rows = self.M.shape[0]
 
     def stream(self):
         for i in range(0, self.M.shape[0], 20000):
@@ -387,9 +426,8 @@ class ParquetCells(CellAdapter):
                 t = pf.read_row_group(rg, columns=["genes", "expressions"] + self.cols); lab = self.label(t)
                 if (lab[2] >= 0).any():
                     yield lab[0], lab[1], lab[2], list_csr(t.column("genes").combine_chunks(), t.column("expressions").combine_chunks(), self.tok, len(self.sg))
-            del pf; os.remove(path)
-            if (k + 1) % 20 == 0 or k + 1 == n:
-                log(f"  {self.E['id']}: {k + 1}/{n} shards read ({time.time() - t0:.0f}s)")
+            del pf; os.remove(path); bar(f"  {self.E['id']} pieces {k + 1}/{n}", k + 1, n, t0, unit="pieces", scale=1)
+        print()
 
     def spec(self, pert):
         return dict(kind="drug", drugs=[dict(name=n, smiles=self.P["smiles"].get(drug_key(n)), conc_uM=float(c)) for n, c in (x.rsplit("@", 1) for x in pert.split(" + "))])
@@ -442,7 +480,7 @@ class L1000(CellAdapter):
         import h5py
         f = self.E["files"][0]; gz = os.path.join(self.work, f["file"]); self.path = gz[:-3]
         if not os.path.exists(self.path):
-            download(f["url"], gz, f.get("bytes")); log("  unpacking (the .gctx must be uncompressed to be read)"); subprocess.run(f"gzip -dc '{gz}' > '{self.path}.part' && mv '{self.path}.part' '{self.path}'", shell=True, check=True); os.remove(gz)
+            download(f["url"], gz, f.get("bytes")); log("  unpacking 13.5 GB -> 17 GB (the .gctx must be uncompressed to be read; about 5-10 min, no bar)"); subprocess.run(f"gzip -dc '{gz}' > '{self.path}.part' && mv '{self.path}.part' '{self.path}'", shell=True, check=True); os.remove(gz)
         self.f = h5py.File(self.path, "r"); self.Xd = self.f["0/DATA/0/matrix"]; col = [_s(x).strip() for x in self.f["0/META/COL/id"][:]]; row = [_s(x).strip() for x in self.f["0/META/ROW/id"][:]]
         self.samples_first = self.Xd.shape[0] == len(col); self.pos = {c: i for i, c in enumerate(col)}; L = self.E["l1000"]
         gidx, self.sg = colmap([L["entrez2sym"].get(r, "") for r in row], dset, self.B["alias"]); self.gidx = gidx; self.L = L; self.runs = "replicate detection plates X1 vs X2, each against its own plate's DMSO wells"
@@ -492,7 +530,7 @@ class Parse(CellAdapter):
         tmp = self.extract(self.members[0][2])
         with h5py.File(tmp, "r") as f:
             _, self.sg = colmap(h5_index(f["var"]), dset, self.B["alias"])
-        os.remove(tmp); self.col = {g: k for k, g in enumerate(self.sg)}
+        os.remove(tmp); self.col = {g: k for k, g in enumerate(self.sg)}; self.total_rows = 12 * len(self.members)
 
     def extract(self, member):
         import shutil
@@ -662,8 +700,13 @@ def build_units(E, B, work, out):
     dset = {g.upper() for g in B["export_genes"]} if export else {g.upper() for g in json.load(open(model_file(B, f"decoders/{E['decoder']}/mean_delta_global.json", work)))}
     kg = set() if export else {k.upper() for k in json.load(open(model_file(B, "kg_sentences.json", work)))}
     A = ADAPTERS[E["adapter"]](E, B, work); A.open(dset); agg = Agg(len(A.sg)); t0 = time.time(); log(f"{E['id']}: {len(A.sg):,} decoder genes measured; runs: {A.runs}")
+    tot = getattr(A, "total_rows", None); seen = 0; last = 0.0
     for chunk in A.stream():
-        agg.add(*chunk)
+        agg.add(*chunk); seen += len(chunk[0])
+        if tot and time.time() - last > 3:
+            bar(f"  reading {E['id']}", seen, tot, t0, unit="k rows", scale=1e3); last = time.time()
+    if tot:
+        bar(f"  reading {E['id']}", tot, tot, t0, unit="k rows", scale=1e3); print()
     A.close(); R = agg.result(); log(f"  summed ({time.time() - t0:.0f}s)")
     mean_mode = A.prenorm or A.deltas
     norm = (lambda v, n: v / max(n, 1)) if mean_mode else (lambda v, n: lognorm(v, E["depth"]))
@@ -1005,15 +1048,35 @@ def score_step(B, entries, work, out):
 
 
 # ---------------------------------------------------------------- main
+APPROX_GB = dict(tahoe=0.1083, emeraldbay=0.4975, tisch=1.05)                  # GB per parquet piece (Tahoe, EmeraldBay) / per TISCH2 study
+
+
+def plan_gb(E):
+    gb = sum((f.get("bytes") or 0) for f in E.get("files", [])) / 1e9 + sum((f.get("bytes") or 0) for f in (E.get("separate") or {}).values()) / 1e9
+    if E.get("parquet"):
+        gb += APPROX_GB[E["adapter"]] * len(E["parquet"]["shards"])
+    if E.get("tisch"):
+        gb += APPROX_GB["tisch"] * len(E["tisch"]["datasets"]) / 2
+    return gb
+
+
 def data_step(B, entries, work, out):
+    have = lambda E: os.path.exists(os.path.join(out, f"units_{E['id']}.json"))
+    G = {E["id"]: plan_gb(E) for E in entries}; todo = [E for E in entries if not have(E)]
+    log(f"PLAN: {len(entries)} datasets, {len(entries) - len(todo)} already done; about {sum(G[E['id']] for E in todo):.0f} GB still to download")
     for E in entries:
-        if os.path.exists(os.path.join(out, f"units_{E['id']}.json")):
-            log(E["id"], "units already prepared"); continue
+        log(f"  {E['id']:13s} {G[E['id']]:7.1f} GB  {'done' if have(E) else ''}")
+    t0 = time.time(); done_gb = 0.0
+    for i, E in enumerate(todo):
+        print(); log(f"=== dataset {i + 1} of {len(todo)}: {E['id']} (about {G[E['id']]:.1f} GB) ===")
         if E.get("needs_user_file") and not os.path.exists(E["needs_user_file"]):
             log(E["id"], f"skipped: put the file at {E['needs_user_file']} (see the notebook)"); continue
         build_units(E, B, work, out)
-        if E.get("separate") and os.path.exists(os.path.join(out, f"units_{E['id']}.json")):
+        if E.get("separate") and have(E):
             k562_separate(E, B, work, out)
+        done_gb += G[E["id"]]; left = sum(G[x["id"]] for x in todo[i + 1:]); el = time.time() - t0; rate = done_gb / el if el > 0 else 0
+        log(f"OVERALL: {i + 1} of {len(todo)} datasets done, {done_gb:.0f} of {done_gb + left:.0f} GB, {hms(el)} so far" + (f", about {hms(left / rate)} left" if rate > 0 and left > 0 else ""))
+        bar("OVERALL", done_gb * 1e9, (done_gb + left) * 1e9, t0, unit="GB", width=40); print()
 
 
 def main():
