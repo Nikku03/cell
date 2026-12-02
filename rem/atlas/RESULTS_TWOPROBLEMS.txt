@@ -7467,3 +7467,30 @@ BR10: THE CELLBRAIN AND MEMORY BANK ON THE 10 CELLGEMMA DATASETS  (brain10.py; 2
     depends on the cell. Drugs do not act like K562 switch-offs of their listed targets (r near 0; controls fail). The repeat
     itself is weak where few cells carry each switch-off (single-cell essential screens: 0.14-0.33) and strong where many do
     (H1 0.80, Norman 0.73, Tahoe 0.60, Parse 0.57). Outputs: outputs/brain10/br10_tests.json; page section "Ten more datasets".
+
+CL10: THE BRAIN LEARNS EACH NEW CELL TYPE  (celltype10.py; 2026-12-02; 22 claims declared before EXAM; second look at BR10's EXAM)
+  Asked by the user: "make the brain learn from each new cell type".
+  One learner per dataset, trained on that cell type's own DEV half only (K562 / HepG2 / Jurkat / RPE1: the bank's screen tables,
+    ~1,100-1,300 switch-offs on DEV chromosomes each; others: their 49-100 DEV units). Sources: the usual response, the context's
+    average, related perturbations seen in this cell type (same complex / pathway; same drug target or mechanism; same cytokine or
+    treatment), the K562 memory and the locked brain; one weight per source, least squares on DEV.
+  Learnt weights (DEV): related perturbations carry most (0.30-0.64); K562 memory 0.11-0.16 and the brain 0.12-0.25 in the four
+    CRISPRi lines, ~0 elsewhere; the cell line's own average 0.19-0.42 for drug and cytokine sets.
+  EXAM (median r with a run):       repeat  usual  K562 bank  K562 brain  LEARNT   claim (learnt beats usual)
+    K562 switch-off                  0.27   0.12    0.18       0.19      0.19     PASS (+0.031, q 0.005)
+    HepG2                            0.27   0.27    0.10       0.19      0.25     FAIL
+    Jurkat                           0.14   0.17    0.06       0.11      0.17     FAIL
+    RPE1                             0.33   0.29    0.06       0.18      0.28     FAIL
+    H1 (VCC)                         0.80   0.13    0.04       0.06      0.12     FAIL (median gain +0.0099 < +0.01)
+    K562 switch-ON (Norman)          0.73   0.48   -0.02       0.13      0.54     VOID (wrong-gene control p 0.06)
+    sci-Plex drugs                   0.08   0.09    0.01       0.07      0.11     VOID (wrong-drug control p 0.09)
+    L1000 drugs                      0.06   0.01    0.00      -0.02      0.01     VOID
+    Tahoe drugs                      0.60   0.43    0.00      -0.01      0.44     VOID (wrong-drug control p 0.86)
+    EmeraldBay drugs                 0.41   0.13    0.01       0.01      0.17     PASS (+0.036, q 0.0004)
+    Parse cytokines                  0.57   0.26     -          -        0.27     VOID (wrong-cytokine control p 1.0)
+  RESULT: 2 of 22 pass (K562, EmeraldBay); 9 FAIL; 11 VOID. No learnt prediction reaches a repeat.
+  WHAT IT MEANS: learning each cell type from its own data lifts the brain far above K562-only knowledge (HepG2 0.10/0.19 ->
+    0.25, RPE1 0.06/0.18 -> 0.28, switch-on -0.02 -> 0.54, Tahoe 0.00 -> 0.44), but mostly to the cell type's usual response:
+    it beats it clearly only in K562 and EmeraldBay. For Tahoe, Parse and sci-Plex the gain comes from knowing the cell line /
+    cell type, not the perturbation (the wrong-perturbation control fails). Limits: 49-100 training perturbations outside the four
+    screens (the export kept 150 per dataset); the test half was seen once before (BR10). Outputs: outputs/celltype10/.
