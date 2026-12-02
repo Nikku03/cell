@@ -95,6 +95,7 @@ SRC = {   # key: name, url, licence (local_only: kept out of git, results from i
     "depmap24q4": ("DepMap 24Q4 omics (figshare 27993248): copy number per gene, damaging / hotspot mutations, genome signatures, fusions", "https://figshare.com/articles/dataset/27993248", "CC BY 4.0"),
     "ccle2019": ("CCLE 2019 (Ghandi 2019 Nature; Li 2019 Nat Med): RRBS promoter methylation, metabolomics, global chromatin profiling, RPPA", "https://data.broadinstitute.org/ccle/", "CC BY 4.0 (as listed by DepMap; not stated on the host)"),
     "prism20q2": ("PRISM Repurposing 20Q2 secondary dose-response screen (Corsello 2020)", "https://figshare.com/articles/dataset/20564034", "CC BY 4.0"),
+    "hic_lines": ("Processed Hi-C of the target cell lines and blood cell types: ENCODE Hi-C pipeline outputs (eigenvectors, HiCCUPS / localizer loops, Arrowhead domains) and 4DN (compartment tables, loops, boundaries), GRCh38", "https://www.encodeproject.org ; https://data.4dnucleome.org", "ENCODE data use: free; 4DN: open data (cite the producing labs)"),
     "perturb10": ("The 10 CellGemma training datasets (Replogle 2022, Nadig 2025, Norman 2019, VCC 2025, sci-Plex 3, LINCS L1000, Tahoe-100M, EmeraldBay, Parse 10M PBMC, TISCH2, Dong 2023): "
                   "published quality-filtered tables reduced to two runs per perturbation on the user's Colab (colab/cellbrain_data10.ipynb)", "colab/cellbrain_data10.ipynb",
                   "mixed (CC BY 4.0, CC0, CC BY-NC 4.0 for Parse, LINCS terms); local only"),

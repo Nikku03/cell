@@ -137,5 +137,155 @@ def depmap():
     json.dump(rep, open(os.path.join(OUT, "lines_depmap.json"), "w"), indent=1); print(json.dumps({k: v for k, v in rep.items() if k != "lines"}, indent=1)[:3000])
 
 
+# ---------------------------------------------------------------- chromosome folding (ENCODE Hi-C pipeline outputs, 4DN; GRCh38 only)
+ENC = lambda acc, ext: f"https://www.encodeproject.org/files/{acc}/@@download/{acc}.{ext}"
+D4N = lambda path: f"https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/{path}"
+FOLD = {   # line: (source note, compartments, loops, domains or boundaries)
+    "HepG2": ("ENCODE ENCSR194SRI in situ Hi-C", ("e10", ENC("ENCFF824KPR", "bigWig")), ENC("ENCFF050EKS", "bedpe.gz"), ("dom", ENC("ENCFF018XKF", "bedpe.gz"))),
+    "Jurkat": ("ENCODE ENCSR510GJG in situ Hi-C", ("e10", ENC("ENCFF622IVH", "bigWig")), ENC("ENCFF110AVR", "bedpe.gz"), ("dom", ENC("ENCFF646QPU", "bedpe.gz"))),
+    "hTERT-RPE1": ("ENCODE ENCSR624AJS in situ Hi-C (DXZ4 deleted on the active X: chrX altered)", ("e10", ENC("ENCFF329NBA", "bigWig")), ENC("ENCFF273BSZ", "bedpe.gz"), ("dom", ENC("ENCFF901IPR", "bedpe.gz"))),
+    "MCF7": ("ENCODE ENCSR660LPJ intact Hi-C", ("e10", ENC("ENCFF698BJI", "bigWig")), ENC("ENCFF797NNQ", "bedpe.gz"), ("dom", ENC("ENCFF164AGX", "bedpe.gz"))),
+    "PC-3": ("ENCODE ENCSR038TZA intact Hi-C", ("e10", ENC("ENCFF726BYY", "bigWig")), ENC("ENCFF805JNA", "bedpe.gz"), ("dom", ENC("ENCFF682EJU", "bedpe.gz"))),
+    "PANC-1": ("ENCODE ENCSR584RBV intact Hi-C", ("e10", ENC("ENCFF784MXZ", "bigWig")), ENC("ENCFF079LXU", "bedpe.gz"), ("dom", ENC("ENCFF470IXV", "bedpe.gz"))),
+    "NCI-H460": ("ENCODE ENCSR489OCU (Dekker) + 4DN boundaries", ("e10", ENC("ENCFF973GUN", "bigWig")), None, ("bnd", D4N("21c53083-8060-4b8b-b2bf-4a2d37559066/4DNFICC87V6X.bed.gz"))),
+    "RPMI-7951": ("ENCODE ENCSR862OGI (Dekker)", ("e10", ENC("ENCFF414PDG", "bigWig")), None, None),
+    "A549": ("ENCODE ENCSR444WCZ (Dekker); loops already in A549_DEX_3D", ("e10", ENC("ENCFF575RNT", "bigWig")), None, None),
+    "H1": ("4DN 4DNES2M5JIGV in situ Hi-C", ("tab", D4N("7e81b327-8493-464d-b9eb-18420a3ee2d6/4DNFIU4WODLD.txt.gz")), D4N("84a33bd6-f64f-4e88-b691-656e0e242f61/4DNFI3O1OTN4.bedpe.gz"), ("bnd", D4N("e6e5aea1-1df7-4422-a5a8-10b10e5cd9e0/4DNFI5INXRCH.bed.gz"))),
+    "HeLa": ("4DN 4DNESOS3TILT HeLa-S3 Hi-C", ("tab", D4N("10a290e7-3825-4815-9529-2105bfca0ed4/4DNFI81BFOEQ.txt.gz")), None, ("bnd", D4N("b8ca984d-1537-4be7-bacd-27ad5602784a/4DNFIP6QGG5P.bed.gz"))),
+    "CD14 monocyte": ("ENCODE ENCSR236EYO intact Hi-C", ("e10", ENC("ENCFF276GMO", "bigWig")), ENC("ENCFF214LRJ", "bedpe.gz"), ("dom", ENC("ENCFF992XHP", "bedpe.gz"))),
+    "naive CD4 T cell": ("ENCODE ENCSR215PTV intact Hi-C", ("e10", ENC("ENCFF746ZIG", "bigWig")), ENC("ENCFF971TUI", "bedpe.gz"), ("dom", ENC("ENCFF701YHF", "bedpe.gz"))),
+    "B cell": ("ENCODE ENCSR847RHU intact Hi-C", ("e10", ENC("ENCFF613LLS", "bigWig")), ENC("ENCFF281CTW", "bedpe.gz"), ("dom", ENC("ENCFF517WPD", "bedpe.gz"))),
+    "NK cell": ("ENCODE ENCSR971CJS intact Hi-C", ("e10", ENC("ENCFF029WLQ", "bigWig")), ENC("ENCFF492SAH", "bedpe.gz"), ("dom", ENC("ENCFF179PEC", "bedpe.gz"))),
+}
+CHROMS = [f"chr{c}" for c in list(range(1, 23)) + ["X"]]
+GRCH38 = dict(zip(CHROMS, [248956422, 242193529, 198295559, 190214555, 181538259, 170805979, 159345973, 145138636, 138394717, 133797422, 135086622, 133275309, 114364328, 107043718,
+                           101991189, 90338345, 83257441, 80373285, 58617616, 64444167, 46709983, 50818468, 156040895]))
+BIN = 100_000
+
+
+def fetch(url, path):
+    for k in range(4):
+        r = os.system(f"curl -sSfL --retry 4 -o '{path}' '{url}'")
+        if r == 0 and os.path.getsize(path) > 0:
+            return path
+        time.sleep(5 * (k + 1))
+    raise SystemExit(f"download failed: {url}")
+
+
+def grid():
+    ch, st = [], []
+    for c in CHROMS:
+        n = GRCH38[c] // BIN + 1; ch += [c] * n; st += list(range(0, n * BIN, BIN))
+    return np.array(ch), np.array(st, np.int64)
+
+
+def genes_tss():
+    W = np.load(cbb.layer("GENEWHOLE_K562")[1]); ch = np.array(["chr" + str(c) for c in W["chrom"].astype(str)]); return W["gene"].astype(str), ch, W["tss"].astype(np.int64)
+
+
+def compartments(kind, path, bch, bst, gene_bins):
+    """E1 per 100 kb bin, each chromosome turned so that gene-dense bins are positive, then z-scored genome-wide."""
+    v = np.full(len(bch), np.nan)
+    if kind == "e10":
+        import pyBigWig
+        bw = pyBigWig.open(path); have = bw.chroms()
+        for c in CHROMS:
+            if c not in have:
+                continue
+            idx = np.nonzero(bch == c)[0]; L = have[c]; n = len(idx); edges = [min(L, i * BIN) for i in range(n + 1)]
+            for k, i in enumerate(idx):
+                a, b = edges[k], edges[k + 1]
+                if b > a:
+                    m = bw.stats(c, a, b, type="mean")[0]; v[i] = np.nan if (m is None or m == 0) else m
+        bw.close()
+    else:
+        import pandas as pd
+        t = pd.read_csv(path, sep="\t", compression="gzip"); key = {(c, s): i for i, (c, s) in enumerate(zip(bch, bst))}
+        for c, s, e1 in zip(t.iloc[:, 0].astype(str), t.iloc[:, 1].astype(np.int64), pd.to_numeric(t["E1"], errors="coerce")):
+            i = key.get((c, int(s) // BIN * BIN))
+            if i is not None:
+                v[i] = e1
+    for c in CHROMS:                                                                     # orient by gene density (also for the 4DN table, checked)
+        m = (bch == c) & np.isfinite(v)
+        if m.sum() > 10:
+            r = np.corrcoef(v[m], gene_bins[m])[0, 1]
+            if np.isfinite(r) and r < 0:
+                v[bch == c] = -v[bch == c]
+    ok = np.isfinite(v); v[ok] = (v[ok] - v[ok].mean()) / (v[ok].std() + 1e-12); return v
+
+
+def read_pairs(path):
+    """bedpe (ENCODE: two '#' header lines; 4DN: a header row): anchor midpoints (chrom, pos) of both ends."""
+    out = []
+    with gzip.open(path, "rt") as f:
+        for line in f:
+            if line.startswith("#") or line.lower().startswith(("chrom", "chr1\tx1")):
+                continue
+            p = line.rstrip("\n").split("\t")
+            try:
+                out.append((p[0], (int(p[1]) + int(p[2])) // 2)); out.append((p[3], (int(p[4]) + int(p[5])) // 2))
+            except (ValueError, IndexError):
+                continue
+    return out
+
+
+def read_bounds(kind, path):
+    out = []
+    with gzip.open(path, "rt") as f:
+        for line in f:
+            if line.startswith("#") or line.lower().startswith(("chrom", "track")):
+                continue
+            p = line.rstrip("\n").split("\t")
+            try:
+                if kind == "dom":
+                    out += [(p[0], int(p[1])), (p[0], int(p[2]))]
+                else:
+                    out.append((p[0], (int(p[1]) + int(p[2])) // 2))
+            except (ValueError, IndexError):
+                continue
+    return out
+
+
+def per_gene_count(points, gch, gtss, w):
+    from collections import defaultdict
+    by = defaultdict(list)
+    for c, x in points:
+        by[c].append(x)
+    by = {c: np.sort(np.array(v)) for c, v in by.items()}; n = np.zeros(len(gch), np.int16); d = np.full(len(gch), np.nan, np.float32)
+    for c, arr in by.items():
+        m = np.nonzero(gch == c)[0]
+        if not len(m):
+            continue
+        t = gtss[m]; n[m] = np.searchsorted(arr, t + w, "right") - np.searchsorted(arr, t - w, "left"); j = np.clip(np.searchsorted(arr, t), 1, len(arr) - 1)
+        d[m] = np.minimum(np.abs(arr[j] - t), np.abs(arr[j - 1] - t)) / 1000.0
+    return n, d
+
+
+def hic():
+    t0 = time.time(); tmp = os.path.join(HERE, "_cache", "linesfold_tmp"); os.makedirs(tmp, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+    bch, bst = grid(); g, gch, gtss = genes_tss(); key = {(c, s): i for i, (c, s) in enumerate(zip(bch, bst))}
+    gene_bins = np.zeros(len(bch)); gb = np.array([key.get((c, int(t) // BIN * BIN), -1) for c, t in zip(gch, gtss)])
+    np.add.at(gene_bins, gb[gb >= 0], 1.0)
+    lines = list(FOLD); C = np.full((len(lines), len(bch)), np.nan, np.float32); G_comp = np.full((len(g), len(lines)), np.nan, np.float16)
+    G_loop = np.full((len(g), len(lines)), -1, np.int16); G_bd = np.full((len(g), len(lines)), np.nan, np.float16); lay = {}; rep = {}
+    for j, L in enumerate(lines):
+        note, comp, loops, dom = FOLD[L]; info = dict(source=note)
+        p = fetch(comp[1], os.path.join(tmp, "comp" + (".bw" if comp[0] == "e10" else ".txt.gz"))); C[j] = compartments(comp[0], p, bch, bst, gene_bins); os.remove(p)
+        G_comp[gb >= 0, j] = C[j][gb[gb >= 0]]; info["compartment_bins"] = int(np.isfinite(C[j]).sum())
+        if loops:
+            p = fetch(loops, os.path.join(tmp, "loops.bedpe.gz")); A = read_pairs(p); os.remove(p); n, _ = per_gene_count(A, gch, gtss, 10_000); G_loop[:, j] = n
+            lay[f"loop_chrom_{j}"] = np.array([c for c, _ in A]); lay[f"loop_pos_{j}"] = np.array([x for _, x in A], np.int64); info["loops"] = len(A) // 2; info["genes_with_loop_anchor_10kb"] = int((n > 0).sum())
+        if dom:
+            p = fetch(dom[1], os.path.join(tmp, "dom.gz")); Bd = read_bounds(dom[0], p); os.remove(p); _, d = per_gene_count(Bd, gch, gtss, 0); G_bd[:, j] = d
+            lay[f"bound_chrom_{j}"] = np.array([c for c, _ in Bd]); lay[f"bound_pos_{j}"] = np.array([x for _, x in Bd], np.int64); info["boundaries"] = len(Bd); info["median_kb_gene_to_boundary"] = float(np.nanmedian(d))
+        rep[L] = info; print(L, json.dumps(info), flush=True)
+    os.rmdir(tmp)
+    path = cbb.save_layer("LINES_FOLD", comp=C.astype(np.float16), bin_chrom=bch, bin_start=bst, lines=np.array(lines), genes=g, gene_comp=G_comp, gene_loop_anchors_10kb=G_loop, gene_kb_to_boundary=G_bd, **lay)
+    f = cbb.layer_fact("LINES_FOLD", 1, "hic_lines", path, "100 kb bins / genes (Ensembl, TSS from GENEWHOLE_K562)", f"{len(lines)} cell lines / blood cell types",
+                       "compartment E1 (z, gene-dense = +); loop anchors within 10 kb of the TSS; kb from the TSS to the nearest domain boundary", tier="reported", extra=dict(sources={k: v["source"] for k, v in rep.items()}))
+    cbb.bank().add_many([f]); json.dump(dict(lines=rep, layer=os.path.relpath(path, R()), layer_fact=f.ref, seconds=round(time.time() - t0)), open(os.path.join(OUT, "lines_fold.json"), "w"), indent=1)
+    print("layer", os.path.relpath(path, R()), f"({round(time.time() - t0)} s)")
+
+
 if __name__ == "__main__":
-    {"depmap": depmap}[sys.argv[1]]()
+    {"depmap": depmap, "hic": hic}[sys.argv[1]]()
