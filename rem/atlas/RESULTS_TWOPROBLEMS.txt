@@ -7366,3 +7366,15 @@ QUBITBRAIN: qubit-style neurons -- 'both' until data arrives   (qubitbrain.py; 2
     A coin flip gets 5. On genes it is surer about, its surest 10 get 8.0 (all 10 right for 52%); on the
     others 7.0 (29%). Often all or nothing: the top guesses are related processes that move together.
     The qubit's surest 10 do exactly as well as the current brain's 10 biggest predicted moves: the sureness comes from the size of the move.
+
+  TOP-10 HITS (description of the frozen folds; rem/atlas/qubit_hit10.py). Question for each of 3,740 switched-off genes: which
+    of the 998 processes moves most? The brain names 10; a hit = the process that really moved most is on the list.
+                                            hits (of 3,740)   share   right at no. 1
+    qubit brain, its 10 biggest moves         888             24%     7.4%
+    qubit brain, its 10 surest moves          454             12%     3.3%
+    current brain, its 10 biggest moves       893             24%     8.3%
+    the same 10 every time                   1244             33%     7.4%
+    random                                     ~37              1%     0.1%
+    Far above chance, but below simply naming the same 10 jumpy processes every time: the biggest mover is usually one of a
+    few processes that swing a lot after many switch-offs (277 different right answers in 3,740 genes). For this question the brain
+    does not yet beat the 'usual suspects'.

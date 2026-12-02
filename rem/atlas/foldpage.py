@@ -358,6 +358,13 @@ def build(out, g22dir=None):
                          note=f"The cell's processes, every chromosome held out in turn. No: better on {QD['accuracy']['qubit_better_on']} of 23 chromosomes only (stopped on practice data, so not a tested claim)."),
                     dict(title="Who knows better when it is sure?", fmt="num", max=0.6, items=[dict(label="Simple stand-in", v=QD["spearman_sureness_quality"]["stand_in"], alt=True), dict(label="Qubit brain", v=QD["spearman_sureness_quality"]["qubit"])],
                          note="How closely each one's sureness follows how good its prediction turned out (rank correlation). The stand-in is the current brain plus a plain model of where it is usually wrong.")]
+        if os.path.exists(R("outputs", "qubitbrain", "qb_hit10.json")):
+            QH = J("qubitbrain", "qb_hit10.json"); qa = QH["all_genes"]
+            charts10 += [dict(title="Is the biggest mover in its top 10?", fmt="pct", max=0.5, items=[dict(label="Random 10", v=QH["random_top10"], alt=True), dict(label="Qubit brain, 10 surest", v=qa["qubit_surest"]["share_top10"]),
+                                                                                                    dict(label="Qubit brain, 10 biggest", v=qa["qubit_biggest"]["share_top10"]), dict(label="Current brain, 10 biggest", v=qa["current_brain"]["share_top10"], alt=True),
+                                                                                                    dict(label="Same 10 every time", v=qa["same_10_every_time"]["share_top10"], alt=True)],
+                              note=f"For each of 3,740 switched-off genes: is the process that really moved most among the 10 it names? Far above chance, but below simply naming the same 10 jumpy processes every time "
+                                   f"(only {QH['right_answers']['different_processes']} different processes are ever the biggest mover).")]
         if os.path.exists(R("outputs", "qubitbrain", "qb_top10.json")):
             QT = J("qubitbrain", "qb_top10.json")["overall"]
             charts10 += [dict(title="Out of its 10 guesses, how many come true?", fmt="num", max=10, items=[dict(label="10 least sure guesses", v=QT["least_sure"]["average_right"], alt=True), dict(label="10 random guesses", v=QT["random"]["average_right"], alt=True),
