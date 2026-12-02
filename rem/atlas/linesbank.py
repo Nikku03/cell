@@ -151,7 +151,8 @@ FOLD = {   # line: (source note, compartments, loops, domains or boundaries)
     "RPMI-7951": ("ENCODE ENCSR862OGI (Dekker)", ("e10", ENC("ENCFF414PDG", "bigWig")), None, None),
     "A549": ("ENCODE ENCSR444WCZ (Dekker); loops already in A549_DEX_3D", ("e10", ENC("ENCFF575RNT", "bigWig")), None, None),
     "H1": ("4DN 4DNES2M5JIGV in situ Hi-C", ("tab", D4N("7e81b327-8493-464d-b9eb-18420a3ee2d6/4DNFIU4WODLD.txt.gz")), D4N("84a33bd6-f64f-4e88-b691-656e0e242f61/4DNFI3O1OTN4.bedpe.gz"), ("bnd", D4N("e6e5aea1-1df7-4422-a5a8-10b10e5cd9e0/4DNFI5INXRCH.bed.gz"))),
-    "HeLa": ("4DN 4DNESOS3TILT HeLa-S3 Hi-C", ("tab", D4N("10a290e7-3825-4815-9529-2105bfca0ed4/4DNFI81BFOEQ.txt.gz")), None, ("bnd", D4N("b8ca984d-1537-4be7-bacd-27ad5602784a/4DNFIP6QGG5P.bed.gz"))),
+    "HeLa": ("4DN 4DNESCMX7L58 deep HeLa-S3 Hi-C (Dekker); the 4DNESOS3TILT compartment table barely follows gene density (checked) and is not used", ("e10", D4N("5cb5e48c-bc21-43f0-85ae-11c00228e41a/4DNFIF8EZ6YY.bw")), None,
+             ("bnd", D4N("2cd7ce5d-5647-4a31-a147-b890e9fb7c98/4DNFIKKZD99T.bed.gz"))),
     "CD14 monocyte": ("ENCODE ENCSR236EYO intact Hi-C", ("e10", ENC("ENCFF276GMO", "bigWig")), ENC("ENCFF214LRJ", "bedpe.gz"), ("dom", ENC("ENCFF992XHP", "bedpe.gz"))),
     "naive CD4 T cell": ("ENCODE ENCSR215PTV intact Hi-C", ("e10", ENC("ENCFF746ZIG", "bigWig")), ENC("ENCFF971TUI", "bedpe.gz"), ("dom", ENC("ENCFF701YHF", "bedpe.gz"))),
     "B cell": ("ENCODE ENCSR847RHU intact Hi-C", ("e10", ENC("ENCFF613LLS", "bigWig")), ENC("ENCFF281CTW", "bedpe.gz"), ("dom", ENC("ENCFF517WPD", "bedpe.gz"))),
@@ -200,11 +201,25 @@ def compartments(kind, path, bch, bst, gene_bins):
         bw.close()
     else:
         import pandas as pd
-        t = pd.read_csv(path, sep="\t", compression="gzip"); key = {(c, s): i for i, (c, s) in enumerate(zip(bch, bst))}
-        for c, s, e1 in zip(t.iloc[:, 0].astype(str), t.iloc[:, 1].astype(np.int64), pd.to_numeric(t["E1"], errors="coerce")):
-            i = key.get((c, int(s) // BIN * BIN))
-            if i is not None:
-                v[i] = e1
+        t = pd.read_csv(path, sep="\t", compression="gzip"); key = {(c, s): i for i, (c, s) in enumerate(zip(bch, bst))}; E = {}
+        for name in ("E1", "E2", "E3"):                                                  # per chromosome: the eigenvector that follows gene density best
+            if name in t.columns:
+                x = np.full(len(bch), np.nan)
+                for c, s, e in zip(t.iloc[:, 0].astype(str), t.iloc[:, 1].astype(np.int64), pd.to_numeric(t[name], errors="coerce")):
+                    i = key.get((c, int(s) // BIN * BIN))
+                    if i is not None:
+                        x[i] = e
+                E[name] = x
+        for c in CHROMS:
+            m = bch == c; best, bv = None, -1.0
+            for name, x in E.items():
+                k = m & np.isfinite(x)
+                if k.sum() > 10:
+                    rr = abs(np.corrcoef(x[k], gene_bins[k])[0, 1])
+                    if np.isfinite(rr) and rr > bv:
+                        best, bv = name, rr
+            if best:
+                v[m] = E[best][m]
     for c in CHROMS:                                                                     # orient by gene density (also for the 4DN table, checked)
         m = (bch == c) & np.isfinite(v)
         if m.sum() > 10:

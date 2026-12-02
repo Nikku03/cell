@@ -1,0 +1,115 @@
+{
+ "lines": {
+  "HepG2": {
+   "source": "ENCODE ENCSR194SRI in situ Hi-C",
+   "compartment_bins": 28970,
+   "loops": 14513,
+   "genes_with_loop_anchor_10kb": 6225,
+   "boundaries": 12366,
+   "median_kb_gene_to_boundary": 36.803001403808594
+  },
+  "Jurkat": {
+   "source": "ENCODE ENCSR510GJG in situ Hi-C",
+   "compartment_bins": 28948,
+   "loops": 6236,
+   "genes_with_loop_anchor_10kb": 2623,
+   "boundaries": 5910,
+   "median_kb_gene_to_boundary": 88.53099822998047
+  },
+  "hTERT-RPE1": {
+   "source": "ENCODE ENCSR624AJS in situ Hi-C (DXZ4 deleted on the active X: chrX altered)",
+   "compartment_bins": 30321,
+   "loops": 14254,
+   "genes_with_loop_anchor_10kb": 4155,
+   "boundaries": 2644,
+   "median_kb_gene_to_boundary": 314.3590087890625
+  },
+  "MCF7": {
+   "source": "ENCODE ENCSR660LPJ intact Hi-C",
+   "compartment_bins": 29067,
+   "loops": 68070,
+   "genes_with_loop_anchor_10kb": 12797,
+   "boundaries": 7018,
+   "median_kb_gene_to_boundary": 166.656005859375
+  },
+  "PC-3": {
+   "source": "ENCODE ENCSR038TZA intact Hi-C",
+   "compartment_bins": 29038,
+   "loops": 74532,
+   "genes_with_loop_anchor_10kb": 13104,
+   "boundaries": 6070,
+   "median_kb_gene_to_boundary": 253.54200744628906
+  },
+  "PANC-1": {
+   "source": "ENCODE ENCSR584RBV intact Hi-C",
+   "compartment_bins": 29078,
+   "loops": 19934,
+   "genes_with_loop_anchor_10kb": 6769,
+   "boundaries": 6982,
+   "median_kb_gene_to_boundary": 136.08099365234375
+  },
+  "NCI-H460": {
+   "source": "ENCODE ENCSR489OCU (Dekker) + 4DN boundaries",
+   "compartment_bins": 28676,
+   "boundaries": 13132,
+   "median_kb_gene_to_boundary": 60.755001068115234
+  },
+  "RPMI-7951": {
+   "source": "ENCODE ENCSR862OGI (Dekker)",
+   "compartment_bins": 28704
+  },
+  "A549": {
+   "source": "ENCODE ENCSR444WCZ (Dekker); loops already in A549_DEX_3D",
+   "compartment_bins": 28698
+  },
+  "H1": {
+   "source": "4DN 4DNES2M5JIGV in situ Hi-C",
+   "compartment_bins": 25934,
+   "loops": 3950,
+   "genes_with_loop_anchor_10kb": 1930,
+   "boundaries": 9495,
+   "median_kb_gene_to_boundary": 54.0099983215332
+  },
+  "HeLa": {
+   "source": "4DN 4DNESCMX7L58 deep HeLa-S3 Hi-C (Dekker); the 4DNESOS3TILT compartment table barely follows gene density (checked) and is not used",
+   "compartment_bins": 27735,
+   "boundaries": 10230,
+   "median_kb_gene_to_boundary": 45.874000549316406
+  },
+  "CD14 monocyte": {
+   "source": "ENCODE ENCSR236EYO intact Hi-C",
+   "compartment_bins": 29101,
+   "loops": 24471,
+   "genes_with_loop_anchor_10kb": 11117,
+   "boundaries": 5152,
+   "median_kb_gene_to_boundary": 119.9219970703125
+  },
+  "naive CD4 T cell": {
+   "source": "ENCODE ENCSR215PTV intact Hi-C",
+   "compartment_bins": 29090,
+   "loops": 85648,
+   "genes_with_loop_anchor_10kb": 14717,
+   "boundaries": 6108,
+   "median_kb_gene_to_boundary": 107.11100006103516
+  },
+  "B cell": {
+   "source": "ENCODE ENCSR847RHU intact Hi-C",
+   "compartment_bins": 29083,
+   "loops": 74430,
+   "genes_with_loop_anchor_10kb": 14049,
+   "boundaries": 3426,
+   "median_kb_gene_to_boundary": 272.62701416015625
+  },
+  "NK cell": {
+   "source": "ENCODE ENCSR971CJS intact Hi-C",
+   "compartment_bins": 29090,
+   "loops": 38896,
+   "genes_with_loop_anchor_10kb": 12278,
+   "boundaries": 4346,
+   "median_kb_gene_to_boundary": 146.04400634765625
+  }
+ },
+ "layer": "rem/atlas/_cache/cellbrain/layers/lines_fold.npz",
+ "layer_fact": "LAYER-LINES_FOLD/3de0990a15455359b2d9",
+ "seconds": 32
+}
