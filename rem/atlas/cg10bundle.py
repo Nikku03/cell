@@ -184,5 +184,72 @@ def bundle():
         print(f"  {E['id']:12s} {E['adapter']:10s} decoder {E['decoder']:10s} depth {E['depth']}", x or "", f"smiles {len(E['smiles'])}" if "smiles" in E else "")
 
 
+def code_sha():
+    h = hashlib.sha256(open(os.path.join(CG, "ceil10.py"), "rb").read()); h.update(open(os.path.join(CG, "bundle10.json"), "rb").read()); return h.hexdigest()[:16]
+
+
+def notebook(commit):
+    B = json.load(open(os.path.join(CG, "bundle10.json"))); code = code_sha(); ids = ",".join(E["id"] for E in B["entries"]); user = [E for E in B["entries"] if E.get("needs_user_file")]
+    md = lambda t: dict(cell_type="markdown", metadata={}, source=t)
+    py = lambda t: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=t)
+    cells = [
+        md("# Can CellGemma predict a perturbation as well as repeating the experiment? (all 10 datasets)\n\n"
+           "This notebook runs Google DeepMind's **CellGemma** on every dataset it was trained on and asks one question per dataset: when cells are perturbed "
+           "(a gene switched off or on, a drug, a cytokine, a treatment), does CellGemma's predicted change of the cell's genes match the measurement **as well as a second run "
+           "of the same experiment** does?\n\n"
+           "* **Two runs**: for each dataset the most independent repeat its published, quality-filtered tables allow (different wells or plates where they exist; "
+           "otherwise separate sequencing lanes or libraries; for one dataset only random halves of the cells).\n"
+           "* **r**: how closely two lists of gene changes agree (1 = the same, 0 = unrelated).\n"
+           "* At every strength of effect: 5 groups from barely visible to very strong, 8 perturbations each, per dataset.\n\n"
+           "**You need** a Colab GPU with at least 24 GB (Runtime > Change runtime type > **A100** or **L4**) and about 60 GB of free disk. "
+           "Step 1 downloads about 170 GB in pieces (each file is deleted after use) and takes a few hours; step 2 (CellGemma) takes several hours. "
+           "Everything is saved to your Google Drive as it goes: if Colab stops, run the notebook again and it continues where it left off.\n\n"
+           "The test and its pass/fail rules were written down before the run (ledger, commit below)."),
+        py(f'# Settings\nCOMMIT = "{commit}"\nEXPECTED_CODE = "{code}"\nENTRIES = "{ids}"   # remove names to skip datasets\n'
+           'OUT = "/content/drive/MyDrive/cellbrain_cellgemma10"   # results and predictions are kept here\n\n'
+           'import subprocess, shutil\nprint(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True).stdout or "no GPU found: choose an A100 or L4 runtime")\n'
+           'print("free disk: %.0f GB" % (shutil.disk_usage("/content").free / 1e9))\n'
+           'from google.colab import drive\ndrive.mount("/content/drive")\nimport os; os.makedirs(OUT, exist_ok=True); print("saving to", OUT)'),
+        py('# Libraries (a minute)\n!pip -q install -U "transformers>=4.57" accelerate safetensors huggingface_hub h5py scipy pyarrow\nimport transformers; print("transformers", transformers.__version__)'),
+        py('# Download the test code and its fixed settings from GitHub, and check they are the declared version\nimport hashlib, urllib.request\n'
+           'BASE = f"https://raw.githubusercontent.com/Nikku03/cell/{COMMIT}/colab/cellgemma/"\nos.makedirs("/content/cg", exist_ok=True)\n'
+           'for f in ["ceil10.py", "bundle10.json"]:\n    urllib.request.urlretrieve(BASE + f, f"/content/cg/{f}")\n'
+           'h = hashlib.sha256(open("/content/cg/ceil10.py", "rb").read()); h.update(open("/content/cg/bundle10.json", "rb").read())\n'
+           'assert h.hexdigest()[:16] == EXPECTED_CODE, "the downloaded code is not the declared version"\nprint("code ok:", EXPECTED_CODE)'),
+    ]
+    if user:
+        cells.append(md("**Optional files you download yourself.** " + " ".join(E.get("user_note", "") for E in user) + " If a file is not there, that dataset is skipped and the rest still runs."))
+    cells += [
+        py('# Step 1: measured data (each dataset: download, split into the two runs, pick the perturbations; a few hours in all)\n'
+           '!cd /content/cg && python ceil10.py data --entries $ENTRIES --work /content/cg_work --out "$OUT"'),
+        py('# Step 2: CellGemma\'s predictions (GPU; several hours; saved to Drive as they come -- re-run this cell to continue after a stop)\n'
+           '!cd /content/cg && python ceil10.py predict --entries $ENTRIES --work /content/cg_work --out "$OUT"'),
+        py('# Step 3: compare and judge (a few minutes)\n!cd /content/cg && python ceil10.py score --entries $ENTRIES --work /content/cg_work --out "$OUT"\n'
+           'import json\nR = json.load(open(f"{OUT}/CG10_results.json"))\nfor c, x in sorted(R["claims"].items()):\n'
+           '    print(f"{c:26s} {x[\'verdict\']:16s} CellGemma {x[\'median\']:.3f}  vs  {x[\'median_comparison\']:.3f}")\n'
+           'print("\\nResults file:", f"{OUT}/CG10_results.json", "-- tell Claude it is ready")'),
+    ]
+    nb = dict(cells=cells, metadata=dict(accelerator="GPU", colab=dict(provenance=[], gpuType="A100"), kernelspec=dict(name="python3", display_name="Python 3"), language_info=dict(name="python")), nbformat=4, nbformat_minor=0)
+    json.dump(nb, open(NB, "w"), indent=1); print("notebook written for commit", commit, "code", code)
+
+
+def declare(commit):
+    """ledger: a note retiring the never-run CG-* claims, then one declare line per CG10 claim (code sha + commit)."""
+    from datetime import datetime, timezone
+    B = json.load(open(os.path.join(CG, "bundle10.json"))); code = code_sha(); at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"); L = os.path.join(HERE, "cellbrain_ledger.jsonl")
+    old = sorted({json.loads(x)["id"] for x in open(L) if '"op": "declare"' in x and '"id": "CG-' in x})
+    lines = [dict(at=at, id="CG-SUPERSEDED", op="note", text=f"The {len(old)} CG-* claims (4-cell-type CellGemma ceiling test, commit 1df9bdbd) were never run; they are withdrawn and replaced by the CG10 claims "
+                  f"below (same question, all 10 CellGemma datasets, 40 EXAM units per entry). Withdrawn: {', '.join(old)}.")]
+    st = B["settings"]; caveat = ("CellGemma was fine-tuned on these datasets and its held-out lists are not published (VCC: the challenge's held-out test targets only): falling short of a repeat is a firm no, "
+                                  "matching or beating it may be memory. Repeats from one transduction or well share clones (favours the repeat a little); EmeraldBay and Dong repeats are halves of one sample.")
+    for cid, text in sorted(B["claims"].items()):
+        lines.append(dict(at=at, id=cid, op="declare", claim=text, controls=B["controls"], caveat=caveat, code_sha=code, commit=commit,
+                          settings=str({k: st[k] for k in sorted(st)}), run="Colab notebook colab/cellgemma_ceiling10.ipynb (user's GPU); results read back from the user's Google Drive (cellbrain_cellgemma10/CG10_results.json)"))
+    with open(L, "a") as f:
+        for x in lines:
+            f.write(json.dumps(x, sort_keys=True) + "\n")
+    print(len(lines) - 1, "claims declared; code", code, "commit", commit)
+
+
 if __name__ == "__main__":
-    {"bundle": lambda: bundle()}[sys.argv[1]]()
+    {"bundle": lambda: bundle(), "notebook": lambda: notebook(sys.argv[2]), "declare": lambda: declare(sys.argv[2])}[sys.argv[1]]()
