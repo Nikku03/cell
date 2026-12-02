@@ -7428,3 +7428,13 @@ CG10Q: THE QUICK VERSION  (declared 2026-12-02, not yet run)
   20 EXAM units per dataset (4 per strength bin), no DEV units, no second asking: ~11 GB of data, ~240 predictions.
   Code 0e679938d448f937 (commit 8b879b83), notebook colab/cellgemma_quick.ipynb. 12 claims CG10Q-<ENTRY>-REP / -MS.
   Dry run on made-up data passes (outputs/cellgemma/cg10q_trial.json). The 27 CG10 claims stay declared, not run now.
+
+CELLBRAIN DATA EXPORT FROM THE 10 CELLGEMMA DATASETS  (notebook ready, not yet run; no CellGemma)
+  Asked by the user: "don't run the cellgemma, we just need data of other 10 cell types that i can give to you and we can run
+    it with brain and memory bank" (chose: all 10 CellGemma datasets). CG10 / CG10Q stay declared, not run.
+  colab/cellbrain_data10.ipynb (CPU runtime; ~170 GB downloaded in pieces on Colab, a few hours): the 13 tested loaders keep up
+    to 150 perturbations per dataset with both runs' measured change over the cellbrain's 8,248 response genes; 8 MB parts on
+    the user's Drive (cellbrain_data10/parts) for the Drive connector. Dry run on made-up data: own runs agree (median r
+    0.54-0.86), other units do not (0.05-0.10), parts rejoin exactly (outputs/cellgemma/cgx_trial.json).
+  Next: bring the parts in as a bank layer; declare the brain test (does the brain predict a perturbation in a new cell type
+    as well as a repeat does?) before reading its EXAM part.
