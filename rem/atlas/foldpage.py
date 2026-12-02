@@ -358,6 +358,14 @@ def build(out, g22dir=None):
                          note=f"The cell's processes, every chromosome held out in turn. No: better on {QD['accuracy']['qubit_better_on']} of 23 chromosomes only (stopped on practice data, so not a tested claim)."),
                     dict(title="Who knows better when it is sure?", fmt="num", max=0.6, items=[dict(label="Simple stand-in", v=QD["spearman_sureness_quality"]["stand_in"], alt=True), dict(label="Qubit brain", v=QD["spearman_sureness_quality"]["qubit"])],
                          note="How closely each one's sureness follows how good its prediction turned out (rank correlation). The stand-in is the current brain plus a plain model of where it is usually wrong.")]
+        if os.path.exists(R("outputs", "qubitbrain", "qb_top10.json")):
+            QT = J("qubitbrain", "qb_top10.json")["overall"]
+            charts10 += [dict(title="Out of its 10 guesses, how many come true?", fmt="num", max=10, items=[dict(label="10 least sure guesses", v=QT["least_sure"]["average_right"], alt=True), dict(label="10 random guesses", v=QT["random"]["average_right"], alt=True),
+                                                                                                         dict(label="10 surest guesses", v=QT["surest"]["average_right"]), dict(label="Current brain, 10 biggest", v=QT["current"]["average_right"], alt=True)],
+                              note="For each of 3,740 switched-off genes: which of the cell's processes go up or down (against their usual change). Average number right out of 10; a coin flip gets 5. The surest 10 do as well as simply taking the 10 biggest predicted moves."),
+                         dict(title="How often, for its 10 surest guesses", fmt="pct", max=1, items=[dict(label="All 10 right", v=QT["surest"]["share_10_of_10"]), dict(label="9 or more right", v=QT["surest"]["share_9_or_more"]),
+                                                                                                   dict(label="8 or more right", v=QT["surest"]["share_8_or_more"]), dict(label="5 or fewer right", v=QT["surest"]["share_5_or_less"], alt=True)],
+                              note=f"Share of the 3,740 genes. Often all or nothing: all 10 right for {QT['surest']['how_often']['10']:,} genes, none right for {QT['surest']['how_often']['0']:,}, because its top guesses are related processes that move together.")]
     n23 = sum(v(x) == "PASS" for x in (eZ1, eZ2, eZ3, eZ4, eZ5, eL1, eM1, eM2, eP1, eP2, eP3, eR1, eR2)); oz = eM1["on_share_in_open_zone"]
     r2txt = ", ".join(f"{r2c[k]['median_r']:.2f}" for k in r2c)
     esteps = [

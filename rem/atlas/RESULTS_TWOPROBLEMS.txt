@@ -7355,3 +7355,14 @@ QUBITBRAIN: qubit-style neurons -- 'both' until data arrives   (qubitbrain.py; 2
     Fixed here (ledger note FLUID-START-LEAK); the earlier cycles were not re-run.
   IN SIMPLE: the qubit idea works as a way for the brain to say how sure it is -- when it is sure it is usually right --
     but it does not predict better, and a plain 'where am I usually wrong' model does the sureness job better.
+
+  TOP-10 GUESSES (description of the frozen folds; rem/atlas/qubit_top10.py). For each of 3,740 switched-off genes, the brain
+    guesses which of the cell's processes go up or down (against their usual change). Out of 10 guesses, how many came true:
+                                          average   all 10 right   9 or more   8 or more   5 or fewer
+    its 10 surest guesses                 7.5       40%            54%         63%         24%
+    10 random guesses                     6.6       16%            29%         43%         32%
+    its 10 least sure guesses             5.1       0%             2%          9%          59%
+    current brain, its 10 biggest moves   7.5       40%            54%         62%         24%
+    A coin flip gets 5. On genes it is surer about, its surest 10 get 8.0 (all 10 right for 52%); on the
+    others 7.0 (29%). Often all or nothing: the top guesses are related processes that move together.
+    The qubit's surest 10 do exactly as well as the current brain's 10 biggest predicted moves: the sureness comes from the size of the move.
