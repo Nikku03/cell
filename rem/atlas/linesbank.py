@@ -58,6 +58,13 @@ def stream(url, gz=False):
     return io.TextIOWrapper(gzip.GzipFile(fileobj=b) if gz else b, newline="", encoding="utf-8", errors="replace")
 
 
+def num_or_nan(x):
+    try:
+        return float(x)
+    except ValueError:
+        return np.nan
+
+
 def gene_ens(col):
     """'SYMBOL (Entrez)' -> Ensembl (HGNC via Entrez, else symbol)."""
     H = cbb.hgnc(); m = re.match(r"^(.*?) \((\d+)\)$", col.strip())
@@ -71,7 +78,7 @@ def rows_matrix(url, keep, dtype=np.float32, gz=False):
     t0 = time.time(); f = stream(url, gz); rd = csv.reader(f); head = next(rd); rows = {}
     for line in rd:
         if line and line[0] in keep:
-            rows[line[0]] = np.array([float(x) if x not in ("", "NA", "nan") else np.nan for x in line[1:]], dtype)
+            rows[line[0]] = np.array([num_or_nan(x) for x in line[1:]], dtype)
     f.close(); print(f"  {url.rsplit('/', 1)[-1]}: {len(rows)} of {len(keep)} lines ({time.time() - t0:.0f} s)", flush=True); return head[1:], rows
 
 
@@ -97,7 +104,7 @@ def depmap():
         g = r[0].split("_")[0]; e = cbb.to_ens(g)
         if not e:
             continue
-        v = np.array([float(r[j]) if r[j] not in ("", "NA", "nan", "    NA") else np.nan for j, _ in lc], np.float32); per.setdefault(e, []).append(v)
+        v = np.array([num_or_nan(r[j]) for j, _ in lc], np.float32); per.setdefault(e, []).append(v)
     f.close(); gm = sorted(per); Mth = np.stack([np.nanmean(np.stack(per[g]), 0) for g in gm]).astype(np.float16); m_lines = [m for _, m in lc]
     import pandas as pd
     def small_csv(fn, idcol_candidates):
