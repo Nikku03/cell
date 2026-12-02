@@ -302,5 +302,200 @@ def hic():
     print("layer", os.path.relpath(path, R()), f"({round(time.time() - t0)} s)")
 
 
+# ---------------------------------------------------------------- epigenetics (histone marks, open chromatin, ENCODE RNA; GRCh38 peak files only)
+# manifest from the ENCODE REST API / ChIP-Atlas search (2026-12-02); hg19-only files (RRBS, Repli-seq) are left out. ENCFF = ENCODE, SRX/DRX = ChIP-Atlas hg38 MACS2 peaks (q < 1e-5).
+EPI_MANIFEST = """
+HepG2: K4me3=ENCFF185WOB K27ac=ENCFF580KMC K4me1=ENCFF532AGT K27me3=ENCFF853KUB K36me3=ENCFF489ZNJ K9me3=ENCFF353MWR DNase=ENCFF748QCZ ATAC=ENCFF439EIO RNA=ENCFF863QWG
+Jurkat: K4me3=ENCFF305JOT DNase=ENCFF340IYE RNA=ENCFF279WMO K27ac=SRX398094 K4me1=SRX4637974 K27me3=SRX1162904 K36me3=SRX8336402 K9me3=SRX9350612
+hTERT-RPE1: K4me3=SRX16811335 K27ac=SRX16811328 K4me1=SRX11051025 K27me3=SRX16811340 K36me3=SRX16811334 K9me3=SRX16811327 ATAC=SRX23086839
+H1: K4me3=ENCFF456NIF K27ac=ENCFF162HPV K4me1=ENCFF006PXB K27me3=ENCFF305KNA K36me3=ENCFF422MTS K9me3=ENCFF348GGB DNase=ENCFF643ZJV RNA=ENCFF910OBU
+A549: K4me3=ENCFF982HNO K27ac=ENCFF130XKG K4me1=ENCFF451LUT K27me3=ENCFF558VHL K36me3=ENCFF922QNX K9me3=ENCFF674FAR DNase=ENCFF302JWZ ATAC=ENCFF899OMR RNA=ENCFF244DNJ
+MCF7: K4me3=ENCFF625APE K27ac=ENCFF784QFH K4me1=ENCFF583NFB K27me3=ENCFF140SFK K36me3=ENCFF096RZT K9me3=ENCFF098LYR DNase=ENCFF522NDW ATAC=ENCFF821OEF RNA=ENCFF721BRA
+A375: RNA=ENCFF446MZM K4me3=SRX2896727 K27ac=SRX2896725 K4me1=SRX1829871 K27me3=SRX10020161 ATAC=SRX9350641
+HeLa: K4me3=ENCFF310XFO K27ac=ENCFF392EDT K4me1=ENCFF360CQR K27me3=ENCFF512TQI K36me3=ENCFF054TNJ K9me3=ENCFF712ATO DNase=ENCFF024UJN RNA=ENCFF300TMZ
+HT-29: DNase=ENCFF094XEJ RNA=ENCFF046QVS K4me3=SRX8848876 K27ac=SRX1272784 K36me3=SRX1538800 K9me3=SRX8848948
+PC-3: K4me3=ENCFF765EBO K27ac=ENCFF302MFG K4me1=ENCFF080LBO K27me3=ENCFF123QID K36me3=ENCFF036BNP K9me3=ENCFF133DLL DNase=ENCFF698OMW ATAC=ENCFF811MOZ RNA=ENCFF617JTM
+K562: K4me3=ENCFF616DLO K27ac=ENCFF706DHK K4me1=ENCFF135ZLM K27me3=ENCFF578EES K36me3=ENCFF829XLF K9me3=ENCFF963GZJ DNase=ENCFF274YGF ATAC=ENCFF333TAT RNA=ENCFF928NYA
+PANC-1: K4me3=ENCFF540FNZ K27ac=ENCFF396BLZ K4me1=ENCFF124YNL K27me3=ENCFF722WLN K36me3=ENCFF022DZS K9me3=ENCFF139NZI DNase=ENCFF842AOT ATAC=ENCFF182SSP RNA=ENCFF710IFD
+A-172: DNase=ENCFF693MBQ RNA=ENCFF575QDK
+LoVo: DNase=ENCFF067XYT K27ac=SRX5343521 K27me3=SRX11865076
+NCI-H460: DNase=ENCFF777QZB RNA=ENCFF147QDQ K4me3=SRX17537535 K27ac=SRX17537543 K27me3=SRX17537550 K9me3=SRX17537559
+RKO: DNase=ENCFF778MLM K4me3=SRX286204 K27ac=SRX6802695 K4me1=SRX5893313
+SW 480: DNase=ENCFF489FBK K4me3=SRX11354207 K27ac=SRX1272796 K4me1=SRX1568642 K36me3=SRX3394269
+H4: DNase=ENCFF299PRU RNA=ENCFF391NQS
+RPMI-7951: DNase=ENCFF270QRU RNA=ENCFF676GUE
+SHP-77: DNase=ENCFF713NZR ATAC=SRX20108274
+AN3 CA: K4me3=SRX25759873 K27ac=SRX25759871 K27me3=SRX25759872 ATAC=SRX16712065
+SK-MEL-2: K4me3=SRX8848898 K27ac=SRX2537511 K4me1=SRX2537505 K9me3=SRX8849015
+AsPC-1: K27ac=SRX4179935 ATAC=SRX13711118
+BT-474: K4me3=SRX4547370 K27ac=SRX9419939 K4me1=SRX1671750 ATAC=SRX15209128
+BxPC-3: K27ac=SRX11665054 ATAC=SRX16046828
+COLO 205: K4me3=SRX8848872 K27ac=SRX3001755 K4me1=SRX1568640 K9me3=SRX8848944 DNase=SRX1892839
+HCT-15: K4me3=SRX8848875 K27ac=SRX1272792 K9me3=SRX8848947 ATAC=SRX11243859
+Hs 578T: K4me3=SRX8848813 K27ac=SRX15236027 K9me3=SRX8848981 ATAC=SRX19067190
+J82: K27ac=SRX17608306
+KATO III: K27ac=SRX1474438 K4me1=SRX7668910 ATAC=SRX24335668
+LS 180: K27ac=SRX1272804
+MIA PaCa-2: K4me3=SRX825382 K27ac=SRX16694170 K4me1=SRX825375 K9me3=SRX825389 ATAC=SRX22486893
+A427: K4me3=DRX015219 K27ac=DRX015223 K4me1=DRX015220 K27me3=DRX015222 K36me3=DRX015221 K9me3=DRX015217
+A-498: K4me3=SRX2055055 K27ac=SRX3051134 K4me1=SRX2055057 K9me3=SRX8848817
+C-33 A: K4me3=SRX13965902 K27ac=SRX13965903
+C32: K9me3=SRX3630750
+CFPAC-1: K4me3=SRX825380 K27ac=SRX10000142 K4me1=SRX825408 K9me3=SRX21154898 ATAC=SRX6441756
+HOP-62: K4me3=SRX8848881 K27ac=SRX8848917 K9me3=SRX8848953
+LOX IMVI: K4me3=SRX7556043 K27ac=SRX8848930 K27me3=SRX109450 K9me3=SRX8849011
+NCI-H23: K4me3=SRX8848884 K27ac=SRX8848920 K9me3=SRX8848956
+NCI-H2122: ATAC=DRX284474
+Panc 03.27: K27ac=SRX11665058
+SW48: K27ac=SRX2631832
+CD14 monocyte: K4me3=ENCFF247CME K27ac=ENCFF560PQQ K4me1=ENCFF493TKQ K27me3=ENCFF946MXS K36me3=ENCFF832YGL K9me3=ENCFF880MAU DNase=ENCFF229GYW RNA=ENCFF752WBS
+naive CD4 T cell: K4me3=ENCFF763AZX K27ac=ENCFF315DZA K4me1=ENCFF755YZR K27me3=ENCFF950DIK K36me3=ENCFF859TBL K9me3=ENCFF416SMV DNase=ENCFF844TKP ATAC=ENCFF685MCV RNA=ENCFF138SCI
+memory CD4 T cell: K4me3=ENCFF597GQH K27ac=ENCFF112ULV K4me1=ENCFF916DQB K27me3=ENCFF293PQN K36me3=ENCFF570ZXQ K9me3=ENCFF265SFU DNase=ENCFF985UCI RNA=ENCFF171CVM
+CD4 T cell: K4me3=ENCFF093RDC K27ac=ENCFF068XUG K4me1=ENCFF708OJC K27me3=ENCFF310UPS K36me3=ENCFF687BTK K9me3=ENCFF255BCT DNase=ENCFF538PLU ATAC=ENCFF246KRE RNA=ENCFF785OAV
+CD8 T cell: K4me3=ENCFF820IRX K27ac=ENCFF243EDS K4me1=ENCFF910JUF K27me3=ENCFF515XPE K36me3=ENCFF430GVA K9me3=ENCFF320HLH DNase=ENCFF953UPF ATAC=ENCFF035XXI RNA=ENCFF494PJN
+naive CD8 T cell: K4me3=ENCFF630DIM K27ac=ENCFF386AGH K4me1=ENCFF172NMG K27me3=ENCFF748LGZ K36me3=ENCFF468EIC K9me3=ENCFF256SIR DNase=ENCFF386GNZ ATAC=ENCFF555UEL RNA=ENCFF957MGN
+memory CD8 T cell: K4me3=ENCFF193UKF K27ac=ENCFF828PQG K4me1=ENCFF259QGX K27me3=ENCFF367HSC K36me3=ENCFF657WMR K9me3=ENCFF520ETQ DNase=ENCFF041GGN RNA=ENCFF810CIO
+regulatory T cell: K4me3=ENCFF499SSL K27ac=ENCFF923PVW K4me1=ENCFF867IZM K27me3=ENCFF754QEF K36me3=ENCFF074KGG K9me3=ENCFF428MEK DNase=ENCFF074WON ATAC=ENCFF754GUE RNA=ENCFF189KUN
+B cell: K4me3=ENCFF258BVG K27ac=ENCFF696LOT K4me1=ENCFF094MJC K27me3=ENCFF758DRC K36me3=ENCFF571FZW K9me3=ENCFF646JMJ DNase=ENCFF938ICV ATAC=ENCFF421XIL RNA=ENCFF192WQE
+naive B cell: K4me3=ENCFF258VSY K27ac=ENCFF957BIX K4me1=ENCFF520CBN K27me3=ENCFF451FZM K36me3=ENCFF102GQZ K9me3=ENCFF007VVW DNase=ENCFF677GRU ATAC=ENCFF839DEM RNA=ENCFF417QDC
+memory B cell: K4me3=ENCFF268EEV K27ac=ENCFF789ROC K4me1=ENCFF036ZMQ K27me3=ENCFF462UOX K36me3=ENCFF874FJV K9me3=ENCFF344RWA DNase=ENCFF370BCZ ATAC=ENCFF888IRH
+NK cell: K4me3=ENCFF189TPP K27ac=ENCFF569DYR K4me1=ENCFF675KHE K27me3=ENCFF521WWB K36me3=ENCFF364GQG K9me3=ENCFF766EZE DNase=ENCFF016INZ ATAC=ENCFF040SJW RNA=ENCFF909IYD
+immature NK cell: K4me3=ENCFF380JSE K27ac=ENCFF435WFW K4me1=ENCFF062KWE K27me3=ENCFF974MYY K36me3=ENCFF707AGU K9me3=ENCFF458IAA DNase=ENCFF759GQR RNA=ENCFF425CHS
+monocyte-derived dendritic cell: K4me3=ENCFF377KNQ K27ac=ENCFF412GGM K4me1=ENCFF820WPR K27me3=ENCFF399YNP K36me3=ENCFF811CCR K9me3=ENCFF573EKZ DNase=ENCFF824FZV
+CD1c+ dendritic cell: DNase=ENCFF459MDW
+CD34+ progenitor: K4me3=ENCFF975KHG K27ac=ENCFF995MWX K4me1=ENCFF951GXB K27me3=ENCFF616AIT K36me3=ENCFF888VXA K9me3=ENCFF487OLH DNase=ENCFF667AVX RNA=ENCFF199WJV
+"""
+METH_MANIFEST = {"HepG2": "ENCFF690FNR", "H1": "ENCFF434CNG", "A549": "ENCFF948WVD", "HeLa": "ENCFF754RAW", "K562": "ENCFF660IHA", "CD14 monocyte": "ENCFF689TNG", "T cell": "ENCFF953DKC",
+                 "B cell": "ENCFF703XLD", "NK cell": "ENCFF491ZQM", "CD34+ progenitor": "ENCFF649RBS"}
+MARKS = ["K4me3", "K27ac", "K4me1", "K27me3", "K36me3", "K9me3", "DNase", "ATAC"]; BODY = ["K36me3", "K27me3", "K9me3"]; KB = 1000
+
+
+def epi_manifest():
+    M = {}
+    for line in EPI_MANIFEST.strip().splitlines():
+        name, rest = line.split(":", 1); M[name.strip()] = dict(x.split("=") for x in rest.split())
+    return M
+
+
+def gene_coords():
+    A = np.load(cbb.layer("A549_DEX_3D")[1]); return A["gene"].astype(str), np.array(["chr" + c for c in A["chrom"].astype(str)]), A["tss"].astype(np.int64), A["span"].astype(np.int64)
+
+
+def peak_url(acc):
+    return ENC(acc, "bed.gz") if acc.startswith("ENCFF") else f"https://chip-atlas.dbcls.jp/data/hg38/eachData/bed05/{acc}.05.bed"
+
+
+def read_peaks(url):
+    """peaks (chrom, start, end, signal); signal = narrowPeak column 7 where present, else 1."""
+    data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "cellbrain-linesbank"}), timeout=300).read()
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+    out = {}
+    for line in data.decode("utf-8", "replace").splitlines():
+        if not line or line[0] in "#t" or line.startswith("browser"):
+            continue
+        p = line.split("\t")
+        try:
+            s, e = int(p[1]), int(p[2]); v = float(p[6]) if len(p) >= 7 and p[6] not in (".", "") else 1.0
+        except (ValueError, IndexError):
+            continue
+        out.setdefault(p[0], []).append((s, e, v if v > 0 else 1.0))
+    return {c: np.array(v, float) for c, v in out.items()}, len(data)
+
+
+def promoter_body(P, gch, gtss, gspan, w=2000):
+    """per gene: max peak signal within TSS +- w; share of the gene body (1 kb bins) under a peak."""
+    prom = np.zeros(len(gch), np.float32); body = np.zeros(len(gch), np.float32)
+    for c, arr in P.items():
+        m = np.nonzero(gch == c)[0]
+        if not len(m):
+            continue
+        n = int(max(arr[:, 1].max(), gspan[m].max()) // KB + 2); sig = np.zeros(n, np.float32)
+        for s, e, v in arr:
+            a, b = int(s) // KB, int(e) // KB + 1; seg = sig[a:b]; np.maximum(seg, v, out=seg)
+        cov = np.concatenate([[0], np.cumsum(sig > 0)])
+        for i in m:
+            t = gtss[i]; prom[i] = sig[max(0, (t - w) // KB):(t + w) // KB + 1].max()
+            a, b = gspan[i][0] // KB, gspan[i][1] // KB + 1; body[i] = (cov[b] - cov[a]) / max(b - a, 1)
+    return prom, body
+
+
+def read_rna(acc):
+    data = urllib.request.urlopen(urllib.request.Request(ENC(acc, "tsv"), headers={"User-Agent": "cellbrain-linesbank"}), timeout=300).read().decode("utf-8", "replace").splitlines(); out = {}
+    for line in data[1:]:
+        p = line.split("\t")
+        if p and p[0].startswith("ENSG"):
+            try:
+                out[p[0].split(".")[0]] = float(p[5])
+            except (ValueError, IndexError):
+                pass
+    return out
+
+
+def epi():
+    t0 = time.time(); M = epi_manifest(); g, gch, gtss, gspan = gene_coords(); cols, prom, body, bcols, rna_cols, rna = [], [], [], [], [], []; rep = {}; nbytes = 0
+    for L, files in M.items():
+        info = {}
+        for mark in MARKS:
+            if mark not in files:
+                continue
+            acc = files[mark]
+            try:
+                P, nb = read_peaks(peak_url(acc)); nbytes += nb
+            except Exception as e:
+                info[mark] = f"failed: {str(e)[:60]}"; continue
+            p_, b_ = promoter_body(P, gch, gtss, gspan); cols.append(f"{L}|{mark}|{acc}"); prom.append(p_)
+            if mark in BODY:
+                bcols.append(f"{L}|{mark}|{acc}"); body.append(b_)
+            info[mark] = dict(acc=acc, peaks=int(sum(len(v) for v in P.values())), genes_with_promoter_peak=int((p_ > 0).sum()))
+        if "RNA" in files:
+            try:
+                r = read_rna(files["RNA"]); rna_cols.append(f"{L}|{files['RNA']}"); rna.append(np.array([r.get(x, np.nan) for x in g], np.float32)); info["RNA"] = dict(acc=files["RNA"], genes=len(r))
+            except Exception as e:
+                info["RNA"] = f"failed: {str(e)[:60]}"
+        rep[L] = info; print(L, json.dumps({k: (v if isinstance(v, str) else v.get("genes_with_promoter_peak", v.get("genes"))) for k, v in info.items()}), f"({time.time() - t0:.0f} s)", flush=True)
+    path = cbb.save_layer("LINES_EPI", genes=g, prom=np.stack(prom, 1).astype(np.float16), prom_cols=np.array(cols), body=np.stack(body, 1).astype(np.float16), body_cols=np.array(bcols),
+                          rna_tpm=np.stack(rna, 1).astype(np.float32), rna_cols=np.array(rna_cols))
+    f = cbb.layer_fact("LINES_EPI", 1, "epi_lines", path, "protein-coding genes (Ensembl; TSS and span GRCh38)", f"{len(M)} cell lines / blood cell types: {len(cols)} mark files, {len(rna_cols)} RNA-seq",
+                       "promoter: max peak signal within TSS +- 2 kb (0 = no peak); body: share of 1 kb bins under a peak (K36me3, K27me3, K9me3); RNA: TPM", tier="reported")
+    cbb.bank().add_many([f]); json.dump(dict(lines=rep, layer=os.path.relpath(path, R()), layer_fact=f.ref, mark_files=len(cols), rna_files=len(rna_cols), downloaded_mb=round(nbytes / 1e6), seconds=round(time.time() - t0)),
+                                         open(os.path.join(OUT, "lines_epi.json"), "w"), indent=1)
+    print("layer", os.path.relpath(path, R()), len(cols), "mark files", len(rna_cols), "RNA", f"({round(time.time() - t0)} s)")
+
+
+def meth():
+    """promoter DNA methylation (mean % over CpGs within TSS +- 1 kb) from ENCODE WGBS, each file streamed (never saved)."""
+    t0 = time.time(); g, gch, gtss, _ = gene_coords(); out = {}; rep = {}
+    win = {}
+    for i, (c, t) in enumerate(zip(gch, gtss)):
+        win.setdefault(c, []).append((t - 1000, t + 1000, i))
+    win = {c: (np.array([w[0] for w in v]), np.array([w[1] for w in v]), np.array([w[2] for w in v])) for c, v in win.items()}
+    for L, acc in METH_MANIFEST.items():
+        s_ = np.zeros(len(g)); n_ = np.zeros(len(g)); f = stream(ENC(acc, "bed.gz"), gz=True); rows = 0; cur = None
+        for line in f:
+            p = line.split("\t")
+            if len(p) < 11 or p[0] not in win:
+                continue
+            rows += 1; c = p[0]; pos = int(p[1])
+            if cur != c:
+                cur = c; ws, we, wi = win[c]; o = np.argsort(ws); ws, we, wi = ws[o], we[o], wi[o]
+            k = np.searchsorted(ws, pos, "right"); j = k - 1
+            while j >= 0 and pos - ws[j] < 2000:
+                if pos < we[j]:
+                    try:
+                        cov = float(p[9]); pc = float(p[10])
+                    except ValueError:
+                        break
+                    if cov >= 5:
+                        s_[wi[j]] += pc; n_[wi[j]] += 1
+                j -= 1
+        f.close(); v = np.where(n_ >= 3, s_ / np.maximum(n_, 1), np.nan).astype(np.float32); out[L] = v; rep[L] = dict(acc=acc, cpg_rows=rows, genes=int(np.isfinite(v).sum()), median_pct=float(np.nanmedian(v)))
+        print(L, json.dumps(rep[L]), f"({time.time() - t0:.0f} s)", flush=True)
+    path = cbb.save_layer("LINES_METH", genes=g, meth=np.stack([out[L] for L in out], 1).astype(np.float16), lines=np.array(list(out)), files=np.array([METH_MANIFEST[L] for L in out]))
+    f = cbb.layer_fact("LINES_METH", 1, "epi_lines", path, "protein-coding genes (Ensembl)", f"{len(out)} cell lines / blood cell types (ENCODE WGBS, GRCh38)", "mean % CpG methylation within TSS +- 1 kb (CpGs with >= 5 reads; genes with >= 3 CpGs)", tier="reported")
+    cbb.bank().add_many([f]); json.dump(dict(lines=rep, layer=os.path.relpath(path, R()), layer_fact=f.ref, seconds=round(time.time() - t0)), open(os.path.join(OUT, "lines_meth.json"), "w"), indent=1)
+    print("layer", os.path.relpath(path, R()), f"({round(time.time() - t0)} s)")
+
+
 if __name__ == "__main__":
-    {"depmap": depmap, "hic": hic}[sys.argv[1]]()
+    {"depmap": depmap, "hic": hic, "epi": epi, "meth": meth}[sys.argv[1]]()
