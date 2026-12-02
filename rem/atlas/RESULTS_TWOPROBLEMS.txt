@@ -7378,3 +7378,18 @@ QUBITBRAIN: qubit-style neurons -- 'both' until data arrives   (qubitbrain.py; 2
     Far above chance, but below simply naming the same 10 jumpy processes every time: the biggest mover is usually one of a
     few processes that swing a lot after many switch-offs (277 different right answers in 3,740 genes). For this question the brain
     does not yet beat the 'usual suspects'.
+
+
+CELLGEMMA DATA in the bank   (cellgemmabank.py; 2026-12-02; description, no test)
+  Asked by the user: "get the data" (CellGemma, Google DeepMind, released 2026-12-01; open model, Apache 2.0).
+  Fetched: the data files of the model repository (100 MB). Not fetched: the model itself (15.5 GB) and its training
+    datasets (terabytes) -- no room here.
+  WHAT IS IN IT
+    gene descriptions   for 19,881 genes, the gene's partners in a gene network ('A works with B'): 295,951 links,
+                        median 17 partners per gene. It holds 66% of our protein-interaction links and 90% of our
+                        machine (complex) pairs, plus many more looser links.
+    control samples     100 untreated samples for K562, 100 for A549 (Tahoe drug screen).
+    usual responses     the average response to a perturbation in 13 datasets (K562: stress genes up -- TXNIP, DDIT3,
+                        BTG1/2; growth and heat-shock genes down -- PTMA, HSPs).
+  CHECK: CellGemma's K562 usual response matches ours (rank correlation 0.71; 96% of its top 200 genes move the
+    same way) -- it was made from the same K562 experiment.

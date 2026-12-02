@@ -359,3 +359,9 @@ In total, 44,082 facts and 16 layers were added.
 - **Brain:** network **NN-5C1C1602B8B1**, block `qubit.cell` (trusted for sureness only), `FoldBrain.qubit(lesson, X)` -> (average, spread). Ledger notes `QUBITBRAIN-1`, `FLUID-START-LEAK` (earlier fluid starts had seen their validation rows); files `outputs/qubitbrain/`.
 - **Top-10 guesses (description):** per switched-off gene, its 10 surest process-direction guesses: 7.5/10 right on average, all 10 right for 40% of genes; 10 least sure 5.1/10 (coin flip 5); the current brain's 10 biggest moves 7.5/10; `rem/atlas/qubit_top10.py`, `outputs/qubitbrain/qb_top10.json`, ledger note `QUBIT-TOP10`.
 - **Top-10 hits (description):** 'which process moves most?' -- the real one is in the brain's 10 named 24% of the time (random 1%), but naming the same 10 jumpy processes every time gets 33%; `rem/atlas/qubit_hit10.py`, `outputs/qubitbrain/qb_hit10.json`, ledger note `QUBIT-HIT10`.
+
+
+## CellGemma data (cellgemmabank.py; 2026-12-02)
+
+- **Data:** the public data files of Google DeepMind's CellGemma repository (huggingface.co/google/cellgemma-e4b, Apache 2.0) as bank layer `CELLGEMMA_DATA`: gene knowledge-graph partners (19,881 genes, 295,951 links), 100 control samples each for K562 and A549, the average response of 13 perturbation datasets. Raw files local in `_cache/cellgemma_raw`; model weights and training datasets not downloaded. `python3 -I rem/atlas/cellgemmabank.py`.
+- **Check (description):** CellGemma's K562 average response matches the bank's (Spearman 0.71 with the strong switch-offs). Ledger note `CELLGEMMA-DATA`; report `outputs/cellgemma/cellgemma_report.json`.
