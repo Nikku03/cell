@@ -92,6 +92,9 @@ SRC = {   # key: name, url, licence (local_only: kept out of git, results from i
     "e2gmap": ("e2gmap.py use-3 switch-to-gene map (this repository)", "rem/atlas/e2gmap.py", "derived"),
     "cellgemma": ("CellGemma (Google DeepMind 2026): data files of the model repository -- gene knowledge-graph sentences, control samples, per-dataset average responses", "https://huggingface.co/google/cellgemma-e4b", "Apache 2.0"),
     "genewhole": ("genewhole.py: the whole K562 cell gene by gene, built from the bank's layers (this repository)", "rem/atlas/genewhole.py", "derived; local only (some inputs have no licence)"),
+    "depmap24q4": ("DepMap 24Q4 omics (figshare 27993248): copy number per gene, damaging / hotspot mutations, genome signatures, fusions", "https://figshare.com/articles/dataset/27993248", "CC BY 4.0"),
+    "ccle2019": ("CCLE 2019 (Ghandi 2019 Nature; Li 2019 Nat Med): RRBS promoter methylation, metabolomics, global chromatin profiling, RPPA", "https://data.broadinstitute.org/ccle/", "CC BY 4.0 (as listed by DepMap; not stated on the host)"),
+    "prism20q2": ("PRISM Repurposing 20Q2 secondary dose-response screen (Corsello 2020)", "https://figshare.com/articles/dataset/20564034", "CC BY 4.0"),
     "perturb10": ("The 10 CellGemma training datasets (Replogle 2022, Nadig 2025, Norman 2019, VCC 2025, sci-Plex 3, LINCS L1000, Tahoe-100M, EmeraldBay, Parse 10M PBMC, TISCH2, Dong 2023): "
                   "published quality-filtered tables reduced to two runs per perturbation on the user's Colab (colab/cellbrain_data10.ipynb)", "colab/cellbrain_data10.ipynb",
                   "mixed (CC BY 4.0, CC0, CC BY-NC 4.0 for Parse, LINCS terms); local only"),
