@@ -183,6 +183,38 @@ def make(E, B, kg, dec, out_dir):
         with h5py.File(path, "w") as f:
             f["0/DATA/0/matrix"] = np.array(vals, np.float32); f["0/META/COL/id"] = np.array(cols, dtype="S"); f["0/META/ROW/id"] = np.array(ent, dtype="S")
         truth = {f"{c}|{p}": F.unit(c, p) * 0.8 for c in lines for p in [f"{q}@10" for q in perts]}
+    elif a == "parse":
+        import zipfile
+        import scipy.sparse as sp
+        cts = ["CD14_Mono", "NK_CD56low", "CD4_Naive_T_cell_"]; cyt = [k for k, v in E["parse"]["cytokine_genes"].items() if v][:14]; P = E["parse"]; P["cell_types"] = cts
+        P["cytokine_genes"] = {k: P["cytokine_genes"][k] for k in cyt + ["LT-alpha2-beta1"]}; donors = [f"Donor{k}" for k in range(1, 13)]; zp = file("parse.zip")
+        with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
+            for ct in cts:
+                for cy in ["PBS"] + cyt + ["LT-alpha2-beta1"]:
+                    n = rng.integers(3, 30, 12); X = np.stack([F.cells(ct, "" if cy == "PBS" else cy, int(k)).sum(0) for k in n]); tmp = os.path.join(out_dir, "m.h5ad")
+                    write_h5ad(tmp, X, dict(donor=np.array(donors, dtype=object), psbulk_n_cells=n.astype(float), cytokine=np.array([cy] * 12, dtype=object)), genes, old=False, fmt="csr")
+                    z.write(tmp, P["member"].format(ct=ct, cy=cy)); os.remove(tmp)
+        truth = {f"{ct}|{cy}": F.unit(ct, cy) for ct in cts for cy in cyt}
+    elif a == "tisch":
+        import csv
+        import scipy.sparse as sp
+        truth = {}
+        for d in E["tisch"]["datasets"]:
+            cts = [f"Type{k}" for k in range(10)]; pats = [f"P{k}" for k in range(6)]; tr = d["treated"][0]; treat = "aPD1" if d["prefix"].startswith("BCC") else "Ibrutinib"; rows, Xs = [], []
+            for ct in cts:
+                ctx = f"{d['prefix']}|{ct}"
+                for pt in pats:
+                    for when, p in ((d["control"][0], ""), (tr, treat)):
+                        x = F.cells(ctx, p, 15); Xs.append(x)
+                        rows += [{"Cell": f"{d['id']}_{ctx}_{pt}_{when}_{i}", "Patient": pt, d["time_col"]: when, d["treatment_col"]: treat if p else "None", d["ctx_col"]: ct} for i in range(len(x))]
+                truth[f"{ctx}|{treat}"] = F.unit(ctx, treat)
+            X = np.concatenate(Xs).astype(float); V = np.log1p(X / np.maximum(X.sum(1, keepdims=True), 1) * 1e4); order = rng.permutation(len(rows)); V = V[order]; rows = [rows[i] for i in order]
+            M = sp.csr_matrix(V.astype(np.float32))
+            with h5py.File(os.path.join(out_dir, d["id"] + "_expression.h5"), "w") as f:
+                g = f.create_group("matrix"); g["data"] = M.data; g["indices"] = M.indices; g["indptr"] = M.indptr; g["shape"] = np.array([len(genes), len(rows)]); g["barcodes"] = np.array([r["Cell"] for r in rows], dtype="S")
+                g["features/name"] = np.array(genes, dtype="S")
+            with open(os.path.join(out_dir, d["id"] + "_meta.tsv"), "w", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=list(rows[0]), delimiter="\t"); w.writeheader(); w.writerows(rows)
     return E, truth, genes
 
 
@@ -200,7 +232,7 @@ def main():
         info = json.load(open(os.path.join(out, f"units_{E['id']}.json"))); z = np.load(os.path.join(out, f"units_{E['id']}.npz"))
         checks[E["id"]] = dict(units=info["info"]["units"], eligible=info["info"]["eligible"], exam=sum(r["split"] == "EXAM" for r in info["units"]), dev=sum(r["split"] == "DEV" for r in info["units"]),
                                genes_scored=int(len(z["genes"])), sep="sep_gw" in z.files, example_prompt_perturbation=C.pert_text(info["units"][0]["spec"], {k.upper(): v for k, v in json.load(open(os.path.join(RAW, "kg_sentences.json"))).items()})[:120])
-        left = [p for p in os.listdir(os.path.join(W, "work")) if p.endswith((".h5ad", ".gctx")) or p == "shards" and os.listdir(os.path.join(W, "work", "shards"))]
+        left = [p for p in os.listdir(os.path.join(W, "work")) if p.endswith((".h5ad", ".gctx", ".zip", ".h5", ".tsv")) or p == "shards" and os.listdir(os.path.join(W, "work", "shards"))]
         checks[E["id"]]["inputs_deleted_after_use"] = not left
     rng = np.random.default_rng(3)
     for name in ("ORACLE", "RANDOM"):

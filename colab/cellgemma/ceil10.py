@@ -81,6 +81,8 @@ def download(url, path, nbytes=None, quiet=False):
         r = subprocess.run(["curl", "-sSfL", "--retry", "5", "-C", "-", "-o", part, url])
         if r.returncode == 0:
             break
+        if r.returncode == 33 and os.path.exists(part):                       # the server cannot resume: start again
+            os.remove(part)
         time.sleep(10 * (attempt + 1))
     else:
         raise SystemExit(f"download failed: {url}")
@@ -122,6 +124,10 @@ def h5_col(g, name):
     return np.array([_s(c) for c in v], dtype=object) if v.dtype.kind in "SOU" else v
 
 
+def as_bool(v):
+    v = np.asarray(v); return np.array([str(x).strip().lower() in ("true", "1", "1.0") for x in v]) if v.dtype.kind in "OUS" else v.astype(bool)
+
+
 def h5_index(g):
     return h5_col(g, _s(g.attrs.get("_index", "_index")))
 
@@ -130,11 +136,20 @@ def h5_names(g):
     return [k for k in g.keys() if k != "__categories"]
 
 
+def gname(g, dset, alias):
+    """a table's gene name -> the decoder's spelling (alias map used only when it lands on a decoder gene)."""
+    u = str(g).upper(); a = alias.get(u, u); return a if a in dset else u
+
+
+def gcol(g, col, alias):
+    u = str(g).upper(); a = alias.get(u, u); return col.get(a, col.get(u, -1))
+
+
 def colmap(names, dset, alias):
     """columns of a table whose gene names (after the alias map) are decoder genes; first occurrence of each."""
     seen, gidx, sg = set(), [], []
     for i, g in enumerate(names):
-        u = str(g).upper(); u = alias.get(u, u) if alias.get(u, u) in dset else u
+        u = gname(g, dset, alias)
         if u in dset and u not in seen:
             seen.add(u); gidx.append(i); sg.append(u)
     return np.array(gidx, dtype=np.int64), sg
@@ -256,7 +271,7 @@ class Norman(H5adScreen):
     """Norman 2019 K562 CRISPRa (scPerturb filtered h5ad, column-stored): single cells with good guide coverage; runs = GEM groups 1-8 even / odd."""
 
     def labels(self, o):
-        p = h5_col(o, "perturbation"); gem = np.asarray(h5_col(o, "gemgroup")).astype(int); one = (np.asarray(h5_col(o, "number_of_cells")).astype(float) == 1) & np.asarray(h5_col(o, "good_coverage")).astype(bool)
+        p = h5_col(o, "perturbation"); gem = np.asarray(h5_col(o, "gemgroup")).astype(int); one = (np.asarray(h5_col(o, "number_of_cells")).astype(float) == 1) & as_bool(h5_col(o, "good_coverage"))
         ctrl = p == "control"; al = self.B["alias"]
         key = np.array(["" if c else "+".join(sorted(al.get(g.upper(), g.upper()) for g in str(x).split("_"))) for x, c in zip(p, ctrl)], dtype=object)
         self.runs = "8 GEM groups, even vs odd; single cells with good guide coverage"; return np.array(["K562"] * len(p), dtype=object), key, np.where(one, gem % 2, -1)
@@ -328,7 +343,7 @@ class Dong(H5adScreen):
             j = min(self.M.shape[0], i + 20000); yield self.ctx[i:j], self.pert[i:j], self.half[i:j], self.M[i:j]
 
     def spec(self, pert):
-        return dict(kind="cytokine", genes=self.E["cytokine_genes"][pert])
+        return dict(kind="cytokine", genes=self.E["cytokine_genes"].get(pert) or [{"IFNB": "IFNB1", "IFNG": "IFNG"}[x.upper()] for x in re.findall(r"IFN[bgBG]", pert)])
 
     def targets(self, pert):
         return []
@@ -422,7 +437,7 @@ class L1000(CellAdapter):
         gidx, self.sg = colmap([L["entrez2sym"].get(r, "") for r in row], dset, self.B["alias"]); self.gidx = gidx; self.L = L; self.runs = "replicate detection plates X1 vs X2, each against its own plate's DMSO wells"
 
     def read(self, ids):
-        ids = [i for i in ids if i in self.pos]; order = sorted(range(len(ids)), key=lambda k: self.pos[ids[k]]); out = {}
+        n0 = len(ids); ids = [i for i in ids if i in self.pos]; log(f"  L1000: {len(ids):,} of {n0:,} profiles found in the file"); order = sorted(range(len(ids)), key=lambda k: self.pos[ids[k]]); out = {}
         for a in range(0, len(order), 2000):
             ks = order[a:a + 2000]; p = [self.pos[ids[k]] for k in ks]
             M = np.asarray(self.Xd[p, :] if self.samples_first else self.Xd[:, p].T, dtype=np.float64)[:, self.gidx]
@@ -451,7 +466,112 @@ class L1000(CellAdapter):
         self.f.close(); os.remove(self.path)
 
 
-ADAPTERS = dict(screen=H5adScreen, norman=Norman, vcc=VCC, sciplex=SciPlex, dong=Dong, tahoe=Tahoe, emeraldbay=EmeraldBay, l1000=L1000)
+class Parse(CellAdapter):
+    """Parse 10M PBMC (Oesinghaus et al.; Parse Biosciences, CC BY-NC 4.0): 12 donors x 90 cytokines + PBS. Read: the published per-donor
+    pseudobulk tables (summed raw counts of the quality-filtered cells, one file per cell type and cytokine, one row per donor);
+    runs = donors 1, 3, 5, ... vs donors 2, 4, 6, ... (separate people: a biological repeat), each against the PBS cells of the same donors;
+    context = cell type (the finest types only)."""
+
+    def open(self, dset):
+        import zipfile
+        self.path = self.fetch(); self.z = zipfile.ZipFile(self.path); P = self.E["parse"]; self.P = P; names = set(self.z.namelist())
+        self.members = [(ct, cy, P["member"].format(ct=ct, cy=cy)) for ct in P["cell_types"] for cy in ["PBS"] + sorted(P["cytokine_genes"])]
+        self.members = [m for m in self.members if m[2] in names]; self.dset = dset; self.sg = None; self.runs = "donors 1, 3, 5, ... vs donors 2, 4, 6, ... (separate people), each against its own PBS cells"
+        import h5py
+        tmp = self.extract(self.members[0][2])
+        with h5py.File(tmp, "r") as f:
+            _, self.sg = colmap(h5_index(f["var"]), dset, self.B["alias"])
+        os.remove(tmp); self.col = {g: k for k, g in enumerate(self.sg)}
+
+    def extract(self, member):
+        import shutil
+        tmp = os.path.join(self.work, "parse_member.h5ad")
+        with self.z.open(member) as src, open(tmp, "wb") as dst:
+            shutil.copyfileobj(src, dst, 1 << 22)
+        return tmp
+
+    def stream(self):
+        import h5py
+        import scipy.sparse as sp
+        t0 = time.time()
+        for k, (ct, cy, m) in enumerate(self.members):
+            tmp = self.extract(m)
+            with h5py.File(tmp, "r") as f:
+                o = f["obs"]; donor = [str(x) for x in h5_col(o, "donor")]; n = np.asarray(h5_col(o, "psbulk_n_cells"), dtype=float); genes = h5_index(f["var"])
+                cols = np.array([gcol(g, self.col, self.B["alias"]) for g in genes])
+                R = Rows(f["X"], np.arange(len(genes))); X = R.chunk(0, R.n); X = X.toarray() if sp.issparse(X) else np.asarray(X)
+                M = np.zeros((X.shape[0], len(self.sg))); ok = cols >= 0; np.add.at(M.T, cols[ok], X[:, ok].T)
+            os.remove(tmp)
+            half = np.array([(int(re.sub(r"\D", "", d) or 0) + 1) % 2 for d in donor])
+            yield np.array([ct] * len(donor), dtype=object), np.array(["" if cy == "PBS" else cy] * len(donor), dtype=object), half, M, n
+            if (k + 1) % 200 == 0:
+                log(f"  PARSE: {k + 1}/{len(self.members)} tables read ({time.time() - t0:.0f}s)")
+
+    def spec(self, pert):
+        return dict(kind="cytokine", genes=self.P["cytokine_genes"][pert] or [])
+
+    def split(self, pert, ctx):
+        return "EXAM" if hbit("cytokine:" + drug_key(pert)) == 0 else "DEV"
+
+    def close(self):
+        self.z.close(); os.remove(self.path)
+
+
+class TISCH(CellAdapter):
+    """TISCH2 clinical cohorts (tumour / blood single cells before and after a treatment; values as published: ln(1 + counts per 10,000));
+    runs = the patients of each study split in two (sorted, alternating), each group's after-treatment cells against its own
+    before-treatment cells; context = study + cell type. Unit = one cell type in one study after the treatment."""
+    prenorm = True
+
+    def open(self, dset):
+        import h5py
+        T = self.E["tisch"]; self.T = T; genes = None; self.paths = []
+        for d in T["datasets"]:
+            h5 = download(d["h5"], os.path.join(self.work, d["id"] + "_expression.h5")); meta = download(d["meta"], os.path.join(self.work, d["id"] + "_meta.tsv")); self.paths += [h5, meta]
+            with h5py.File(h5, "r") as f:
+                g = {gname(_s(y), dset, self.B["alias"]) for y in f["matrix/features/name"][:]}
+            genes = g if genes is None else genes & g
+        self.sg = [x for x in sorted(dset) if x in genes]; self.col = {g: k for k, g in enumerate(self.sg)}; self.runs = "patients of each study split in two groups, after vs before treatment within each group"
+
+    def stream(self):
+        import csv
+        import h5py
+        import scipy.sparse as sp
+        for d in self.T["datasets"]:
+            h5 = os.path.join(self.work, d["id"] + "_expression.h5"); meta = os.path.join(self.work, d["id"] + "_meta.tsv"); lab = {}
+            with open(meta, newline="") as fh:
+                rows = list(csv.DictReader(fh, delimiter="\t"))
+            pats = sorted({r["Patient"] for r in rows}); ph = {p: i % 2 for i, p in enumerate(pats)}
+            for r in rows:
+                t = r[d["time_col"]]
+                if t in d["control"]:
+                    lab[r["Cell"]] = (f"{d['prefix']}|{r[d['ctx_col']]}", "", ph[r["Patient"]])
+                elif t in d["treated"]:
+                    lab[r["Cell"]] = (f"{d['prefix']}|{r[d['ctx_col']]}", r[d["treatment_col"]], ph[r["Patient"]])
+            with h5py.File(h5, "r") as f:
+                m = f["matrix"]; shape = m["shape"][:]; bc = [_s(x) for x in m["barcodes"][:]]; names = [_s(x).upper() for x in m["features/name"][:]]
+                cols = np.array([gcol(g, self.col, self.B["alias"]) for g in names]); ok = np.nonzero(cols >= 0)[0]
+                ptr = m["indptr"][:]; n = len(bc)
+                for i in range(0, n, 20000):
+                    j = min(n, i + 20000); a, b = int(ptr[i]), int(ptr[j])
+                    X = sp.csr_matrix((m["data"][a:b].astype(np.float32), m["indices"][a:b], ptr[i:j + 1] - a), shape=(j - i, int(shape[0])))[:, ok]
+                    X = sp.csr_matrix((X.data, cols[ok][X.indices], X.indptr), shape=(j - i, len(self.sg)))
+                    L = [lab.get(c) for c in bc[i:j]]
+                    yield np.array([x[0] if x else "" for x in L], dtype=object), np.array([x[1] if x else "" for x in L], dtype=object), np.array([x[2] if x else -1 for x in L]), X
+
+    def spec(self, pert):
+        return dict(kind="clinical", treatment=pert)
+
+    def split(self, pert, ctx):
+        return "EXAM" if hbit("tisch:" + ctx) == 0 else "DEV"
+
+    def close(self):
+        for p in self.paths:
+            if os.path.exists(p):
+                os.remove(p)
+
+
+ADAPTERS = dict(screen=H5adScreen, norman=Norman, vcc=VCC, sciplex=SciPlex, dong=Dong, tahoe=Tahoe, emeraldbay=EmeraldBay, l1000=L1000, parse=Parse, tisch=TISCH)
 
 
 # ---------------------------------------------------------------- units: sum, normalise, select
@@ -461,7 +581,7 @@ class Agg:
     def __init__(self, m):
         self.m = m; self.ix = {}; self.S = np.zeros((512, m)); self.N = np.zeros(512, np.int64)
 
-    def add(self, ctx, pert, half, X):
+    def add(self, ctx, pert, half, X, n=None):
         import scipy.sparse as sp
         ok = np.nonzero(np.asarray(half) >= 0)[0]
         if len(ok) == 0:
@@ -471,7 +591,7 @@ class Agg:
         while len(self.ix) > len(self.S):
             self.S = np.concatenate([self.S, np.zeros_like(self.S)]); self.N = np.concatenate([self.N, np.zeros_like(self.N)])
         Ind = sp.csr_matrix((np.ones(len(ok)), (inv, ok)), shape=(len(u), X.shape[0])); M = Ind @ X
-        self.S[g] += M.toarray() if sp.issparse(M) else np.asarray(M); self.N[g] += np.bincount(inv, minlength=len(u))
+        self.S[g] += M.toarray() if sp.issparse(M) else np.asarray(M); self.N[g] += np.round(np.bincount(inv, weights=None if n is None else np.asarray(n, float)[ok], minlength=len(u))).astype(np.int64)
 
     def result(self):
         out = {}
@@ -488,8 +608,8 @@ def build_units(E, B, work, out):
     st = B["settings"]; rng = np.random.default_rng(st["seed"] + sum(map(ord, E["id"])))
     dset = {g.upper() for g in json.load(open(model_file(B, f"decoders/{E['decoder']}/mean_delta_global.json", work)))}; kg = {k.upper() for k in json.load(open(model_file(B, "kg_sentences.json", work)))}
     A = ADAPTERS[E["adapter"]](E, B, work); A.open(dset); agg = Agg(len(A.sg)); t0 = time.time(); log(f"{E['id']}: {len(A.sg):,} decoder genes measured; runs: {A.runs}")
-    for ctx, pert, half, X in A.stream():
-        agg.add(ctx, pert, half, X)
+    for chunk in A.stream():
+        agg.add(*chunk)
     A.close(); R = agg.result(); log(f"  summed ({time.time() - t0:.0f}s)")
     mean_mode = A.prenorm or A.deltas
     norm = (lambda v, n: v / max(n, 1)) if mean_mode else (lambda v, n: lognorm(v, E["depth"]))
@@ -500,7 +620,7 @@ def build_units(E, B, work, out):
     cts = {c for c, h in ctl if (c, 1 - h) in ctl}; mc = E.get("min_cells_per_half", st["min_cells_per_half"]); mctl = E.get("min_control_per_half", 1)
     cts = {c for c in cts if min(ctl[(c, 0)][1], ctl[(c, 1)][1]) >= mctl}
     def readable(p):
-        s = A.spec(p); return all(g.upper() in kg for g in s.get("genes", [])) if s["kind"] in ("knockdown", "activation", "cytokine") else True
+        s = A.spec(p); return bool(s.get("genes")) and all(g.upper() in kg for g in s["genes"]) if s["kind"] in ("knockdown", "activation", "cytokine") else True
     units = {(c, p) for (c, p, h) in R if p != ""}; elig = []
     for c, p in sorted(units):
         if c in cts and (c, p, 0) in R and (c, p, 1) in R and min(R[(c, p, 0)][1], R[(c, p, 1)][1]) >= mc and readable(p) and A.split(p, c):

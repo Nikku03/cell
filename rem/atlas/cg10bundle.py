@@ -43,6 +43,24 @@ CONTROLS = ("a claim counts only if (negative) a unit's run A agrees less with A
             "BH over all claims of the run; a claim counts if PASS and q < 0.10.")
 
 
+PARSE_CYTOKINES = {   # Parse cytokine name -> gene(s) written in the prompt (model card: "the cytokine as its gene name followed by that gene's knowledge-graph sentence";
+                      # two-chain cytokines: each chain in turn, as for combinations); None = left out (LT-alpha2-beta1: the same genes as LT-alpha1-beta2)
+    "4-1BBL": ["TNFSF9"], "ADSF": ["RETN"], "APRIL": ["TNFSF13"], "BAFF": ["TNFSF13B"], "C5a": ["C5"], "CD27L": ["CD70"], "CD30L": ["TNFSF8"], "CD40L": ["CD40LG"], "CT-1": ["CTF1"],
+    "Decorin": ["DCN"], "EGF": ["EGF"], "EPO": ["EPO"], "FGF-beta": ["FGF2"], "FLT3L": ["FLT3LG"], "FasL": ["FASLG"], "G-CSF": ["CSF3"], "GDNF": ["GDNF"], "GITRL": ["TNFSF18"],
+    "GM-CSF": ["CSF2"], "HGF": ["HGF"], "IFN-alpha1": ["IFNA1"], "IFN-beta": ["IFNB1"], "IFN-epsilon": ["IFNE"], "IFN-gamma": ["IFNG"], "IFN-lambda1": ["IFNL1"], "IFN-lambda2": ["IFNL2"],
+    "IFN-lambda3": ["IFNL3"], "IFN-omega": ["IFNW1"], "IGF-1": ["IGF1"], "IL-1-alpha": ["IL1A"], "IL-1-beta": ["IL1B"], "IL-10": ["IL10"], "IL-11": ["IL11"], "IL-12": ["IL12A", "IL12B"],
+    "IL-13": ["IL13"], "IL-15": ["IL15"], "IL-16": ["IL16"], "IL-17A": ["IL17A"], "IL-17B": ["IL17B"], "IL-17C": ["IL17C"], "IL-17D": ["IL17D"], "IL-17E": ["IL25"], "IL-17F": ["IL17F"],
+    "IL-19": ["IL19"], "IL-1Ra": ["IL1RN"], "IL-2": ["IL2"], "IL-20": ["IL20"], "IL-21": ["IL21"], "IL-22": ["IL22"], "IL-23": ["IL23A", "IL12B"], "IL-24": ["IL24"], "IL-26": ["IL26"],
+    "IL-27": ["IL27", "EBI3"], "IL-3": ["IL3"], "IL-31": ["IL31"], "IL-32-beta": ["IL32"], "IL-33": ["IL33"], "IL-34": ["IL34"], "IL-35": ["IL12A", "EBI3"], "IL-36-alpha": ["IL36A"],
+    "IL-36Ra": ["IL36RN"], "IL-4": ["IL4"], "IL-5": ["IL5"], "IL-6": ["IL6"], "IL-7": ["IL7"], "IL-8": ["CXCL8"], "IL-9": ["IL9"], "LIF": ["LIF"], "LIGHT": ["TNFSF14"],
+    "LT-alpha1-beta2": ["LTA", "LTB"], "LT-alpha2-beta1": None, "Leptin": ["LEP"], "M-CSF": ["CSF1"], "Noggin": ["NOG"], "OSM": ["OSM"], "OX40L": ["TNFSF4"], "PRL": ["PRL"],
+    "PSPN": ["PSPN"], "RANKL": ["TNFSF11"], "SCF": ["KITLG"], "TL1A": ["TNFSF15"], "TNF-alpha": ["TNF"], "TPO": ["THPO"], "TRAIL": ["TNFSF10"], "TSLP": ["TSLP"], "TWEAK": ["TNFSF12"], "VEGF": ["VEGFA"]}
+PARSE_CELL_TYPES = ["B_cell", "CD14_Mono", "CD16_Mono", "CD4_Memory_T_cell_", "CD4_Naive_T_cell_", "CD4_T_cell", "CD8_Memory_T_cell", "CD8_Naive_T_cell", "CD8_T_cell", "Granulocyte", "HSPC", "ILC",
+                    "Intermediate_B_cell", "MAIT", "Mono", "NKT", "NK_CD56hi", "NK_CD56low", "Naive_B_cell", "Plasmablast", "Platelet", "Treg", "cDC", "pDC"]
+TISCH_SETS = [dict(id="BCC_GSE123813_aPD1", prefix="BCC tumour", time_col="TimePoint", control=["pre"], treated=["post"], treatment_col="Treatment", ctx_col="Celltype (minor-lineage)", meta_bytes=9554230),
+              dict(id="CLL_GSE111014", prefix="CLL blood", time_col="TimePoint", control=["d0"], treated=["d30", "d120", "d150", "d280"], treatment_col="Treatment", ctx_col="Celltype (minor-lineage)", meta_bytes=4403797)]
+
+
 def gene_maps(kg_names):
     """alias: any HGNC symbol / alias / previous symbol (upper) -> the spelling in CellGemma's knowledge graph (when unambiguous);
     chrom: that spelling -> chromosome."""
@@ -161,6 +179,12 @@ def entries(alias, e2s):
              files=[], parquet=tahoe_part(decoder_genes("tahoe"), alias, e2s)),
         dict(id="EMERALDBAY", dataset="EmeraldBay (Hugging Face tahoebio/EmeraldBay, CC BY 4.0): drugs and combinations, ~50 cancer lines", adapter="emeraldbay", decoder="emeraldbay", depth=1988, min_cells_per_half=20,
              files=[], parquet=emerald_part(decoder_genes("emeraldbay"), alias, e2s)),
+        dict(id="PARSE", dataset="Parse 10M PBMC (Oesinghaus et al. 2025; Parse Biosciences, CC BY-NC 4.0): 12 donors x 90 cytokines, published per-donor pseudobulk tables", adapter="parse", decoder="parse", depth=52998,
+             min_cells_per_half=30, files=[f("https://parse-wget.s3.us-west-2.amazonaws.com/10m/pseudobulks_20260203.zip", "parse_pseudobulks_20260203.zip", 6219160912)],
+             parse=dict(member="pseudobulks/pbulk_{ct}_{cy}.h5ad", cell_types=PARSE_CELL_TYPES, cytokine_genes=PARSE_CYTOKINES)),
+        dict(id="TISCH", dataset="TISCH2 (tisch.compbio.cn): BCC tumours before / after anti-PD-1 (Yost 2019, GSE123813) and CLL blood before / after ibrutinib (Rendeiro 2020, GSE111014)", adapter="tisch", decoder="tisch",
+             depth=None, min_cells_per_half=20, min_control_per_half=20, files=[],
+             tisch=dict(datasets=[dict(d, h5=f"https://tisch.compbio.cn/static/data/{d['id']}/{d['id']}_expression.h5", meta=f"https://tisch.compbio.cn/static/data/{d['id']}/{d['id']}_CellMetainfo_table.tsv") for d in TISCH_SETS])),
         dict(id="DONG", dataset="Dong et al. 2023 (CINEMA-OT): PBMC + IFN-beta / IFN-gamma / both (pertpy example data)", adapter="dong", decoder="dong", depth=2856, min_cells_per_half=15,
              files=[f("https://exampledata.scverse.org/pertpy/dong_2023.h5ad", "dong_2023.h5ad", 136633188)], cytokine_genes={"IFNb": ["IFNB1"], "IFNg": ["IFNG"], "IFNb+ IFNg": ["IFNB1", "IFNG"]}),
     ]

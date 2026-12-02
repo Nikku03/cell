@@ -99,6 +99,26 @@
   "example_prompt_perturbation": "Drug name: Drug2\nDrug SMILES: CCO\nConcentration: 1 uM",
   "inputs_deleted_after_use": true
  },
+ "PARSE": {
+  "units": 45,
+  "eligible": 42,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "TNFSF13\nTNFSF13 functional TNFRSF13B\nTNFSF13 functional TNFRSF17\nTNFSF13 functional TNFRSF13C\nTNFSF13 functional TNFSF12",
+  "inputs_deleted_after_use": true
+ },
+ "TISCH": {
+  "units": 20,
+  "eligible": 20,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Ibrutinib",
+  "inputs_deleted_after_use": true
+ },
  "DONG": {
   "units": 30,
   "eligible": 30,
@@ -254,6 +274,34 @@
    "verdict": "PASS",
    "cellgemma": 0.14,
    "comparison": -0.002,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-PARSE-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.369,
+   "comparison": 0.516,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-PARSE-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.369,
+   "comparison": 0.012,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-TISCH-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.603,
+   "comparison": 0.815,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-TISCH-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.603,
+   "comparison": 0.013,
    "n": 15,
    "controls_ok": true
   },
@@ -420,16 +468,44 @@
    "n": 15,
    "controls_ok": false
   },
+  "CG10-PARSE-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.003,
+   "comparison": 0.516,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-PARSE-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.003,
+   "comparison": 0.012,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-TISCH-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.017,
+   "comparison": 0.815,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-TISCH-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.017,
+   "comparison": 0.013,
+   "n": 15,
+   "controls_ok": false
+  },
   "CG10-DONG-REP": {
    "verdict": "VOID (controls)",
-   "cellgemma": 0.012,
+   "cellgemma": 0.003,
    "comparison": 0.851,
    "n": 15,
    "controls_ok": false
   },
   "CG10-DONG-MS": {
    "verdict": "VOID (controls)",
-   "cellgemma": 0.012,
+   "cellgemma": 0.003,
    "comparison": 0.007,
    "n": 15,
    "controls_ok": false
@@ -447,11 +523,13 @@
    "CG10-NADIG_K562-MS",
    "CG10-NADIG_RPE1-MS",
    "CG10-NORMAN-MS",
+   "CG10-PARSE-MS",
    "CG10-SCIPLEX-MS",
    "CG10-TAHOE-MS",
+   "CG10-TISCH-MS",
    "CG10-VCC-MS"
   ],
-  "entries": 11,
+  "entries": 13,
   "all_inputs_deleted": true
  },
  "pipeline_ok": true
