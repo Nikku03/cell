@@ -90,6 +90,7 @@ SRC = {   # key: name, url, licence (local_only: kept out of git, results from i
     "traitgym": ("TraitGym (Benegas et al. 2025)", "https://huggingface.co/datasets/songlab/TraitGym", "see source"),
     "encode_re2g": ("ENCODE-rE2G CRISPRi enhancer-gene benchmarks (EngreitzLab/CRISPR_comparison)", "https://github.com/EngreitzLab/CRISPR_comparison", "MIT"),
     "e2gmap": ("e2gmap.py use-3 switch-to-gene map (this repository)", "rem/atlas/e2gmap.py", "derived"),
+    "cellgemma": ("CellGemma (Google DeepMind 2026): data files of the model repository -- gene knowledge-graph sentences, control samples, per-dataset average responses", "https://huggingface.co/google/cellgemma-e4b", "Apache 2.0"),
     "genewhole": ("genewhole.py: the whole K562 cell gene by gene, built from the bank's layers (this repository)", "rem/atlas/genewhole.py", "derived; local only (some inputs have no licence)"),
 }
 LOCAL_ONLY = {"crispyx", "tahoe", "archs4", "traitgym", "genewhole"}
