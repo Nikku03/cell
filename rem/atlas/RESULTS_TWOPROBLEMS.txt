@@ -7393,3 +7393,29 @@ CELLGEMMA DATA in the bank   (cellgemmabank.py; 2026-12-02; description, no test
                         BTG1/2; growth and heat-shock genes down -- PTMA, HSPs).
   CHECK: CellGemma's K562 usual response matches ours (rank correlation 0.71; 96% of its top 200 genes move the
     same way) -- it was made from the same K562 experiment.
+
+
+CG10: CAN CELLGEMMA PREDICT A PERTURBATION AS WELL AS A REPEAT OF THE EXPERIMENT?  ALL 10 DATASETS  (declared, not yet run)
+  Asked by the user: "what is r value of 2 independent physical runs, and compare it with r value by cellgemma" ... "add all 10 and
+    then we can run the proper test" ... "get only the fine final data. so, no raw data" (chosen: the published, quality-filtered
+    cell-count / expression tables).
+  Code colab/cellgemma/ceil10.py + bundle10.json (code 4fe83796851815c9, commit 71950274); notebook colab/cellgemma_ceiling10.ipynb
+    (runs on the user's Colab GPU; results come back through the user's Google Drive).
+  13 entries, each with the most independent repeat its published tables allow:
+    Nadig/Replogle K562, HepG2, Jurkat, RPE1 (CRISPRi)   10x GEM groups even / odd; K562 also two separate screens (SEP)
+    Norman (K562 CRISPRa, singles and pairs)              GEM groups even / odd
+    VCC (H1 CRISPRi, held-out test file)                  Flex batches even / odd
+    sci-Plex 3 (3 lines x 188 drugs x 4 doses)            the paper's two replicates (separate wells and plates)
+    L1000 (6 lines, 24 h)                                 replicate plates X1 / X2, each against its own plate's DMSO
+    Tahoe-100M (93 drugs at 5 uM, ~50 lines)              the same treatment on two different plates (6 and 14)
+    EmeraldBay (drugs and combinations)                   one well per treatment: sub-library halves (weaker)
+    Parse 10M PBMC (90 cytokines, 24 cell types)          donors 1,3,5.. vs 2,4,6.. (separate people), published pseudobulks
+    TISCH2 (BCC + anti-PD-1; CLL + ibrutinib)             patients of each study in two groups, after vs before treatment
+    Dong (PBMC + interferons)                             random halves of one sample (weakest)
+  Per entry 40 EXAM units across 5 strength bins (+10 DEV for pipeline checks); per unit r(run A, run B) vs r(CellGemma, run).
+  Claims CG10-<ENTRY>-REP (CellGemma not worse than the repeat by more than 0.01) and -MS (beats the usual response), plus
+  CG10-NADIG_K562-SEP: 27 claims, BH over all; controls: mismatch below true pair, right perturbation beats a wrong one.
+  The 13 earlier CG-* claims (4 cell types, never run) are withdrawn (ledger note CG-SUPERSEDED).
+  Dry run on made-up data (rem/atlas/cg10_trial.py -> outputs/cellgemma/cg10_trial.json): every file format reads; a fake
+    'perfect' CellGemma passes MS in all 13 entries with no VOID; a random one passes nothing. Pipeline check only.
+  Expectation from Google's own report (ledger CELLGEMMA-REPORT): CellGemma about half of a repeat (49%) -- REP should fail.

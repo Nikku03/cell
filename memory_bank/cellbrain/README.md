@@ -365,3 +365,10 @@ In total, 44,082 facts and 16 layers were added.
 
 - **Data:** the public data files of Google DeepMind's CellGemma repository (huggingface.co/google/cellgemma-e4b, Apache 2.0) as bank layer `CELLGEMMA_DATA`: gene knowledge-graph partners (19,881 genes, 295,951 links), 100 control samples each for K562 and A549, the average response of 13 perturbation datasets. Raw files local in `_cache/cellgemma_raw`; model weights and training datasets not downloaded. `python3 -I rem/atlas/cellgemmabank.py`.
 - **Check (description):** CellGemma's K562 average response matches the bank's (Spearman 0.71 with the strong switch-offs). Ledger note `CELLGEMMA-DATA`; report `outputs/cellgemma/cellgemma_report.json`.
+
+## CG10: CellGemma vs a repeat of the experiment, all 10 datasets (declared 2026-12-02, not yet run)
+
+- **Question (user):** does CellGemma predict a perturbation's effect as well as a second physical run of the same experiment does? Published, quality-filtered tables only.
+- **Test:** `colab/cellgemma/ceil10.py` + `bundle10.json` (code `4fe83796851815c9`, commit `71950274`), notebook `colab/cellgemma_ceiling10.ipynb` (user's Colab GPU). 13 entries (Nadig/Replogle x4, Norman, VCC, sci-Plex, L1000, Tahoe, EmeraldBay, Parse 10M, TISCH2, Dong), 40 EXAM units each over 5 strength bins; runs = the most independent repeat each dataset's tables allow (plates, replicates, donors, patients, lanes; random halves only for Dong).
+- **Claims:** 27 (`CG10-<ENTRY>-REP`, `-MS`, `CG10-NADIG_K562-SEP`), BH over all, controls (mismatch, wrong perturbation). Earlier `CG-*` claims withdrawn (never run; ledger `CG-SUPERSEDED`).
+- **Dry run on made-up data:** all formats read; fake perfect predictor passes MS in all 13, random passes nothing (`outputs/cellgemma/cg10_trial.json`).
