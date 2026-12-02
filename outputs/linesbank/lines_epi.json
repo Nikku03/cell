@@ -1,0 +1,1705 @@
+{
+ "lines": {
+  "HepG2": {
+   "K4me3": {
+    "acc": "ENCFF185WOB",
+    "peaks": 34733,
+    "genes_with_promoter_peak": 12869
+   },
+   "K27ac": {
+    "acc": "ENCFF580KMC",
+    "peaks": 41544,
+    "genes_with_promoter_peak": 10630
+   },
+   "K4me1": {
+    "acc": "ENCFF532AGT",
+    "peaks": 155997,
+    "genes_with_promoter_peak": 14395
+   },
+   "K27me3": {
+    "acc": "ENCFF853KUB",
+    "peaks": 62370,
+    "genes_with_promoter_peak": 4316
+   },
+   "K36me3": {
+    "acc": "ENCFF489ZNJ",
+    "peaks": 141050,
+    "genes_with_promoter_peak": 3018
+   },
+   "K9me3": {
+    "acc": "ENCFF353MWR",
+    "peaks": 169490,
+    "genes_with_promoter_peak": 635
+   },
+   "DNase": {
+    "acc": "ENCFF748QCZ",
+    "peaks": 58668,
+    "genes_with_promoter_peak": 12821
+   },
+   "ATAC": {
+    "acc": "ENCFF439EIO",
+    "peaks": 279739,
+    "genes_with_promoter_peak": 16136
+   },
+   "RNA": {
+    "acc": "ENCFF863QWG",
+    "genes": 58735
+   }
+  },
+  "Jurkat": {
+   "K4me3": {
+    "acc": "ENCFF305JOT",
+    "peaks": 28585,
+    "genes_with_promoter_peak": 11957
+   },
+   "K27ac": {
+    "acc": "SRX398094",
+    "peaks": 54803,
+    "genes_with_promoter_peak": 11567
+   },
+   "K4me1": {
+    "acc": "SRX4637974",
+    "peaks": 32326,
+    "genes_with_promoter_peak": 5735
+   },
+   "K27me3": {
+    "acc": "SRX1162904",
+    "peaks": 691,
+    "genes_with_promoter_peak": 1
+   },
+   "K36me3": {
+    "acc": "SRX8336402",
+    "peaks": 10895,
+    "genes_with_promoter_peak": 1025
+   },
+   "K9me3": {
+    "acc": "SRX9350612",
+    "peaks": 7079,
+    "genes_with_promoter_peak": 78
+   },
+   "DNase": {
+    "acc": "ENCFF340IYE",
+    "peaks": 97223,
+    "genes_with_promoter_peak": 12396
+   },
+   "RNA": {
+    "acc": "ENCFF279WMO",
+    "genes": 58735
+   }
+  },
+  "hTERT-RPE1": {
+   "K4me3": {
+    "acc": "SRX16811335",
+    "peaks": 21781,
+    "genes_with_promoter_peak": 12088
+   },
+   "K27ac": {
+    "acc": "SRX16811328",
+    "peaks": 47529,
+    "genes_with_promoter_peak": 10975
+   },
+   "K4me1": {
+    "acc": "SRX11051025",
+    "peaks": 70012,
+    "genes_with_promoter_peak": 5686
+   },
+   "K27me3": {
+    "acc": "SRX16811340",
+    "peaks": 661,
+    "genes_with_promoter_peak": 0
+   },
+   "K36me3": {
+    "acc": "SRX16811334",
+    "peaks": 687,
+    "genes_with_promoter_peak": 0
+   },
+   "K9me3": {
+    "acc": "SRX16811327",
+    "peaks": 2036,
+    "genes_with_promoter_peak": 0
+   },
+   "ATAC": {
+    "acc": "SRX23086839",
+    "peaks": 50337,
+    "genes_with_promoter_peak": 11871
+   }
+  },
+  "H1": {
+   "K4me3": {
+    "acc": "ENCFF456NIF",
+    "peaks": 42142,
+    "genes_with_promoter_peak": 14636
+   },
+   "K27ac": {
+    "acc": "ENCFF162HPV",
+    "peaks": 35785,
+    "genes_with_promoter_peak": 9216
+   },
+   "K4me1": {
+    "acc": "ENCFF006PXB",
+    "peaks": 68633,
+    "genes_with_promoter_peak": 8529
+   },
+   "K27me3": {
+    "acc": "ENCFF305KNA",
+    "peaks": 25835,
+    "genes_with_promoter_peak": 5099
+   },
+   "K36me3": {
+    "acc": "ENCFF422MTS",
+    "peaks": 128452,
+    "genes_with_promoter_peak": 3066
+   },
+   "K9me3": {
+    "acc": "ENCFF348GGB",
+    "peaks": 100643,
+    "genes_with_promoter_peak": 740
+   },
+   "DNase": {
+    "acc": "ENCFF643ZJV",
+    "peaks": 145404,
+    "genes_with_promoter_peak": 15107
+   },
+   "RNA": {
+    "acc": "ENCFF910OBU",
+    "genes": 58735
+   }
+  },
+  "A549": {
+   "K4me3": {
+    "acc": "ENCFF982HNO",
+    "peaks": 33919,
+    "genes_with_promoter_peak": 13628
+   },
+   "K27ac": {
+    "acc": "ENCFF130XKG",
+    "peaks": 101152,
+    "genes_with_promoter_peak": 14081
+   },
+   "K4me1": {
+    "acc": "ENCFF451LUT",
+    "peaks": 94222,
+    "genes_with_promoter_peak": 12065
+   },
+   "K27me3": {
+    "acc": "ENCFF558VHL",
+    "peaks": 163322,
+    "genes_with_promoter_peak": 4265
+   },
+   "K36me3": {
+    "acc": "ENCFF922QNX",
+    "peaks": 194593,
+    "genes_with_promoter_peak": 6267
+   },
+   "K9me3": {
+    "acc": "ENCFF674FAR",
+    "peaks": 37366,
+    "genes_with_promoter_peak": 906
+   },
+   "DNase": {
+    "acc": "ENCFF302JWZ",
+    "peaks": 83994,
+    "genes_with_promoter_peak": 13473
+   },
+   "ATAC": {
+    "acc": "ENCFF899OMR",
+    "peaks": 278564,
+    "genes_with_promoter_peak": 16074
+   },
+   "RNA": {
+    "acc": "ENCFF244DNJ",
+    "genes": 58735
+   }
+  },
+  "MCF7": {
+   "K4me3": {
+    "acc": "ENCFF625APE",
+    "peaks": 37900,
+    "genes_with_promoter_peak": 13554
+   },
+   "K27ac": {
+    "acc": "ENCFF784QFH",
+    "peaks": 67365,
+    "genes_with_promoter_peak": 11904
+   },
+   "K4me1": {
+    "acc": "ENCFF583NFB",
+    "peaks": 152460,
+    "genes_with_promoter_peak": 13887
+   },
+   "K27me3": {
+    "acc": "ENCFF140SFK",
+    "peaks": 68175,
+    "genes_with_promoter_peak": 1822
+   },
+   "K36me3": {
+    "acc": "ENCFF096RZT",
+    "peaks": 122335,
+    "genes_with_promoter_peak": 3440
+   },
+   "K9me3": {
+    "acc": "ENCFF098LYR",
+    "peaks": 40662,
+    "genes_with_promoter_peak": 595
+   },
+   "DNase": {
+    "acc": "ENCFF522NDW",
+    "peaks": 98360,
+    "genes_with_promoter_peak": 14036
+   },
+   "ATAC": {
+    "acc": "ENCFF821OEF",
+    "peaks": 248668,
+    "genes_with_promoter_peak": 15518
+   },
+   "RNA": {
+    "acc": "ENCFF721BRA",
+    "genes": 58735
+   }
+  },
+  "A375": {
+   "K4me3": {
+    "acc": "SRX2896727",
+    "peaks": 23861,
+    "genes_with_promoter_peak": 13284
+   },
+   "K27ac": {
+    "acc": "SRX2896725",
+    "peaks": 23806,
+    "genes_with_promoter_peak": 11014
+   },
+   "K4me1": {
+    "acc": "SRX1829871",
+    "peaks": 1206,
+    "genes_with_promoter_peak": 112
+   },
+   "K27me3": {
+    "acc": "SRX10020161",
+    "peaks": 1037,
+    "genes_with_promoter_peak": 95
+   },
+   "ATAC": {
+    "acc": "SRX9350641",
+    "peaks": 167447,
+    "genes_with_promoter_peak": 15377
+   },
+   "RNA": {
+    "acc": "ENCFF446MZM",
+    "genes": 58735
+   }
+  },
+  "HeLa": {
+   "K4me3": {
+    "acc": "ENCFF310XFO",
+    "peaks": 35726,
+    "genes_with_promoter_peak": 12035
+   },
+   "K27ac": {
+    "acc": "ENCFF392EDT",
+    "peaks": 48924,
+    "genes_with_promoter_peak": 11554
+   },
+   "K4me1": {
+    "acc": "ENCFF360CQR",
+    "peaks": 111319,
+    "genes_with_promoter_peak": 12366
+   },
+   "K27me3": {
+    "acc": "ENCFF512TQI",
+    "peaks": 109748,
+    "genes_with_promoter_peak": 2084
+   },
+   "K36me3": {
+    "acc": "ENCFF054TNJ",
+    "peaks": 109929,
+    "genes_with_promoter_peak": 3691
+   },
+   "K9me3": {
+    "acc": "ENCFF712ATO",
+    "peaks": 16258,
+    "genes_with_promoter_peak": 304
+   },
+   "DNase": {
+    "acc": "ENCFF024UJN",
+    "peaks": 63695,
+    "genes_with_promoter_peak": 12058
+   },
+   "RNA": {
+    "acc": "ENCFF300TMZ",
+    "genes": 58735
+   }
+  },
+  "HT-29": {
+   "K4me3": {
+    "acc": "SRX8848876",
+    "peaks": 21557,
+    "genes_with_promoter_peak": 11735
+   },
+   "K27ac": {
+    "acc": "SRX1272784",
+    "peaks": 53753,
+    "genes_with_promoter_peak": 11324
+   },
+   "K36me3": {
+    "acc": "SRX1538800",
+    "peaks": 18971,
+    "genes_with_promoter_peak": 1329
+   },
+   "K9me3": {
+    "acc": "SRX8848948",
+    "peaks": 2600,
+    "genes_with_promoter_peak": 58
+   },
+   "DNase": {
+    "acc": "ENCFF094XEJ",
+    "peaks": 155830,
+    "genes_with_promoter_peak": 13794
+   },
+   "RNA": {
+    "acc": "ENCFF046QVS",
+    "genes": 58735
+   }
+  },
+  "PC-3": {
+   "K4me3": {
+    "acc": "ENCFF765EBO",
+    "peaks": 46022,
+    "genes_with_promoter_peak": 13443
+   },
+   "K27ac": {
+    "acc": "ENCFF302MFG",
+    "peaks": 81664,
+    "genes_with_promoter_peak": 10400
+   },
+   "K4me1": {
+    "acc": "ENCFF080LBO",
+    "peaks": 163921,
+    "genes_with_promoter_peak": 12898
+   },
+   "K27me3": {
+    "acc": "ENCFF123QID",
+    "peaks": 153408,
+    "genes_with_promoter_peak": 2985
+   },
+   "K36me3": {
+    "acc": "ENCFF036BNP",
+    "peaks": 103056,
+    "genes_with_promoter_peak": 3242
+   },
+   "K9me3": {
+    "acc": "ENCFF133DLL",
+    "peaks": 50694,
+    "genes_with_promoter_peak": 393
+   },
+   "DNase": {
+    "acc": "ENCFF698OMW",
+    "peaks": 256822,
+    "genes_with_promoter_peak": 15178
+   },
+   "ATAC": {
+    "acc": "ENCFF811MOZ",
+    "peaks": 267751,
+    "genes_with_promoter_peak": 15303
+   },
+   "RNA": {
+    "acc": "ENCFF617JTM",
+    "genes": 58735
+   }
+  },
+  "K562": {
+   "K4me3": {
+    "acc": "ENCFF616DLO",
+    "peaks": 21402,
+    "genes_with_promoter_peak": 11934
+   },
+   "K27ac": {
+    "acc": "ENCFF706DHK",
+    "peaks": 38332,
+    "genes_with_promoter_peak": 10599
+   },
+   "K4me1": {
+    "acc": "ENCFF135ZLM",
+    "peaks": 99180,
+    "genes_with_promoter_peak": 10694
+   },
+   "K27me3": {
+    "acc": "ENCFF578EES",
+    "peaks": 97162,
+    "genes_with_promoter_peak": 3083
+   },
+   "K36me3": {
+    "acc": "ENCFF829XLF",
+    "peaks": 98792,
+    "genes_with_promoter_peak": 5441
+   },
+   "K9me3": {
+    "acc": "ENCFF963GZJ",
+    "peaks": 25513,
+    "genes_with_promoter_peak": 925
+   },
+   "DNase": {
+    "acc": "ENCFF274YGF",
+    "peaks": 118721,
+    "genes_with_promoter_peak": 14133
+   },
+   "ATAC": {
+    "acc": "ENCFF333TAT",
+    "peaks": 269800,
+    "genes_with_promoter_peak": 15707
+   },
+   "RNA": {
+    "acc": "ENCFF928NYA",
+    "genes": 58735
+   }
+  },
+  "PANC-1": {
+   "K4me3": {
+    "acc": "ENCFF540FNZ",
+    "peaks": 37055,
+    "genes_with_promoter_peak": 13731
+   },
+   "K27ac": {
+    "acc": "ENCFF396BLZ",
+    "peaks": 84032,
+    "genes_with_promoter_peak": 11770
+   },
+   "K4me1": {
+    "acc": "ENCFF124YNL",
+    "peaks": 90108,
+    "genes_with_promoter_peak": 11722
+   },
+   "K27me3": {
+    "acc": "ENCFF722WLN",
+    "peaks": 73333,
+    "genes_with_promoter_peak": 2688
+   },
+   "K36me3": {
+    "acc": "ENCFF022DZS",
+    "peaks": 82377,
+    "genes_with_promoter_peak": 4745
+   },
+   "K9me3": {
+    "acc": "ENCFF139NZI",
+    "peaks": 13571,
+    "genes_with_promoter_peak": 213
+   },
+   "DNase": {
+    "acc": "ENCFF842AOT",
+    "peaks": 40278,
+    "genes_with_promoter_peak": 8396
+   },
+   "ATAC": {
+    "acc": "ENCFF182SSP",
+    "peaks": 211868,
+    "genes_with_promoter_peak": 15395
+   },
+   "RNA": {
+    "acc": "ENCFF710IFD",
+    "genes": 58735
+   }
+  },
+  "A-172": {
+   "DNase": {
+    "acc": "ENCFF693MBQ",
+    "peaks": 171309,
+    "genes_with_promoter_peak": 13927
+   },
+   "RNA": {
+    "acc": "ENCFF575QDK",
+    "genes": 58735
+   }
+  },
+  "LoVo": {
+   "K27ac": {
+    "acc": "SRX5343521",
+    "peaks": 57172,
+    "genes_with_promoter_peak": 12907
+   },
+   "K27me3": {
+    "acc": "SRX11865076",
+    "peaks": 241,
+    "genes_with_promoter_peak": 11
+   },
+   "DNase": {
+    "acc": "ENCFF067XYT",
+    "peaks": 108015,
+    "genes_with_promoter_peak": 13585
+   }
+  },
+  "NCI-H460": {
+   "K4me3": {
+    "acc": "SRX17537535",
+    "peaks": 26447,
+    "genes_with_promoter_peak": 13508
+   },
+   "K27ac": {
+    "acc": "SRX17537543",
+    "peaks": 35805,
+    "genes_with_promoter_peak": 12494
+   },
+   "K27me3": {
+    "acc": "SRX17537550",
+    "peaks": 6256,
+    "genes_with_promoter_peak": 722
+   },
+   "K9me3": {
+    "acc": "SRX17537559",
+    "peaks": 5435,
+    "genes_with_promoter_peak": 144
+   },
+   "DNase": {
+    "acc": "ENCFF777QZB",
+    "peaks": 79343,
+    "genes_with_promoter_peak": 13077
+   },
+   "RNA": {
+    "acc": "ENCFF147QDQ",
+    "genes": 58735
+   }
+  },
+  "RKO": {
+   "K4me3": {
+    "acc": "SRX286204",
+    "peaks": 27611,
+    "genes_with_promoter_peak": 11472
+   },
+   "K27ac": {
+    "acc": "SRX6802695",
+    "peaks": 15202,
+    "genes_with_promoter_peak": 10175
+   },
+   "K4me1": {
+    "acc": "SRX5893313",
+    "peaks": 896,
+    "genes_with_promoter_peak": 1
+   },
+   "DNase": {
+    "acc": "ENCFF778MLM",
+    "peaks": 141028,
+    "genes_with_promoter_peak": 13082
+   }
+  },
+  "SW 480": {
+   "K4me3": {
+    "acc": "SRX11354207",
+    "peaks": 29988,
+    "genes_with_promoter_peak": 13344
+   },
+   "K27ac": {
+    "acc": "SRX1272796",
+    "peaks": 53931,
+    "genes_with_promoter_peak": 12307
+   },
+   "K4me1": {
+    "acc": "SRX1568642",
+    "peaks": 13084,
+    "genes_with_promoter_peak": 2687
+   },
+   "K36me3": {
+    "acc": "SRX3394269",
+    "peaks": 2013,
+    "genes_with_promoter_peak": 252
+   },
+   "DNase": {
+    "acc": "ENCFF489FBK",
+    "peaks": 146318,
+    "genes_with_promoter_peak": 14493
+   }
+  },
+  "H4": {
+   "DNase": {
+    "acc": "ENCFF299PRU",
+    "peaks": 137618,
+    "genes_with_promoter_peak": 13509
+   },
+   "RNA": {
+    "acc": "ENCFF391NQS",
+    "genes": 58735
+   }
+  },
+  "RPMI-7951": {
+   "DNase": {
+    "acc": "ENCFF270QRU",
+    "peaks": 234154,
+    "genes_with_promoter_peak": 15252
+   },
+   "RNA": {
+    "acc": "ENCFF676GUE",
+    "genes": 58735
+   }
+  },
+  "SHP-77": {
+   "DNase": {
+    "acc": "ENCFF713NZR",
+    "peaks": 114373,
+    "genes_with_promoter_peak": 13228
+   },
+   "ATAC": {
+    "acc": "SRX20108274",
+    "peaks": 38640,
+    "genes_with_promoter_peak": 9033
+   }
+  },
+  "AN3 CA": {
+   "K4me3": {
+    "acc": "SRX25759873",
+    "peaks": 8904,
+    "genes_with_promoter_peak": 8547
+   },
+   "K27ac": {
+    "acc": "SRX25759871",
+    "peaks": 9095,
+    "genes_with_promoter_peak": 6141
+   },
+   "K27me3": {
+    "acc": "SRX25759872",
+    "peaks": 3011,
+    "genes_with_promoter_peak": 1039
+   },
+   "ATAC": {
+    "acc": "SRX16712065",
+    "peaks": 55550,
+    "genes_with_promoter_peak": 12480
+   }
+  },
+  "SK-MEL-2": {
+   "K4me3": {
+    "acc": "SRX8848898",
+    "peaks": 23051,
+    "genes_with_promoter_peak": 11602
+   },
+   "K27ac": {
+    "acc": "SRX2537511",
+    "peaks": 7431,
+    "genes_with_promoter_peak": 702
+   },
+   "K4me1": {
+    "acc": "SRX2537505",
+    "peaks": 1745,
+    "genes_with_promoter_peak": 88
+   },
+   "K9me3": {
+    "acc": "SRX8849015",
+    "peaks": 2043,
+    "genes_with_promoter_peak": 5
+   }
+  },
+  "AsPC-1": {
+   "K27ac": {
+    "acc": "SRX4179935",
+    "peaks": 50415,
+    "genes_with_promoter_peak": 11109
+   },
+   "ATAC": {
+    "acc": "SRX13711118",
+    "peaks": 32737,
+    "genes_with_promoter_peak": 12011
+   }
+  },
+  "BT-474": {
+   "K4me3": {
+    "acc": "SRX4547370",
+    "peaks": 28234,
+    "genes_with_promoter_peak": 13026
+   },
+   "K27ac": {
+    "acc": "SRX9419939",
+    "peaks": 30208,
+    "genes_with_promoter_peak": 11031
+   },
+   "K4me1": {
+    "acc": "SRX1671750",
+    "peaks": 26962,
+    "genes_with_promoter_peak": 2615
+   },
+   "ATAC": {
+    "acc": "SRX15209128",
+    "peaks": 84346,
+    "genes_with_promoter_peak": 13551
+   }
+  },
+  "BxPC-3": {
+   "K27ac": {
+    "acc": "SRX11665054",
+    "peaks": 52170,
+    "genes_with_promoter_peak": 12672
+   },
+   "ATAC": {
+    "acc": "SRX16046828",
+    "peaks": 78019,
+    "genes_with_promoter_peak": 13038
+   }
+  },
+  "COLO 205": {
+   "K4me3": {
+    "acc": "SRX8848872",
+    "peaks": 23392,
+    "genes_with_promoter_peak": 11796
+   },
+   "K27ac": {
+    "acc": "SRX3001755",
+    "peaks": 38057,
+    "genes_with_promoter_peak": 9404
+   },
+   "K4me1": {
+    "acc": "SRX1568640",
+    "peaks": 67909,
+    "genes_with_promoter_peak": 7378
+   },
+   "K9me3": {
+    "acc": "SRX8848944",
+    "peaks": 2581,
+    "genes_with_promoter_peak": 60
+   },
+   "DNase": {
+    "acc": "SRX1892839",
+    "peaks": 30494,
+    "genes_with_promoter_peak": 10063
+   }
+  },
+  "HCT-15": {
+   "K4me3": {
+    "acc": "SRX8848875",
+    "peaks": 23585,
+    "genes_with_promoter_peak": 11872
+   },
+   "K27ac": {
+    "acc": "SRX1272792",
+    "peaks": 49032,
+    "genes_with_promoter_peak": 12073
+   },
+   "K9me3": {
+    "acc": "SRX8848947",
+    "peaks": 3085,
+    "genes_with_promoter_peak": 43
+   },
+   "ATAC": {
+    "acc": "SRX11243859",
+    "peaks": 35737,
+    "genes_with_promoter_peak": 11284
+   }
+  },
+  "Hs 578T": {
+   "K4me3": {
+    "acc": "SRX8848813",
+    "peaks": 19286,
+    "genes_with_promoter_peak": 11503
+   },
+   "K27ac": {
+    "acc": "SRX15236027",
+    "peaks": 43666,
+    "genes_with_promoter_peak": 10771
+   },
+   "K9me3": {
+    "acc": "SRX8848981",
+    "peaks": 2412,
+    "genes_with_promoter_peak": 11
+   },
+   "ATAC": {
+    "acc": "SRX19067190",
+    "peaks": 71891,
+    "genes_with_promoter_peak": 12537
+   }
+  },
+  "J82": {
+   "K27ac": {
+    "acc": "SRX17608306",
+    "peaks": 3927,
+    "genes_with_promoter_peak": 1419
+   }
+  },
+  "KATO III": {
+   "K27ac": {
+    "acc": "SRX1474438",
+    "peaks": 27060,
+    "genes_with_promoter_peak": 9208
+   },
+   "K4me1": {
+    "acc": "SRX7668910",
+    "peaks": 5912,
+    "genes_with_promoter_peak": 532
+   },
+   "ATAC": {
+    "acc": "SRX24335668",
+    "peaks": 41187,
+    "genes_with_promoter_peak": 11784
+   }
+  },
+  "LS 180": {
+   "K27ac": {
+    "acc": "SRX1272804",
+    "peaks": 26279,
+    "genes_with_promoter_peak": 11434
+   }
+  },
+  "MIA PaCa-2": {
+   "K4me3": {
+    "acc": "SRX825382",
+    "peaks": 23187,
+    "genes_with_promoter_peak": 12221
+   },
+   "K27ac": {
+    "acc": "SRX16694170",
+    "peaks": 11683,
+    "genes_with_promoter_peak": 7849
+   },
+   "K4me1": {
+    "acc": "SRX825375",
+    "peaks": 14885,
+    "genes_with_promoter_peak": 7576
+   },
+   "K9me3": {
+    "acc": "SRX825389",
+    "peaks": 2662,
+    "genes_with_promoter_peak": 28
+   },
+   "ATAC": {
+    "acc": "SRX22486893",
+    "peaks": 29741,
+    "genes_with_promoter_peak": 10757
+   }
+  },
+  "A427": {
+   "K4me3": {
+    "acc": "DRX015219",
+    "peaks": 21427,
+    "genes_with_promoter_peak": 11811
+   },
+   "K27ac": {
+    "acc": "DRX015223",
+    "peaks": 31157,
+    "genes_with_promoter_peak": 11427
+   },
+   "K4me1": {
+    "acc": "DRX015220",
+    "peaks": 19488,
+    "genes_with_promoter_peak": 6567
+   },
+   "K27me3": {
+    "acc": "DRX015222",
+    "peaks": 206,
+    "genes_with_promoter_peak": 22
+   },
+   "K36me3": {
+    "acc": "DRX015221",
+    "peaks": 990,
+    "genes_with_promoter_peak": 97
+   },
+   "K9me3": {
+    "acc": "DRX015217",
+    "peaks": 804,
+    "genes_with_promoter_peak": 15
+   }
+  },
+  "A-498": {
+   "K4me3": {
+    "acc": "SRX2055055",
+    "peaks": 34323,
+    "genes_with_promoter_peak": 11665
+   },
+   "K27ac": {
+    "acc": "SRX3051134",
+    "peaks": 58304,
+    "genes_with_promoter_peak": 10667
+   },
+   "K4me1": {
+    "acc": "SRX2055057",
+    "peaks": 44338,
+    "genes_with_promoter_peak": 3375
+   },
+   "K9me3": {
+    "acc": "SRX8848817",
+    "peaks": 738,
+    "genes_with_promoter_peak": 0
+   }
+  },
+  "C-33 A": {
+   "K4me3": {
+    "acc": "SRX13965902",
+    "peaks": 21628,
+    "genes_with_promoter_peak": 12582
+   },
+   "K27ac": {
+    "acc": "SRX13965903",
+    "peaks": 17216,
+    "genes_with_promoter_peak": 10597
+   }
+  },
+  "C32": {
+   "K9me3": {
+    "acc": "SRX3630750",
+    "peaks": 8202,
+    "genes_with_promoter_peak": 225
+   }
+  },
+  "CFPAC-1": {
+   "K4me3": {
+    "acc": "SRX825380",
+    "peaks": 29327,
+    "genes_with_promoter_peak": 13459
+   },
+   "K27ac": {
+    "acc": "SRX10000142",
+    "peaks": 40752,
+    "genes_with_promoter_peak": 11118
+   },
+   "K4me1": {
+    "acc": "SRX825408",
+    "peaks": 99322,
+    "genes_with_promoter_peak": 12535
+   },
+   "K9me3": {
+    "acc": "SRX21154898",
+    "peaks": 5123,
+    "genes_with_promoter_peak": 24
+   },
+   "ATAC": {
+    "acc": "SRX6441756",
+    "peaks": 52595,
+    "genes_with_promoter_peak": 11309
+   }
+  },
+  "HOP-62": {
+   "K4me3": {
+    "acc": "SRX8848881",
+    "peaks": 23778,
+    "genes_with_promoter_peak": 12784
+   },
+   "K27ac": {
+    "acc": "SRX8848917",
+    "peaks": 47535,
+    "genes_with_promoter_peak": 10573
+   },
+   "K9me3": {
+    "acc": "SRX8848953",
+    "peaks": 2942,
+    "genes_with_promoter_peak": 145
+   }
+  },
+  "LOX IMVI": {
+   "K4me3": {
+    "acc": "SRX7556043",
+    "peaks": 29084,
+    "genes_with_promoter_peak": 11680
+   },
+   "K27ac": {
+    "acc": "SRX8848930",
+    "peaks": 32526,
+    "genes_with_promoter_peak": 8533
+   },
+   "K27me3": {
+    "acc": "SRX109450",
+    "peaks": 1202,
+    "genes_with_promoter_peak": 1
+   },
+   "K9me3": {
+    "acc": "SRX8849011",
+    "peaks": 1464,
+    "genes_with_promoter_peak": 5
+   }
+  },
+  "NCI-H23": {
+   "K4me3": {
+    "acc": "SRX8848884",
+    "peaks": 37068,
+    "genes_with_promoter_peak": 13978
+   },
+   "K27ac": {
+    "acc": "SRX8848920",
+    "peaks": 15885,
+    "genes_with_promoter_peak": 8977
+   },
+   "K9me3": {
+    "acc": "SRX8848956",
+    "peaks": 1149,
+    "genes_with_promoter_peak": 5
+   }
+  },
+  "NCI-H2122": {
+   "ATAC": {
+    "acc": "DRX284474",
+    "peaks": 48288,
+    "genes_with_promoter_peak": 12684
+   }
+  },
+  "Panc 03.27": {
+   "K27ac": {
+    "acc": "SRX11665058",
+    "peaks": 32265,
+    "genes_with_promoter_peak": 12295
+   }
+  },
+  "SW48": {
+   "K27ac": {
+    "acc": "SRX2631832",
+    "peaks": 23407,
+    "genes_with_promoter_peak": 11387
+   }
+  },
+  "CD14 monocyte": {
+   "K4me3": {
+    "acc": "ENCFF247CME",
+    "peaks": 51610,
+    "genes_with_promoter_peak": 14037
+   },
+   "K27ac": {
+    "acc": "ENCFF560PQQ",
+    "peaks": 88668,
+    "genes_with_promoter_peak": 11233
+   },
+   "K4me1": {
+    "acc": "ENCFF493TKQ",
+    "peaks": 97307,
+    "genes_with_promoter_peak": 14470
+   },
+   "K27me3": {
+    "acc": "ENCFF946MXS",
+    "peaks": 75193,
+    "genes_with_promoter_peak": 6367
+   },
+   "K36me3": {
+    "acc": "ENCFF832YGL",
+    "peaks": 98177,
+    "genes_with_promoter_peak": 3864
+   },
+   "K9me3": {
+    "acc": "ENCFF880MAU",
+    "peaks": 83881,
+    "genes_with_promoter_peak": 3073
+   },
+   "DNase": {
+    "acc": "ENCFF229GYW",
+    "peaks": 149769,
+    "genes_with_promoter_peak": 14047
+   },
+   "RNA": {
+    "acc": "ENCFF752WBS",
+    "genes": 58735
+   }
+  },
+  "naive CD4 T cell": {
+   "K4me3": {
+    "acc": "ENCFF763AZX",
+    "peaks": 34590,
+    "genes_with_promoter_peak": 13561
+   },
+   "K27ac": {
+    "acc": "ENCFF315DZA",
+    "peaks": 160039,
+    "genes_with_promoter_peak": 13165
+   },
+   "K4me1": {
+    "acc": "ENCFF755YZR",
+    "peaks": 104277,
+    "genes_with_promoter_peak": 13957
+   },
+   "K27me3": {
+    "acc": "ENCFF950DIK",
+    "peaks": 42915,
+    "genes_with_promoter_peak": 4003
+   },
+   "K36me3": {
+    "acc": "ENCFF859TBL",
+    "peaks": 118929,
+    "genes_with_promoter_peak": 7279
+   },
+   "K9me3": {
+    "acc": "ENCFF416SMV",
+    "peaks": 31931,
+    "genes_with_promoter_peak": 518
+   },
+   "DNase": {
+    "acc": "ENCFF844TKP",
+    "peaks": 72126,
+    "genes_with_promoter_peak": 13063
+   },
+   "ATAC": {
+    "acc": "ENCFF685MCV",
+    "peaks": 153530,
+    "genes_with_promoter_peak": 14961
+   },
+   "RNA": {
+    "acc": "ENCFF138SCI",
+    "genes": 58735
+   }
+  },
+  "memory CD4 T cell": {
+   "K4me3": {
+    "acc": "ENCFF597GQH",
+    "peaks": 132469,
+    "genes_with_promoter_peak": 14407
+   },
+   "K27ac": {
+    "acc": "ENCFF112ULV",
+    "peaks": 25551,
+    "genes_with_promoter_peak": 10921
+   },
+   "K4me1": {
+    "acc": "ENCFF916DQB",
+    "peaks": 95809,
+    "genes_with_promoter_peak": 13612
+   },
+   "K27me3": {
+    "acc": "ENCFF293PQN",
+    "peaks": 20445,
+    "genes_with_promoter_peak": 2890
+   },
+   "K36me3": {
+    "acc": "ENCFF570ZXQ",
+    "peaks": 74949,
+    "genes_with_promoter_peak": 2030
+   },
+   "K9me3": {
+    "acc": "ENCFF265SFU",
+    "peaks": 13493,
+    "genes_with_promoter_peak": 185
+   },
+   "DNase": {
+    "acc": "ENCFF985UCI",
+    "peaks": 65085,
+    "genes_with_promoter_peak": 12943
+   },
+   "RNA": {
+    "acc": "ENCFF171CVM",
+    "genes": 58735
+   }
+  },
+  "CD4 T cell": {
+   "K4me3": {
+    "acc": "ENCFF093RDC",
+    "peaks": 28778,
+    "genes_with_promoter_peak": 13461
+   },
+   "K27ac": {
+    "acc": "ENCFF068XUG",
+    "peaks": 86861,
+    "genes_with_promoter_peak": 11612
+   },
+   "K4me1": {
+    "acc": "ENCFF708OJC",
+    "peaks": 93840,
+    "genes_with_promoter_peak": 14253
+   },
+   "K27me3": {
+    "acc": "ENCFF310UPS",
+    "peaks": 59505,
+    "genes_with_promoter_peak": 4449
+   },
+   "K36me3": {
+    "acc": "ENCFF687BTK",
+    "peaks": 112976,
+    "genes_with_promoter_peak": 3421
+   },
+   "K9me3": {
+    "acc": "ENCFF255BCT",
+    "peaks": 35938,
+    "genes_with_promoter_peak": 463
+   },
+   "DNase": {
+    "acc": "ENCFF538PLU",
+    "peaks": 143225,
+    "genes_with_promoter_peak": 14725
+   },
+   "ATAC": {
+    "acc": "ENCFF246KRE",
+    "peaks": 106657,
+    "genes_with_promoter_peak": 13740
+   },
+   "RNA": {
+    "acc": "ENCFF785OAV",
+    "genes": 58735
+   }
+  },
+  "CD8 T cell": {
+   "K4me3": {
+    "acc": "ENCFF820IRX",
+    "peaks": 31505,
+    "genes_with_promoter_peak": 12900
+   },
+   "K27ac": {
+    "acc": "ENCFF243EDS",
+    "peaks": 27057,
+    "genes_with_promoter_peak": 10547
+   },
+   "K4me1": {
+    "acc": "ENCFF910JUF",
+    "peaks": 94143,
+    "genes_with_promoter_peak": 13452
+   },
+   "K27me3": {
+    "acc": "ENCFF515XPE",
+    "peaks": 18445,
+    "genes_with_promoter_peak": 2766
+   },
+   "K36me3": {
+    "acc": "ENCFF430GVA",
+    "peaks": 73403,
+    "genes_with_promoter_peak": 1701
+   },
+   "K9me3": {
+    "acc": "ENCFF320HLH",
+    "peaks": 13117,
+    "genes_with_promoter_peak": 211
+   },
+   "DNase": {
+    "acc": "ENCFF953UPF",
+    "peaks": 30574,
+    "genes_with_promoter_peak": 9954
+   },
+   "ATAC": {
+    "acc": "ENCFF035XXI",
+    "peaks": 103437,
+    "genes_with_promoter_peak": 13753
+   },
+   "RNA": {
+    "acc": "ENCFF494PJN",
+    "genes": 58735
+   }
+  },
+  "naive CD8 T cell": {
+   "K4me3": {
+    "acc": "ENCFF630DIM",
+    "peaks": 63236,
+    "genes_with_promoter_peak": 14381
+   },
+   "K27ac": {
+    "acc": "ENCFF386AGH",
+    "peaks": 135964,
+    "genes_with_promoter_peak": 10184
+   },
+   "K4me1": {
+    "acc": "ENCFF172NMG",
+    "peaks": 310549,
+    "genes_with_promoter_peak": 15076
+   },
+   "K27me3": {
+    "acc": "ENCFF748LGZ",
+    "peaks": 271706,
+    "genes_with_promoter_peak": 5899
+   },
+   "K36me3": {
+    "acc": "ENCFF468EIC",
+    "peaks": 286404,
+    "genes_with_promoter_peak": 6826
+   },
+   "K9me3": {
+    "acc": "ENCFF256SIR",
+    "peaks": 118169,
+    "genes_with_promoter_peak": 757
+   },
+   "DNase": {
+    "acc": "ENCFF386GNZ",
+    "peaks": 71319,
+    "genes_with_promoter_peak": 13374
+   },
+   "ATAC": {
+    "acc": "ENCFF555UEL",
+    "peaks": 123893,
+    "genes_with_promoter_peak": 14340
+   },
+   "RNA": {
+    "acc": "ENCFF957MGN",
+    "genes": 58735
+   }
+  },
+  "memory CD8 T cell": {
+   "K4me3": {
+    "acc": "ENCFF193UKF",
+    "peaks": 29795,
+    "genes_with_promoter_peak": 12158
+   },
+   "K27ac": {
+    "acc": "ENCFF828PQG",
+    "peaks": 108915,
+    "genes_with_promoter_peak": 13051
+   },
+   "K4me1": {
+    "acc": "ENCFF259QGX",
+    "peaks": 88829,
+    "genes_with_promoter_peak": 12960
+   },
+   "K27me3": {
+    "acc": "ENCFF367HSC",
+    "peaks": 22873,
+    "genes_with_promoter_peak": 3086
+   },
+   "K36me3": {
+    "acc": "ENCFF657WMR",
+    "peaks": 70146,
+    "genes_with_promoter_peak": 1996
+   },
+   "K9me3": {
+    "acc": "ENCFF520ETQ",
+    "peaks": 8812,
+    "genes_with_promoter_peak": 163
+   },
+   "DNase": {
+    "acc": "ENCFF041GGN",
+    "peaks": 62952,
+    "genes_with_promoter_peak": 12868
+   },
+   "RNA": {
+    "acc": "ENCFF810CIO",
+    "genes": 58735
+   }
+  },
+  "regulatory T cell": {
+   "K4me3": {
+    "acc": "ENCFF499SSL",
+    "peaks": 31487,
+    "genes_with_promoter_peak": 13375
+   },
+   "K27ac": {
+    "acc": "ENCFF923PVW",
+    "peaks": 304414,
+    "genes_with_promoter_peak": 14168
+   },
+   "K4me1": {
+    "acc": "ENCFF867IZM",
+    "peaks": 88193,
+    "genes_with_promoter_peak": 13702
+   },
+   "K27me3": {
+    "acc": "ENCFF754QEF",
+    "peaks": 60254,
+    "genes_with_promoter_peak": 5402
+   },
+   "K36me3": {
+    "acc": "ENCFF074KGG",
+    "peaks": 127724,
+    "genes_with_promoter_peak": 5656
+   },
+   "K9me3": {
+    "acc": "ENCFF428MEK",
+    "peaks": 52115,
+    "genes_with_promoter_peak": 567
+   },
+   "DNase": {
+    "acc": "ENCFF074WON",
+    "peaks": 66428,
+    "genes_with_promoter_peak": 12785
+   },
+   "ATAC": {
+    "acc": "ENCFF754GUE",
+    "peaks": 86734,
+    "genes_with_promoter_peak": 13366
+   },
+   "RNA": {
+    "acc": "ENCFF189KUN",
+    "genes": 58735
+   }
+  },
+  "B cell": {
+   "K4me3": {
+    "acc": "ENCFF258BVG",
+    "peaks": 33363,
+    "genes_with_promoter_peak": 13526
+   },
+   "K27ac": {
+    "acc": "ENCFF696LOT",
+    "peaks": 57947,
+    "genes_with_promoter_peak": 10998
+   },
+   "K4me1": {
+    "acc": "ENCFF094MJC",
+    "peaks": 104488,
+    "genes_with_promoter_peak": 14340
+   },
+   "K27me3": {
+    "acc": "ENCFF758DRC",
+    "peaks": 39985,
+    "genes_with_promoter_peak": 3517
+   },
+   "K36me3": {
+    "acc": "ENCFF571FZW",
+    "peaks": 56183,
+    "genes_with_promoter_peak": 1949
+   },
+   "K9me3": {
+    "acc": "ENCFF646JMJ",
+    "peaks": 133395,
+    "genes_with_promoter_peak": 957
+   },
+   "DNase": {
+    "acc": "ENCFF938ICV",
+    "peaks": 91967,
+    "genes_with_promoter_peak": 14205
+   },
+   "ATAC": {
+    "acc": "ENCFF421XIL",
+    "peaks": 100655,
+    "genes_with_promoter_peak": 13809
+   },
+   "RNA": {
+    "acc": "ENCFF192WQE",
+    "genes": 58735
+   }
+  },
+  "naive B cell": {
+   "K4me3": {
+    "acc": "ENCFF258VSY",
+    "peaks": 81055,
+    "genes_with_promoter_peak": 14239
+   },
+   "K27ac": {
+    "acc": "ENCFF957BIX",
+    "peaks": 100077,
+    "genes_with_promoter_peak": 12179
+   },
+   "K4me1": {
+    "acc": "ENCFF520CBN",
+    "peaks": 161576,
+    "genes_with_promoter_peak": 14647
+   },
+   "K27me3": {
+    "acc": "ENCFF451FZM",
+    "peaks": 157900,
+    "genes_with_promoter_peak": 6427
+   },
+   "K36me3": {
+    "acc": "ENCFF102GQZ",
+    "peaks": 286230,
+    "genes_with_promoter_peak": 6245
+   },
+   "K9me3": {
+    "acc": "ENCFF007VVW",
+    "peaks": 152080,
+    "genes_with_promoter_peak": 1487
+   },
+   "DNase": {
+    "acc": "ENCFF677GRU",
+    "peaks": 69533,
+    "genes_with_promoter_peak": 13108
+   },
+   "ATAC": {
+    "acc": "ENCFF839DEM",
+    "peaks": 128694,
+    "genes_with_promoter_peak": 14379
+   },
+   "RNA": {
+    "acc": "ENCFF417QDC",
+    "genes": 58735
+   }
+  },
+  "memory B cell": {
+   "K4me3": {
+    "acc": "ENCFF268EEV",
+    "peaks": 90659,
+    "genes_with_promoter_peak": 14232
+   },
+   "K27ac": {
+    "acc": "ENCFF789ROC",
+    "peaks": 119228,
+    "genes_with_promoter_peak": 12013
+   },
+   "K4me1": {
+    "acc": "ENCFF036ZMQ",
+    "peaks": 268974,
+    "genes_with_promoter_peak": 14934
+   },
+   "K27me3": {
+    "acc": "ENCFF462UOX",
+    "peaks": 293467,
+    "genes_with_promoter_peak": 6764
+   },
+   "K36me3": {
+    "acc": "ENCFF874FJV",
+    "peaks": 344152,
+    "genes_with_promoter_peak": 5764
+   },
+   "K9me3": {
+    "acc": "ENCFF344RWA",
+    "peaks": 276628,
+    "genes_with_promoter_peak": 1980
+   },
+   "DNase": {
+    "acc": "ENCFF370BCZ",
+    "peaks": 54885,
+    "genes_with_promoter_peak": 12434
+   },
+   "ATAC": {
+    "acc": "ENCFF888IRH",
+    "peaks": 136431,
+    "genes_with_promoter_peak": 14389
+   }
+  },
+  "NK cell": {
+   "K4me3": {
+    "acc": "ENCFF189TPP",
+    "peaks": 109143,
+    "genes_with_promoter_peak": 14063
+   },
+   "K27ac": {
+    "acc": "ENCFF569DYR",
+    "peaks": 84873,
+    "genes_with_promoter_peak": 11233
+   },
+   "K4me1": {
+    "acc": "ENCFF675KHE",
+    "peaks": 178171,
+    "genes_with_promoter_peak": 14517
+   },
+   "K27me3": {
+    "acc": "ENCFF521WWB",
+    "peaks": 255628,
+    "genes_with_promoter_peak": 7339
+   },
+   "K36me3": {
+    "acc": "ENCFF364GQG",
+    "peaks": 75934,
+    "genes_with_promoter_peak": 1511
+   },
+   "K9me3": {
+    "acc": "ENCFF766EZE",
+    "peaks": 299731,
+    "genes_with_promoter_peak": 1049
+   },
+   "DNase": {
+    "acc": "ENCFF016INZ",
+    "peaks": 50814,
+    "genes_with_promoter_peak": 12268
+   },
+   "ATAC": {
+    "acc": "ENCFF040SJW",
+    "peaks": 126223,
+    "genes_with_promoter_peak": 13903
+   },
+   "RNA": {
+    "acc": "ENCFF909IYD",
+    "genes": 58735
+   }
+  },
+  "immature NK cell": {
+   "K4me3": {
+    "acc": "ENCFF380JSE",
+    "peaks": 78212,
+    "genes_with_promoter_peak": 13571
+   },
+   "K27ac": {
+    "acc": "ENCFF435WFW",
+    "peaks": 144586,
+    "genes_with_promoter_peak": 11844
+   },
+   "K4me1": {
+    "acc": "ENCFF062KWE",
+    "peaks": 198432,
+    "genes_with_promoter_peak": 14368
+   },
+   "K27me3": {
+    "acc": "ENCFF974MYY",
+    "peaks": 355913,
+    "genes_with_promoter_peak": 9880
+   },
+   "K36me3": {
+    "acc": "ENCFF707AGU",
+    "peaks": 288593,
+    "genes_with_promoter_peak": 4720
+   },
+   "K9me3": {
+    "acc": "ENCFF458IAA",
+    "peaks": 247762,
+    "genes_with_promoter_peak": 1418
+   },
+   "DNase": {
+    "acc": "ENCFF759GQR",
+    "peaks": 75497,
+    "genes_with_promoter_peak": 13228
+   },
+   "RNA": {
+    "acc": "ENCFF425CHS",
+    "genes": 58735
+   }
+  },
+  "monocyte-derived dendritic cell": {
+   "K4me3": {
+    "acc": "ENCFF377KNQ",
+    "peaks": 56252,
+    "genes_with_promoter_peak": 13817
+   },
+   "K27ac": {
+    "acc": "ENCFF412GGM",
+    "peaks": 90928,
+    "genes_with_promoter_peak": 12603
+   },
+   "K4me1": {
+    "acc": "ENCFF820WPR",
+    "peaks": 194416,
+    "genes_with_promoter_peak": 15233
+   },
+   "K27me3": {
+    "acc": "ENCFF399YNP",
+    "peaks": 258075,
+    "genes_with_promoter_peak": 8697
+   },
+   "K36me3": {
+    "acc": "ENCFF811CCR",
+    "peaks": 136306,
+    "genes_with_promoter_peak": 10322
+   },
+   "K9me3": {
+    "acc": "ENCFF573EKZ",
+    "peaks": 144166,
+    "genes_with_promoter_peak": 1397
+   },
+   "DNase": {
+    "acc": "ENCFF824FZV",
+    "peaks": 41955,
+    "genes_with_promoter_peak": 11614
+   }
+  },
+  "CD1c+ dendritic cell": {
+   "DNase": {
+    "acc": "ENCFF459MDW",
+    "peaks": 161117,
+    "genes_with_promoter_peak": 14822
+   }
+  },
+  "CD34+ progenitor": {
+   "K4me3": {
+    "acc": "ENCFF975KHG",
+    "peaks": 36129,
+    "genes_with_promoter_peak": 13556
+   },
+   "K27ac": {
+    "acc": "ENCFF995MWX",
+    "peaks": 33045,
+    "genes_with_promoter_peak": 10235
+   },
+   "K4me1": {
+    "acc": "ENCFF951GXB",
+    "peaks": 156132,
+    "genes_with_promoter_peak": 14806
+   },
+   "K27me3": {
+    "acc": "ENCFF616AIT",
+    "peaks": 24597,
+    "genes_with_promoter_peak": 2213
+   },
+   "K36me3": {
+    "acc": "ENCFF888VXA",
+    "peaks": 222398,
+    "genes_with_promoter_peak": 5054
+   },
+   "K9me3": {
+    "acc": "ENCFF487OLH",
+    "peaks": 61825,
+    "genes_with_promoter_peak": 1253
+   },
+   "DNase": {
+    "acc": "ENCFF667AVX",
+    "peaks": 244202,
+    "genes_with_promoter_peak": 16419
+   },
+   "RNA": {
+    "acc": "ENCFF199WJV",
+    "genes": 58735
+   }
+  }
+ },
+ "layer": "rem/atlas/_cache/cellbrain/layers/lines_epi.npz",
+ "layer_fact": "LAYER-LINES_EPI/3e5bf4ec0701fcb2443f",
+ "mark_files": 293,
+ "rna_files": 28,
+ "downloaded_mb": 1632,
+ "seconds": 434
+}
