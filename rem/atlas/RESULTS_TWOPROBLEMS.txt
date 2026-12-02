@@ -7419,3 +7419,12 @@ CG10: CAN CELLGEMMA PREDICT A PERTURBATION AS WELL AS A REPEAT OF THE EXPERIMENT
   Dry run on made-up data (rem/atlas/cg10_trial.py -> outputs/cellgemma/cg10_trial.json): every file format reads; a fake
     'perfect' CellGemma passes MS in all 13 entries with no VOID; a random one passes nothing. Pipeline check only.
   Expectation from Google's own report (ledger CELLGEMMA-REPORT): CellGemma about half of a repeat (49%) -- REP should fail.
+
+CG10Q: THE QUICK VERSION  (declared 2026-12-02, not yet run)
+  Asked by the user: "is there easier and faster way" ... "do it". Same question and rules as CG10, on 6 small datasets:
+    K562 (CRISPRi)    two completely separate experiments (essential vs genome-wide screen), from their summary tables (0.5 GB)
+    Norman (CRISPRa) GEM groups even / odd;  sci-Plex (drugs) the two replicates;  Parse (cytokines) donor halves;
+    TISCH2 (patients) patient halves, after vs before;  Dong (interferons) random halves (weakest)
+  20 EXAM units per dataset (4 per strength bin), no DEV units, no second asking: ~11 GB of data, ~240 predictions.
+  Code 0e679938d448f937 (commit 8b879b83), notebook colab/cellgemma_quick.ipynb. 12 claims CG10Q-<ENTRY>-REP / -MS.
+  Dry run on made-up data passes (outputs/cellgemma/cg10q_trial.json). The 27 CG10 claims stay declared, not run now.
