@@ -35,6 +35,9 @@ CAVEATS (stated with every result): CellGemma was trained on these datasets and 
 test targets are used). Falling short of a repeat is a firm no; matching it may be memory. Runs from one transduction / well share clones
 (Huang 2026), which favours the repeat a little; EmeraldBay and Dong repeats are halves of one sample (favour the repeat more).
 
+QUICK VERSION (asked by the user: "is there easier and faster way" ... "do it"): bundleq.json -- 6 small datasets (K562 two separate
+screens from their summary tables, Norman, sci-Plex, Parse, TISCH2, Dong), 20 EXAM units each, no DEV, no second asking; claims CG10Q-*.
+
 Run (Colab GPU >= 24 GB):  python ceil10.py STEP --bundle bundle10.json --work /content/cg_work --out OUTDIR [--entries A,B,...]
   STEP = data | predict | score | all
 """
@@ -54,8 +57,11 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+BUNDLE = os.path.join(HERE, "bundle10.json")                                   # set by main(); the quick version uses bundleq.json
+
+
 def code_sha():
-    h = hashlib.sha256(open(os.path.join(HERE, "ceil10.py"), "rb").read()); h.update(open(os.path.join(HERE, "bundle10.json"), "rb").read()); return h.hexdigest()[:16]
+    h = hashlib.sha256(open(os.path.join(HERE, "ceil10.py"), "rb").read()); h.update(open(BUNDLE, "rb").read()); return h.hexdigest()[:16]
 
 
 def log(*a):
@@ -571,7 +577,48 @@ class TISCH(CellAdapter):
                 os.remove(p)
 
 
-ADAPTERS = dict(screen=H5adScreen, norman=Norman, vcc=VCC, sciplex=SciPlex, dong=Dong, tahoe=Tahoe, emeraldbay=EmeraldBay, l1000=L1000, parse=Parse, tisch=TISCH)
+class Pooled(CellAdapter):
+    """K562 CRISPRi, two completely separate experiments (Replogle 2022: the essential-gene screen and the genome-wide screen; separate
+    transductions, libraries and controls), read from their small published summary tables (per switch-off: mean counts per cell of the
+    quality-filtered cells, and the number of cells): run A = essential screen, run B = genome-wide screen."""
+
+    def open(self, dset):
+        import h5py
+        self.paths = [self.fetch(0), self.fetch(1)]; self.dset = dset; genes = None
+        for p in self.paths:
+            with h5py.File(p, "r") as f:
+                v = f["var"]; g = {gname(x, dset, self.B["alias"]) for x in (h5_col(v, "gene_name") if "gene_name" in h5_names(v) else h5_index(v))}
+            genes = g if genes is None else genes & g
+        self.sg = [x for x in sorted(dset) if x in genes]; self.col = {g: k for k, g in enumerate(self.sg)}; self.runs = "two separate experiments: essential-gene screen vs genome-wide screen"
+
+    def stream(self):
+        import h5py
+        al = self.B["alias"]
+        for h, p in enumerate(self.paths):
+            with h5py.File(p, "r") as f:
+                o = f["obs"]; gt = h5_col(o, "gene_transcript" if "gene_transcript" in h5_names(o) else _s(o.attrs.get("_index")))
+                sym = np.array([al.get(str(x).split("_")[1].upper(), str(x).split("_")[1].upper()) if str(x).count("_") >= 2 else str(x).upper() for x in gt], dtype=object)
+                nc = np.asarray(h5_col(o, "num_cells_filtered"), dtype=float); v = f["var"]; names = h5_col(v, "gene_name") if "gene_name" in h5_names(v) else h5_index(v)
+                cols = np.array([gcol(g, self.col, al) for g in names]); ok = cols >= 0; X = np.asarray(f["X"][:], dtype=np.float64)[:, ok] * nc[:, None]
+                M = np.zeros((X.shape[0], len(self.sg))); np.add.at(M.T, cols[ok], X.T)
+            ctrl = sym == "NON-TARGETING"
+            yield np.array([self.E["context"]] * len(sym), dtype=object), np.where(ctrl, "", sym), np.full(len(sym), h), M, nc
+
+    def spec(self, pert):
+        return dict(kind="knockdown", genes=[pert])
+
+    def targets(self, pert):
+        return [pert]
+
+    def split(self, pert, ctx):
+        return chrom_split(self.B, [pert])
+
+    def close(self):
+        for p in self.paths:
+            os.remove(p)
+
+
+ADAPTERS = dict(pooled=Pooled, screen=H5adScreen, norman=Norman, vcc=VCC, sciplex=SciPlex, dong=Dong, tahoe=Tahoe, emeraldbay=EmeraldBay, l1000=L1000, parse=Parse, tisch=TISCH)
 
 
 # ---------------------------------------------------------------- units: sum, normalise, select
@@ -859,7 +906,7 @@ def score_entry(B, E, out, work, preds):
     return rows, dict(median_genes_listed=float(np.median(listed)) if listed else 0.0, empty_outputs=int(sum(x == 0 for x in listed)), predictions=len(listed))
 
 
-def judge(eid, rows):
+def judge(eid, rows, prefix="CG10"):
     ex = [r for r in rows if r["split"] == "EXAM" and "r_right" in r and "r_wrong" in r]; v = lambda k: np.array([r.get(k, np.nan) for r in ex], float); res = {}
     def claim(cid, real, comp, rule, neg, gene):
         d = real - comp; ok = np.isfinite(d)
@@ -869,10 +916,10 @@ def judge(eid, rows):
         pn = sign_p((neg[0] - neg[1])[np.isfinite(neg[0] - neg[1])]); pg = sign_p((gene[0] - gene[1])[np.isfinite(gene[0] - gene[1])]); c_ok = bool(pn < 0.05 and pg < 0.05)
         res[cid] = dict(n=int(ok.sum()), median=float(np.nanmedian(real)), median_comparison=float(np.nanmedian(comp)), median_difference=float(np.median(d[ok])), share_of_comparison=float(np.nanmedian(real) / np.nanmedian(comp)) if np.nanmedian(comp) else None,
                         sign_p=p, passed=bool(passed), controls=dict(mismatch_below_true_pair_p=pn, right_beats_wrong_p=pg, ok=c_ok), verdict=("PASS" if passed else "FAIL") if c_ok else "VOID (controls)")
-    claim(f"CG10-{eid}-REP", v("r_right"), v("r_rep"), "notworse", (v("r_rep"), v("r_mismatch")), (v("r_right"), v("r_wrong")))
-    claim(f"CG10-{eid}-MS", v("r_right"), v("r_ms"), "gain", (v("r_rep"), v("r_mismatch")), (v("r_right"), v("r_wrong")))
+    claim(f"{prefix}-{eid}-REP", v("r_right"), v("r_rep"), "notworse", (v("r_rep"), v("r_mismatch")), (v("r_right"), v("r_wrong")))
+    claim(f"{prefix}-{eid}-MS", v("r_right"), v("r_ms"), "gain", (v("r_rep"), v("r_mismatch")), (v("r_right"), v("r_wrong")))
     if np.isfinite(v("r_sep")).any():
-        claim(f"CG10-{eid}-SEP", v("r_right_gw"), v("r_sep"), "notworse", (v("r_sep"), v("r_sep_mismatch")), (v("r_right_gw"), v("r_wrong_gw")))
+        claim(f"{prefix}-{eid}-SEP", v("r_right_gw"), v("r_sep"), "notworse", (v("r_sep"), v("r_sep_mismatch")), (v("r_right_gw"), v("r_wrong_gw")))
     return res
 
 
@@ -907,11 +954,12 @@ def score_step(B, entries, work, out):
         rows, ps = score_entry(B, E, out, work, preds); info = json.load(open(os.path.join(out, f"units_{E['id']}.json")))["info"]
         R["entries"][E["id"]] = dict(dataset=E["dataset"], runs=info["runs"], counts={k: info[k] for k in ("units", "eligible", "contexts")}, parse=ps, by_strength=by_bin(rows),
                                      units=[{k: (round(x, 4) if isinstance(x, float) else x) for k, x in r.items()} for r in rows])
-        R["claims"].update(judge(E["id"], rows))
+        R["claims"].update(judge(E["id"], rows, B.get("claim_prefix", "CG10")))
     ids = sorted(R["claims"]); q = bh([R["claims"][c]["sign_p"] for c in ids]) if ids else []
     for c, x in zip(ids, q):
         R["claims"][c]["bh_q"] = float(x); R["claims"][c]["counts"] = bool(R["claims"][c]["verdict"] == "PASS" and x < 0.10)
-    json.dump(clean(R), open(os.path.join(out, "CG10_results.json"), "w"), indent=1); log("results:", os.path.join(out, "CG10_results.json"))
+    rf = os.path.join(out, B.get("claim_prefix", "CG10") + "_results.json"); R["what"] = B.get("claim_prefix", "CG10") + " results"
+    json.dump(clean(R), open(rf, "w"), indent=1); log("results:", rf)
     for c in ids:
         x = R["claims"][c]; log(f"  {c:26s} {x['verdict']:16s} CellGemma {x['median']:.3f} vs {x['median_comparison']:.3f} (n {x['n']}, q {x['bh_q']:.3g})")
     return R
@@ -931,7 +979,7 @@ def data_step(B, entries, work, out):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("step", choices=["data", "predict", "score", "all"]); a.add_argument("--bundle", default=os.path.join(HERE, "bundle10.json")); a.add_argument("--work", default="/content/cg_work")
-    a.add_argument("--out", default="/content/cg_out"); a.add_argument("--entries", default=""); x = a.parse_args(); B = json.load(open(x.bundle))
+    a.add_argument("--out", default="/content/cg_out"); a.add_argument("--entries", default=""); x = a.parse_args(); B = json.load(open(x.bundle)); global BUNDLE; BUNDLE = os.path.abspath(x.bundle)
     want = [e.strip().upper() for e in x.entries.split(",") if e.strip()]; entries = [E for E in B["entries"] if not want or E["id"] in want]
     os.makedirs(x.out, exist_ok=True); os.makedirs(x.work, exist_ok=True); log("code", code_sha(), "entries", [E["id"] for E in entries])
     if x.step in ("data", "all"):

@@ -3,7 +3,7 @@ small and fake (h5ad old dense, new CSR, column-stored CSC, int64 counts with mo
 without a marker token, an uncompressed .gctx), then the data step, the scoring and the claim rules run on them. Two fake 'CellGemma' outputs:
 ORACLE (lists each unit's true change beyond the usual response, ranked) and RANDOM (random gene lists). Pipeline checks only:
 ORACLE must give no VOID claim and pass MS where the made-up effects are clear; RANDOM must pass nothing.
-Run: python3 -I rem/atlas/cg10_trial.py
+Run: python3 -I rem/atlas/cg10_trial.py [bundle10.json | bundleq.json]   (the quick version uses its own settings: 20 EXAM units, no DEV)
 """
 import copy
 import importlib.util
@@ -16,7 +16,7 @@ import h5py
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-RAW = os.path.join(HERE, "_cache", "cellgemma_raw"); W = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "_cache", "cg10_trial")
+RAW = os.path.join(HERE, "_cache", "cellgemma_raw"); BUNDLE = sys.argv[1] if len(sys.argv) > 1 else "bundle10.json"; W = os.path.join(HERE, "_cache", "cg10_trial_" + BUNDLE.split(".")[0])
 s_ = importlib.util.spec_from_file_location("ceil10", os.path.join(ROOT, "colab", "cellgemma", "ceil10.py")); C = importlib.util.module_from_spec(s_); s_.loader.exec_module(C)
 NG = 1200                                                                                    # measured genes per made-up file
 
@@ -99,7 +99,17 @@ def make(E, B, kg, dec, out_dir):
     genes = pick_genes(dec, NG, sum(map(ord, E["id"]))); F = Fake(genes, 11 + len(E["id"])); E = copy.deepcopy(E); a = E["adapter"]; rng = np.random.default_rng(5)
     def file(name):
         p = os.path.join(out_dir, name); E["files"] = [dict(url="file://none", file=name, bytes=None)]; return p
-    if a == "screen":
+    if a == "pooled":
+        T = targets(B, kg, 70, 4); E["files"] = []
+        for tag, seed in (("ess", 500), ("gw", 900)):
+            rows, names, nc = [], [], []
+            for k, t in enumerate(T):
+                n = int(rng.integers(40, 120)); rows.append(F.cells(E["context"], t, n).mean(0)); names.append(f"{k}_{t}_P1P2_ENSGFAKE"); nc.append(n)
+            rows.append(F.cells(E["context"], "", 600).mean(0)); names.append("9999_non-targeting_non-targeting_non-targeting"); nc.append(600)
+            write_h5ad(os.path.join(out_dir, f"pool_{tag}.h5ad"), np.array(rows), dict(gene_transcript=np.array(names, dtype=object), num_cells_filtered=np.array(nc, float)), genes, dict(gene_name=genes), old=True)
+            E["files"].append(dict(url="file://none", file=f"pool_{tag}.h5ad", bytes=None))
+        truth = {f"{E['context']}|{t}": F.unit(E["context"], t) for t in T}
+    elif a == "screen":
         T = targets(B, kg, 70, 1); X, lab = cell_table(F, [(E["context"], t) for t in T], [E["context"]])
         gem = [h + 1 + 2 * int(rng.integers(0, 2)) for (_, _, h) in lab]                     # GEM groups 1..4: run A = 1, 3; run B = 2, 4
         write_h5ad(file("screen.h5ad"), X, dict(gene=np.array([p or "non-targeting" for _, p, _ in lab], dtype=object), gem_group=np.array(gem)), genes, dict(gene_name=genes), old=True)
@@ -221,9 +231,9 @@ def make(E, B, kg, dec, out_dir):
 def main():
     if os.path.exists(W):
         shutil.rmtree(W)
-    os.makedirs(os.path.join(W, "work", "cellgemma")); B = json.load(open(os.path.join(ROOT, "colab", "cellgemma", "bundle10.json")))
+    os.makedirs(os.path.join(W, "work", "cellgemma")); B = json.load(open(os.path.join(ROOT, "colab", "cellgemma", BUNDLE))); C.BUNDLE = os.path.join(ROOT, "colab", "cellgemma", BUNDLE)
     os.symlink(os.path.join(RAW, "kg_sentences.json"), os.path.join(W, "work", "cellgemma", "kg_sentences.json")); os.symlink(os.path.join(RAW, "decoders"), os.path.join(W, "work", "cellgemma", "decoders"))
-    kg = sorted(k.upper() for k in json.load(open(os.path.join(RAW, "kg_sentences.json")))); B["settings"].update(exam_per_bin=3, dev_per_bin=1, twice_per_bin=1, min_cells_per_half=10)
+    kg = sorted(k.upper() for k in json.load(open(os.path.join(RAW, "kg_sentences.json")))); B["settings"].update(min_cells_per_half=10) if BUNDLE != "bundle10.json" else B["settings"].update(exam_per_bin=3, dev_per_bin=1, twice_per_bin=1, min_cells_per_half=10)
     checks = {}; out = os.path.join(W, "out"); os.makedirs(out); ents, truths = [], {}
     for E0 in B["entries"]:
         dec = sorted({g.upper() for g in json.load(open(os.path.join(RAW, "decoders", E0["decoder"], "mean_delta_global.json")))} & set(kg) if E0["adapter"] != "dong" else {g.upper() for g in json.load(open(os.path.join(RAW, "decoders", E0["decoder"], "mean_delta_global.json")))})
@@ -258,7 +268,7 @@ def main():
     ms_pass = sorted(c for c, v in checks["ORACLE"].items() if c.endswith("-MS") and v["verdict"] == "PASS")
     checks["summary"] = dict(oracle_no_void=ok_or, random_passes_nothing=ok_rnd, oracle_ms_passes=ms_pass, entries=len(ents), all_inputs_deleted=all(checks[E["id"]]["inputs_deleted_after_use"] for E in ents))
     checks["pipeline_ok"] = bool(ok_or and ok_rnd and len(ms_pass) >= len(ents) - 2)
-    os.makedirs(os.path.join(ROOT, "outputs", "cellgemma"), exist_ok=True); json.dump(checks, open(os.path.join(ROOT, "outputs", "cellgemma", "cg10_trial.json"), "w"), indent=1)
+    os.makedirs(os.path.join(ROOT, "outputs", "cellgemma"), exist_ok=True); json.dump(checks, open(os.path.join(ROOT, "outputs", "cellgemma", "cg10_trial.json" if BUNDLE == "bundle10.json" else "cg10q_trial.json"), "w"), indent=1)
     print(json.dumps(checks["summary"], indent=1), "\npipeline_ok", checks["pipeline_ok"]); shutil.rmtree(W)
 
 

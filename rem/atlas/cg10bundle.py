@@ -208,53 +208,76 @@ def bundle():
         print(f"  {E['id']:12s} {E['adapter']:10s} decoder {E['decoder']:10s} depth {E['depth']}", x or "", f"smiles {len(E['smiles'])}" if "smiles" in E else "")
 
 
-def code_sha():
-    h = hashlib.sha256(open(os.path.join(CG, "ceil10.py"), "rb").read()); h.update(open(os.path.join(CG, "bundle10.json"), "rb").read()); return h.hexdigest()[:16]
+VER = {"full": dict(bundle="bundle10.json", nb="cellgemma_ceiling10.ipynb", prefix="CG10", out="cellbrain_cellgemma10"),
+       "quick": dict(bundle="bundleq.json", nb="cellgemma_quick.ipynb", prefix="CG10Q", out="cellbrain_cellgemma_quick")}
+QUICK_RUNS = {"K562_SEP": "two completely separate experiments (the essential-gene screen vs the genome-wide screen; separate transductions and controls), from their published summary tables",
+              "NORMAN": "10x GEM groups even vs odd", "SCIPLEX": "the paper's two replicates (separate wells and culture plates)",
+              "PARSE": "donors 1, 3, 5, ... vs donors 2, 4, 6, ... (separate people), each against its own PBS cells",
+              "TISCH": "the patients of each study in two groups, after vs before treatment within each group", "DONG": "random halves of one sample (the weakest repeat)"}
 
 
-def notebook(commit):
-    B = json.load(open(os.path.join(CG, "bundle10.json"))); code = code_sha(); ids = ",".join(E["id"] for E in B["entries"]); user = [E for E in B["entries"] if E.get("needs_user_file")]
+def code_sha(ver="full"):
+    h = hashlib.sha256(open(os.path.join(CG, "ceil10.py"), "rb").read()); h.update(open(os.path.join(CG, VER[ver]["bundle"]), "rb").read()); return h.hexdigest()[:16]
+
+
+def quick():
+    """the quick version (user: "is there easier and faster way" ... "do it"): 6 small datasets, 20 EXAM units each, no DEV, no second asking."""
+    B = json.load(open(os.path.join(CG, "bundle10.json"))); by = {E["id"]: E for E in B["entries"]}; K = by["NADIG_K562"]
+    k562 = dict(id="K562_SEP", dataset="Replogle et al. 2022 Cell (figshare 20029387, CC BY 4.0): K562 essential-gene screen and K562 genome-wide screen, published per-switch-off summary tables",
+                adapter="pooled", decoder="k562", depth=12142, context="K562", min_cells_per_half=25, files=[K["separate"]["ess"], K["separate"]["gw"]])
+    ents = [k562] + [by[i] for i in ("NORMAN", "SCIPLEX", "PARSE", "TISCH", "DONG")]
+    B.update(what="CG10Q (quick version of CG10): can CellGemma predict a perturbation as well as a repeat of the experiment does? 6 small datasets (colab/cellgemma/ceil10.py)", entries=ents, claim_prefix="CG10Q",
+             claims={f"CG10Q-{E['id']}-{k}": CLAIMS[k].format(e=E["id"], runs=QUICK_RUNS[E["id"]]) for E in ents for k in ("REP", "MS")})
+    B["settings"].update(exam_per_bin=4, dev_per_bin=0, twice_per_bin=0, batch_size=16)
+    json.dump(B, open(os.path.join(CG, "bundleq.json"), "w"), sort_keys=True, separators=(",", ":")); print("quick bundle written:", [E["id"] for E in ents], "code sha", code_sha("quick"))
+
+
+def notebook(commit, ver="full"):
+    V = VER[ver]; q = ver == "quick"; B = json.load(open(os.path.join(CG, V["bundle"]))); code = code_sha(ver); ids = ",".join(E["id"] for E in B["entries"]); user = [E for E in B["entries"] if E.get("needs_user_file")]
     md = lambda t: dict(cell_type="markdown", metadata={}, source=t)
     py = lambda t: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=t)
     cells = [
-        md("# Can CellGemma predict a perturbation as well as repeating the experiment? (all 10 datasets)\n\n"
+        md(("# Can CellGemma predict a perturbation as well as repeating the experiment? (quick version: 6 small datasets)\n\n" if q else "# Can CellGemma predict a perturbation as well as repeating the experiment? (all 10 datasets)\n\n") +
            "This notebook runs Google DeepMind's **CellGemma** on every dataset it was trained on and asks one question per dataset: when cells are perturbed "
            "(a gene switched off or on, a drug, a cytokine, a treatment), does CellGemma's predicted change of the cell's genes match the measurement **as well as a second run "
            "of the same experiment** does?\n\n"
            "* **Two runs**: for each dataset the most independent repeat its published, quality-filtered tables allow (different wells or plates where they exist; "
            "otherwise separate sequencing lanes or libraries; for one dataset only random halves of the cells).\n"
            "* **r**: how closely two lists of gene changes agree (1 = the same, 0 = unrelated).\n"
-           "* At every strength of effect: 5 groups from barely visible to very strong, 8 perturbations each, per dataset.\n\n"
-           "**You need** a Colab GPU with at least 24 GB (Runtime > Change runtime type > **A100** or **L4**) and about 60 GB of free disk. "
-           "Step 1 downloads about 170 GB in pieces (each file is deleted after use) and takes a few hours; step 2 (CellGemma) takes several hours. "
+           + ("* At every strength of effect: 5 groups from barely visible to very strong, 4 perturbations each, per dataset (20 per dataset).\n\n"
+              "**You need** a Colab GPU with at least 24 GB (Runtime > Change runtime type > **A100** or **L4**) and about 40 GB of free disk. "
+              "Step 1 downloads about 11 GB of data (plus the 16 GB model in step 2); in all about 1-2 hours on an A100. " if q else
+              "* At every strength of effect: 5 groups from barely visible to very strong, 8 perturbations each, per dataset.\n\n"
+              "**You need** a Colab GPU with at least 24 GB (Runtime > Change runtime type > **A100** or **L4**) and about 60 GB of free disk. "
+              "Step 1 downloads about 170 GB in pieces (each file is deleted after use) and takes a few hours; step 2 (CellGemma) takes several hours. ") +
            "Everything is saved to your Google Drive as it goes: if Colab stops, run the notebook again and it continues where it left off.\n\n"
            "The test and its pass/fail rules were written down before the run (ledger, commit below)."),
         py(f'# Settings\nCOMMIT = "{commit}"\nEXPECTED_CODE = "{code}"\nENTRIES = "{ids}"   # remove names to skip datasets\n'
-           'OUT = "/content/drive/MyDrive/cellbrain_cellgemma10"   # results and predictions are kept here\n\n'
+           f'OUT = "/content/drive/MyDrive/{V["out"]}"   # results and predictions are kept here\n\n'
            'import subprocess, shutil\nprint(subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True).stdout or "no GPU found: choose an A100 or L4 runtime")\n'
            'print("free disk: %.0f GB" % (shutil.disk_usage("/content").free / 1e9))\n'
            'from google.colab import drive\ndrive.mount("/content/drive")\nimport os; os.makedirs(OUT, exist_ok=True); print("saving to", OUT)'),
         py('# Libraries (a minute)\n!pip -q install -U "transformers>=4.57" accelerate safetensors huggingface_hub h5py scipy pyarrow\nimport transformers; print("transformers", transformers.__version__)'),
         py('# Download the test code and its fixed settings from GitHub, and check they are the declared version\nimport hashlib, urllib.request\n'
            'BASE = f"https://raw.githubusercontent.com/Nikku03/cell/{COMMIT}/colab/cellgemma/"\nos.makedirs("/content/cg", exist_ok=True)\n'
-           'for f in ["ceil10.py", "bundle10.json"]:\n    urllib.request.urlretrieve(BASE + f, f"/content/cg/{f}")\n'
-           'h = hashlib.sha256(open("/content/cg/ceil10.py", "rb").read()); h.update(open("/content/cg/bundle10.json", "rb").read())\n'
+           f'for f in ["ceil10.py", "{V["bundle"]}"]:\n    urllib.request.urlretrieve(BASE + f, f"/content/cg/{{f}}")\n'
+           f'h = hashlib.sha256(open("/content/cg/ceil10.py", "rb").read()); h.update(open("/content/cg/{V["bundle"]}", "rb").read())\n'
            'assert h.hexdigest()[:16] == EXPECTED_CODE, "the downloaded code is not the declared version"\nprint("code ok:", EXPECTED_CODE)'),
     ]
     if user:
         cells.append(md("**Optional files you download yourself.** " + " ".join(E.get("user_note", "") for E in user) + " If a file is not there, that dataset is skipped and the rest still runs."))
     cells += [
-        py('# Step 1: measured data (each dataset: download, split into the two runs, pick the perturbations; a few hours in all)\n'
-           '!cd /content/cg && python ceil10.py data --entries $ENTRIES --work /content/cg_work --out "$OUT"'),
-        py('# Step 2: CellGemma\'s predictions (GPU; several hours; saved to Drive as they come -- re-run this cell to continue after a stop)\n'
-           '!cd /content/cg && python ceil10.py predict --entries $ENTRIES --work /content/cg_work --out "$OUT"'),
-        py('# Step 3: compare and judge (a few minutes)\n!cd /content/cg && python ceil10.py score --entries $ENTRIES --work /content/cg_work --out "$OUT"\n'
-           'import json\nR = json.load(open(f"{OUT}/CG10_results.json"))\nfor c, x in sorted(R["claims"].items()):\n'
+        py('# Step 1: measured data (each dataset: download, split into the two runs, pick the perturbations; ' + ('about 20-30 minutes)\n' if q else 'a few hours in all)\n') +
+           f'!cd /content/cg && python ceil10.py data --bundle {V["bundle"]} --entries $ENTRIES --work /content/cg_work --out "$OUT"'),
+        py('# Step 2: CellGemma\'s predictions (GPU; ' + ('about an hour' if q else 'several hours') + '; saved to Drive as they come -- re-run this cell to continue after a stop)\n' +
+           f'!cd /content/cg && python ceil10.py predict --bundle {V["bundle"]} --entries $ENTRIES --work /content/cg_work --out "$OUT"'),
+        py('# Step 3: compare and judge (a few minutes)\n' + f'!cd /content/cg && python ceil10.py score --bundle {V["bundle"]} --entries $ENTRIES --work /content/cg_work --out "$OUT"\n'
+           f'import json\nR = json.load(open(f"{{OUT}}/{V["prefix"]}_results.json"))\nfor c, x in sorted(R["claims"].items()):\n'
            '    print(f"{c:26s} {x[\'verdict\']:16s} CellGemma {x[\'median\']:.3f}  vs  {x[\'median_comparison\']:.3f}")\n'
-           'print("\\nResults file:", f"{OUT}/CG10_results.json", "-- tell Claude it is ready")'),
+           f'print("\\nResults file:", f"{{OUT}}/{V["prefix"]}_results.json", "-- tell Claude it is ready")'),
     ]
     nb = dict(cells=cells, metadata=dict(accelerator="GPU", colab=dict(provenance=[], gpuType="A100"), kernelspec=dict(name="python3", display_name="Python 3"), language_info=dict(name="python")), nbformat=4, nbformat_minor=0)
-    json.dump(nb, open(NB, "w"), indent=1); print("notebook written for commit", commit, "code", code)
+    path = os.path.join(ROOT, "colab", V["nb"]); json.dump(nb, open(path, "w"), indent=1); print("notebook", os.path.relpath(path, ROOT), "written for commit", commit, "code", code)
 
 
 def declare(commit):
@@ -275,5 +298,24 @@ def declare(commit):
     print(len(lines) - 1, "claims declared; code", code, "commit", commit)
 
 
+def declare_quick(commit):
+    """ledger: a note that the user chose the quick version, then one declare line per CG10Q claim."""
+    from datetime import datetime, timezone
+    B = json.load(open(os.path.join(CG, "bundleq.json"))); code = code_sha("quick"); at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"); L = os.path.join(HERE, "cellbrain_ledger.jsonl")
+    lines = [dict(at=at, id="CG10Q-CHOSEN", op="note", text="Asked 'is there easier and faster way', the user chose the quick version ('do it'): CG10Q = the CG10 test on 6 small datasets (K562 two separate screens from their "
+                  "summary tables, Norman, sci-Plex, Parse, TISCH2, Dong), 20 EXAM units each (4 per strength bin), no DEV units, no second asking; about 11 GB of data and ~240 predictions instead of ~170 GB and ~1,300. "
+                  "The 27 CG10 claims stay declared but are not being run now.")]
+    st = B["settings"]; caveat = ("CellGemma was fine-tuned on these datasets and its held-out lists are not published: falling short of a repeat is a firm no, matching or beating it may be memory. "
+                                  "With 20 units per dataset only clear differences can pass. Norman's repeat shares a transduction (favours the repeat a little); Dong's repeat is two halves of one sample.")
+    for cid, text in sorted(B["claims"].items()):
+        lines.append(dict(at=at, id=cid, op="declare", claim=text, controls=B["controls"], caveat=caveat, code_sha=code, commit=commit,
+                          settings=str({k: st[k] for k in sorted(st)}), run=f"Colab notebook colab/{VER['quick']['nb']} (user's GPU); results read back from the user's Google Drive ({VER['quick']['out']}/CG10Q_results.json)"))
+    with open(L, "a") as f:
+        for x in lines:
+            f.write(json.dumps(x, sort_keys=True) + "\n")
+    print(len(lines) - 1, "claims declared; code", code, "commit", commit)
+
+
 if __name__ == "__main__":
-    {"bundle": lambda: bundle(), "notebook": lambda: notebook(sys.argv[2]), "declare": lambda: declare(sys.argv[2])}[sys.argv[1]]()
+    {"bundle": lambda: bundle(), "quick": lambda: quick(), "notebook": lambda: notebook(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "full"), "declare": lambda: declare(sys.argv[2]),
+     "declare_quick": lambda: declare_quick(sys.argv[2])}[sys.argv[1]]()
