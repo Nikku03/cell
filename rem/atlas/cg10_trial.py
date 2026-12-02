@@ -237,13 +237,17 @@ def main():
     checks = {}; out = os.path.join(W, "out"); os.makedirs(out); ents, truths = [], {}
     for E0 in B["entries"]:
         dec = sorted({g.upper() for g in json.load(open(os.path.join(RAW, "decoders", E0["decoder"], "mean_delta_global.json")))} & set(kg) if E0["adapter"] != "dong" else {g.upper() for g in json.load(open(os.path.join(RAW, "decoders", E0["decoder"], "mean_delta_global.json")))})
+        if B.get("export_genes"):
+            dec = sorted(set(dec) & set(B["export_genes"]))
         E, truth, genes = make(E0, B, kg, dec, os.path.join(W, "work")); E.pop("needs_user_file", None); ents.append(E); truths[E["id"]] = (truth, genes)
         C.data_step(B, [E], os.path.join(W, "work"), out)
         info = json.load(open(os.path.join(out, f"units_{E['id']}.json"))); z = np.load(os.path.join(out, f"units_{E['id']}.npz"))
         checks[E["id"]] = dict(units=info["info"]["units"], eligible=info["info"]["eligible"], exam=sum(r["split"] == "EXAM" for r in info["units"]), dev=sum(r["split"] == "DEV" for r in info["units"]),
-                               genes_scored=int(len(z["genes"])), sep="sep_gw" in z.files, example_prompt_perturbation=C.pert_text(info["units"][0]["spec"], {k.upper(): v for k, v in json.load(open(os.path.join(RAW, "kg_sentences.json"))).items()})[:120])
+                               genes_scored=int(len(z["genes"])), sep="sep_gw" in z.files, dtype=str(z["dA"].dtype), example_prompt_perturbation=C.pert_text(info["units"][0]["spec"], {k.upper(): v for k, v in json.load(open(os.path.join(RAW, "kg_sentences.json"))).items()})[:120])
         left = [p for p in os.listdir(os.path.join(W, "work")) if p.endswith((".h5ad", ".gctx", ".zip", ".h5", ".tsv")) or p == "shards" and os.listdir(os.path.join(W, "work", "shards"))]
         checks[E["id"]]["inputs_deleted_after_use"] = not left
+    if B["settings"].get("export_cap"):
+        return export_checks(B, ents, truths, checks, out)
     rng = np.random.default_rng(3)
     for name in ("ORACLE", "RANDOM"):
         o2 = os.path.join(W, "out_" + name); shutil.copytree(out, o2)
@@ -270,6 +274,29 @@ def main():
     checks["pipeline_ok"] = bool(ok_or and ok_rnd and len(ms_pass) >= len(ents) - 2)
     os.makedirs(os.path.join(ROOT, "outputs", "cellgemma"), exist_ok=True); json.dump(checks, open(os.path.join(ROOT, "outputs", "cellgemma", "cg10_trial.json" if BUNDLE == "bundle10.json" else "cg10q_trial.json"), "w"), indent=1)
     print(json.dumps(checks["summary"], indent=1), "\npipeline_ok", checks["pipeline_ok"]); shutil.rmtree(W)
+
+
+def export_checks(B, ents, truths, checks, out):
+    """data-only export: pack, rejoin the parts as Claude will, and check that the two runs of a unit agree more than runs of different units,
+    and that the saved change follows the made-up truth."""
+    import hashlib
+    import io
+    import tarfile
+    C.pack_step(B, out); pdir = os.path.join(out, "parts"); man = json.load(open(os.path.join(pdir, "cellbrain_data10_manifest.json")))
+    data = b"".join(open(os.path.join(pdir, p["name"]), "rb").read() for p in man["parts"]); ok_sha = hashlib.sha256(data).hexdigest() == man["tar_sha256"]
+    t = tarfile.open(fileobj=io.BytesIO(data)); res = {}
+    for E in ents:
+        z = np.load(io.BytesIO(t.extractfile(f"units_{E['id']}.npz").read())); U = json.loads(t.extractfile(f"units_{E['id']}.json").read()); truth, tg = truths[E["id"]]; ti = {g.upper(): i for i, g in enumerate(tg)}
+        sg = [str(g) for g in z["genes"]]; col = np.array([ti.get(g, -1) for g in sg]); A, Bv = z["dA"].astype(float), z["dB"].astype(float); own, other, tr = [], [], []
+        for k, r in enumerate(U["units"]):
+            own.append(C.pr(A[k], Bv[k])); other.append(C.pr(A[k], Bv[(k + 1) % len(U["units"])]))
+            eff = truth.get(r["id"])
+            if eff is not None:
+                tr.append(C.pr(A[k][col >= 0], eff[col[col >= 0]]))
+        res[E["id"]] = dict(units=len(U["units"]), dtype=str(z["dA"].dtype), r_own_runs=round(float(np.nanmedian(own)), 3), r_other_unit=round(float(np.nanmedian(other)), 3), r_truth=round(float(np.nanmedian(tr)), 3) if tr else None, sep="sep_gw" in z.files)
+    ok = ok_sha and all(v["r_own_runs"] > v["r_other_unit"] + 0.1 and v["dtype"] == "float16" for v in res.values())
+    out_j = dict(entries=checks, export=res, parts=len(man["parts"]), tar_mb=round(man["tar_bytes"] / 1e6, 2), rejoined_sha_ok=ok_sha, pipeline_ok=bool(ok))
+    json.dump(out_j, open(os.path.join(ROOT, "outputs", "cellgemma", "cgx_trial.json"), "w"), indent=1); print(json.dumps(res, indent=1), "\nparts", len(man["parts"]), "sha ok", ok_sha, "\npipeline_ok", ok); shutil.rmtree(W)
 
 
 if __name__ == "__main__":

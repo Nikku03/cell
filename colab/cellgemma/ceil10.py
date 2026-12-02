@@ -38,6 +38,11 @@ test targets are used). Falling short of a repeat is a firm no; matching it may 
 QUICK VERSION (asked by the user: "is there easier and faster way" ... "do it"): bundleq.json -- 6 small datasets (K562 two separate
 screens from their summary tables, Norman, sci-Plex, Parse, TISCH2, Dong), 20 EXAM units each, no DEV, no second asking; claims CG10Q-*.
 
+DATA-ONLY EXPORT (user: "don't run the cellgemma, we just need data of other 10 cell types that i can give to you and we can run it with
+brain and memory bank"; chose all 10 CellGemma datasets): bundlex.json -- the same 13 loaders, no CellGemma; per dataset up to export_cap
+units drawn at random with both runs' measured change over the cellbrain's 8,248 response genes (float16), then `pack` cuts them into 8 MB
+parts for the Drive connector. Colab CPU runtime is enough.
+
 Run (Colab GPU >= 24 GB):  python ceil10.py STEP --bundle bundle10.json --work /content/cg_work --out OUTDIR [--entries A,B,...]
   STEP = data | predict | score | all
 """
@@ -653,7 +658,9 @@ def lognorm(c, depth):
 
 def build_units(E, B, work, out):
     st = B["settings"]; rng = np.random.default_rng(st["seed"] + sum(map(ord, E["id"])))
-    dset = {g.upper() for g in json.load(open(model_file(B, f"decoders/{E['decoder']}/mean_delta_global.json", work)))}; kg = {k.upper() for k in json.load(open(model_file(B, "kg_sentences.json", work)))}
+    export = bool(st.get("export_cap"))                                      # data-only export for the cellbrain (no CellGemma): the brain's genes, many units
+    dset = {g.upper() for g in B["export_genes"]} if export else {g.upper() for g in json.load(open(model_file(B, f"decoders/{E['decoder']}/mean_delta_global.json", work)))}
+    kg = set() if export else {k.upper() for k in json.load(open(model_file(B, "kg_sentences.json", work)))}
     A = ADAPTERS[E["adapter"]](E, B, work); A.open(dset); agg = Agg(len(A.sg)); t0 = time.time(); log(f"{E['id']}: {len(A.sg):,} decoder genes measured; runs: {A.runs}")
     for chunk in A.stream():
         agg.add(*chunk)
@@ -667,6 +674,8 @@ def build_units(E, B, work, out):
     cts = {c for c, h in ctl if (c, 1 - h) in ctl}; mc = E.get("min_cells_per_half", st["min_cells_per_half"]); mctl = E.get("min_control_per_half", 1)
     cts = {c for c in cts if min(ctl[(c, 0)][1], ctl[(c, 1)][1]) >= mctl}
     def readable(p):
+        if export:
+            return True
         s = A.spec(p); return bool(s.get("genes")) and all(g.upper() in kg for g in s["genes"]) if s["kind"] in ("knockdown", "activation", "cytokine") else True
     units = {(c, p) for (c, p, h) in R if p != ""}; elig = []
     for c, p in sorted(units):
@@ -685,14 +694,44 @@ def build_units(E, B, work, out):
         keep = np.array([g not in set(A.targets(p)) for g in A.sg]); full = delta(c, p)
         rows.append(dict(ctx=c, pert=p, split=A.split(p, c), spec=A.spec(p), cells=[R[(c, p, 0)][1], R[(c, p, 1)][1]], strength=float(np.linalg.norm(full[keep]))))
     log(f"  {len(units):,} units, {len(elig):,} eligible ({sum(r['split'] == 'EXAM' for r in rows):,} EXAM)")
-    sel = select(rows, st, rng)
+    sel = export_pick(rows, E.get("export_cap", st.get("export_cap")), st, rng) if export else select(rows, st, rng)
     if not sel:
         log(f"  {E['id']}: no eligible units: nothing saved"); return
-    dA = np.stack([delta(r["ctx"], r["pert"], 0) for r in sel]).astype(np.float32); dB = np.stack([delta(r["ctx"], r["pert"], 1) for r in sel]).astype(np.float32)
+    ft = np.float16 if export else np.float32
+    dA = np.stack([delta(r["ctx"], r["pert"], 0) for r in sel]).astype(ft); dB = np.stack([delta(r["ctx"], r["pert"], 1) for r in sel]).astype(ft)
     for r in sel:
         r["targets"] = A.targets(r["pert"])
     sc = sorted({r["ctx"] for r in sel}); src = np.stack([ctl_level(c) for c in sc]).astype(np.float32)
     save_units(E, out, sel, dA, dB, A.sg, sc, src, dict(runs=A.runs, units=len(units), eligible=len(elig), contexts=len(cts)))
+
+
+def export_pick(rows, cap, st, rng):
+    """data-only export: up to `cap` eligible units drawn at random (seeded; DEV and EXAM as they fall), each with its strength bin (quintile)."""
+    if not rows:
+        return []
+    k = sorted(rng.choice(len(rows), min(int(cap), len(rows)), replace=False).tolist()); sel = [dict(rows[i]) for i in k]
+    s = np.array([r["strength"] for r in sel]); edges = np.quantile(s, np.linspace(0, 1, st["bins"] + 1))
+    for r in sel:
+        r["bin"] = int(min(st["bins"], 1 + np.searchsorted(edges[1:-1], r["strength"], side="right")))
+    return sel
+
+
+def pack_step(B, out):
+    """data-only export: all units files of the run in one .tar, cut into parts small enough for the Drive connector (8 MB), with a manifest."""
+    import tarfile
+    files = sorted(f for f in os.listdir(out) if f.startswith("units_") and f.endswith((".npz", ".json")))
+    tp = os.path.join(out, "cellbrain_data10.tar")
+    with tarfile.open(tp, "w") as t:
+        for f in files:
+            t.add(os.path.join(out, f), arcname=f)
+    data = open(tp, "rb").read(); pd_ = os.path.join(out, "parts"); os.makedirs(pd_, exist_ok=True); size = 8_000_000; parts = []
+    for old in os.listdir(pd_):
+        os.remove(os.path.join(pd_, old))
+    for k in range(0, len(data), size):
+        name = f"cellbrain_data10.part{k // size:02d}"; open(os.path.join(pd_, name), "wb").write(data[k:k + size]); parts.append(dict(name=name, bytes=len(data[k:k + size]), sha256=hashlib.sha256(data[k:k + size]).hexdigest()))
+    man = dict(what="cellbrain data export (ceil10.py export)", code=code_sha(), files=files, tar_bytes=len(data), tar_sha256=hashlib.sha256(data).hexdigest(), parts=parts)
+    json.dump(man, open(os.path.join(pd_, "cellbrain_data10_manifest.json"), "w"), indent=1); os.remove(tp)
+    log(f"packed {len(files)} files into {len(parts)} parts of at most 8 MB ({len(data) / 1e6:.1f} MB) in {pd_}")
 
 
 def select(rows, st, rng):
@@ -747,9 +786,9 @@ def k562_separate(E, B, work, out):
         ctl = pb(sym == "NON-TARGETING"); M = np.full((len(U["units"]), len(sg)), np.nan)
         for k, r in enumerate(U["units"]):
             m = sym == r["pert"]
-            if r["split"] == "EXAM" and m.any():
+            if (r["split"] == "EXAM" or B["settings"].get("export_cap")) and m.any():
                 M[k] = pb(m) - ctl
-        D[f"sep_{tag}"] = M.astype(np.float32); h.close(); os.remove(path)
+        D[f"sep_{tag}"] = M.astype(np.float16 if B["settings"].get("export_cap") else np.float32); h.close(); os.remove(path)
     np.savez_compressed(os.path.join(out, f"units_{E['id']}.npz"), **z, **D); log("  K562 separate experiments added")
 
 
@@ -978,7 +1017,7 @@ def data_step(B, entries, work, out):
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("step", choices=["data", "predict", "score", "all"]); a.add_argument("--bundle", default=os.path.join(HERE, "bundle10.json")); a.add_argument("--work", default="/content/cg_work")
+    a = argparse.ArgumentParser(); a.add_argument("step", choices=["data", "predict", "score", "all", "pack"]); a.add_argument("--bundle", default=os.path.join(HERE, "bundle10.json")); a.add_argument("--work", default="/content/cg_work")
     a.add_argument("--out", default="/content/cg_out"); a.add_argument("--entries", default=""); x = a.parse_args(); B = json.load(open(x.bundle)); global BUNDLE; BUNDLE = os.path.abspath(x.bundle)
     want = [e.strip().upper() for e in x.entries.split(",") if e.strip()]; entries = [E for E in B["entries"] if not want or E["id"] in want]
     os.makedirs(x.out, exist_ok=True); os.makedirs(x.work, exist_ok=True); log("code", code_sha(), "entries", [E["id"] for E in entries])
@@ -988,6 +1027,8 @@ def main():
         predict_step(B, entries, x.work, x.out)
     if x.step in ("score", "all"):
         score_step(B, entries, x.work, x.out)
+    if x.step == "pack":
+        pack_step(B, x.out)
 
 
 if __name__ == "__main__":

@@ -209,7 +209,8 @@ def bundle():
 
 
 VER = {"full": dict(bundle="bundle10.json", nb="cellgemma_ceiling10.ipynb", prefix="CG10", out="cellbrain_cellgemma10"),
-       "quick": dict(bundle="bundleq.json", nb="cellgemma_quick.ipynb", prefix="CG10Q", out="cellbrain_cellgemma_quick")}
+       "quick": dict(bundle="bundleq.json", nb="cellgemma_quick.ipynb", prefix="CG10Q", out="cellbrain_cellgemma_quick"),
+       "export": dict(bundle="bundlex.json", nb="cellbrain_data10.ipynb", prefix="CGX", out="cellbrain_data10")}
 QUICK_RUNS = {"K562_SEP": "two completely separate experiments (the essential-gene screen vs the genome-wide screen; separate transductions and controls), from their published summary tables",
               "NORMAN": "10x GEM groups even vs odd", "SCIPLEX": "the paper's two replicates (separate wells and culture plates)",
               "PARSE": "donors 1, 3, 5, ... vs donors 2, 4, 6, ... (separate people), each against its own PBS cells",
@@ -218,6 +219,56 @@ QUICK_RUNS = {"K562_SEP": "two completely separate experiments (the essential-ge
 
 def code_sha(ver="full"):
     h = hashlib.sha256(open(os.path.join(CG, "ceil10.py"), "rb").read()); h.update(open(os.path.join(CG, VER[ver]["bundle"]), "rb").read()); return h.hexdigest()[:16]
+
+
+def export():
+    """data-only export for the cellbrain (user: "don't run the cellgemma, we just need data of other 10 cell types that i can give to you and we can
+    run it with brain and memory bank"; chose all 10 CellGemma datasets): the 13 tested loaders, no CellGemma, up to 150 units per dataset,
+    both runs' change over the cellbrain's 8,248 response genes (layer CELLRESP2_K562, as symbols)."""
+    import cellbrain_bank as cbb
+    B = json.load(open(os.path.join(CG, "bundle10.json"))); z = np.load(cbb.layer("CELLRESP2_K562")[1]); e2s = cbb.hgnc()["e2s"]; al = B["alias"]
+    genes = []
+    for e in z["measured"].astype(str):
+        s_ = str(e2s.get(e, "")).upper()
+        if s_:
+            genes.append(al.get(s_, s_))
+    B.update(what="cellbrain data export: the 13 CellGemma-dataset loaders without CellGemma; both runs' measured change per unit over the cellbrain's response genes (colab/cellgemma/ceil10.py)",
+             claim_prefix="CGX", claims={}, export_genes=sorted(set(genes)), export_genes_ensembl=z["measured"].astype(str).tolist())
+    B["settings"] = dict(seed=SEED, bins=5, export_cap=150, min_cells_per_half=15)
+    json.dump(B, open(os.path.join(CG, "bundlex.json"), "w"), sort_keys=True, separators=(",", ":")); print("export bundle written:", len(set(genes)), "of", len(z["measured"]), "response genes have a symbol; code sha", code_sha("export"))
+
+
+def notebook_export(commit):
+    V = VER["export"]; B = json.load(open(os.path.join(CG, V["bundle"]))); code = code_sha("export"); ids = ",".join(E["id"] for E in B["entries"])
+    md = lambda t: dict(cell_type="markdown", metadata={}, source=t)
+    py = lambda t: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=t)
+    cells = [
+        md("# Data for the cellbrain: 10 perturbation datasets, two runs each (no GPU needed)\n\n"
+           "This notebook downloads the published, quality-filtered tables of the 10 datasets CellGemma was trained on (13 entries: gene switch-offs in K562, HepG2, Jurkat, RPE1 "
+           "and H1 stem cells; gene switch-ons; drugs in A549, MCF7, ~50 cancer lines and 6 L1000 lines; cytokines on blood cell types; cancer patients before / after treatment; interferons). "
+           "For up to 150 perturbations per dataset it keeps the **two separate measured runs** of the change each perturbation causes, over the 8,248 genes the cellbrain predicts, and saves "
+           "them to your Google Drive in small pieces (8 MB each, so Claude can read them).\n\n"
+           "**You need** a normal Colab runtime (CPU is fine; *High-RAM* helps) and about 60 GB of free disk. It downloads about 170 GB in pieces (each file deleted after use): "
+           "expect a few hours. Everything is saved to Drive as it goes: if Colab stops, run the notebook again and it continues where it left off. Keep the browser tab open."),
+        py(f'# Settings\nCOMMIT = "{commit}"\nEXPECTED_CODE = "{code}"\nENTRIES = "{ids}"   # remove names to skip datasets\n'
+           f'OUT = "/content/drive/MyDrive/{V["out"]}"   # the data pieces are kept here\n\n'
+           'import shutil\nprint("free disk: %.0f GB" % (shutil.disk_usage("/content").free / 1e9))\n'
+           'from google.colab import drive\ndrive.mount("/content/drive")\nimport os; os.makedirs(OUT, exist_ok=True); print("saving to", OUT)'),
+        py('# Libraries (a minute)\n!pip -q install -U h5py scipy pyarrow\nprint("ok")'),
+        py('# Download the code and its fixed settings from GitHub, and check they are the recorded version\nimport hashlib, urllib.request\n'
+           'BASE = f"https://raw.githubusercontent.com/Nikku03/cell/{COMMIT}/colab/cellgemma/"\nos.makedirs("/content/cg", exist_ok=True)\n'
+           f'for f in ["ceil10.py", "{V["bundle"]}"]:\n    urllib.request.urlretrieve(BASE + f, f"/content/cg/{{f}}")\n'
+           f'h = hashlib.sha256(open("/content/cg/ceil10.py", "rb").read()); h.update(open("/content/cg/{V["bundle"]}", "rb").read())\n'
+           'assert h.hexdigest()[:16] == EXPECTED_CODE, "the downloaded code is not the recorded version"\nprint("code ok:", EXPECTED_CODE)'),
+        py('# Step 1: the data (each dataset: download, split into the two runs, keep up to 150 perturbations; a few hours in all)\n'
+           f'!cd /content/cg && python ceil10.py data --bundle {V["bundle"]} --entries $ENTRIES --work /content/cg_work --out "$OUT"'),
+        py('# Step 2: cut into 8 MB pieces for Claude (a minute)\n'
+           f'!cd /content/cg && python ceil10.py pack --bundle {V["bundle"]} --work /content/cg_work --out "$OUT"\n'
+           'import json\nm = json.load(open(f"{OUT}/parts/cellbrain_data10_manifest.json"))\n'
+           'print(len(m["files"]), "files in", len(m["parts"]), "pieces,", round(m["tar_bytes"] / 1e6, 1), "MB -- tell Claude it is ready")'),
+    ]
+    nb = dict(cells=cells, metadata=dict(colab=dict(provenance=[]), kernelspec=dict(name="python3", display_name="Python 3"), language_info=dict(name="python")), nbformat=4, nbformat_minor=0)
+    path = os.path.join(ROOT, "colab", V["nb"]); json.dump(nb, open(path, "w"), indent=1); print("notebook", os.path.relpath(path, ROOT), "written for commit", commit, "code", code)
 
 
 def quick():
@@ -317,5 +368,5 @@ def declare_quick(commit):
 
 
 if __name__ == "__main__":
-    {"bundle": lambda: bundle(), "quick": lambda: quick(), "notebook": lambda: notebook(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "full"), "declare": lambda: declare(sys.argv[2]),
+    {"bundle": lambda: bundle(), "quick": lambda: quick(), "export": lambda: export(), "notebook_export": lambda: notebook_export(sys.argv[2]), "notebook": lambda: notebook(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "full"), "declare": lambda: declare(sys.argv[2]),
      "declare_quick": lambda: declare_quick(sys.argv[2])}[sys.argv[1]]()
