@@ -1,5 +1,5 @@
 {
- "code": "a3f00c2482b923f7",
+ "code": "fad0fa11fdcdf03f",
  "at": "2026-12-03T05:39:31Z",
  "brain_genes": 3740,
  "brain_seconds": 3,
@@ -629,5 +629,7 @@
    }
   }
  },
- "seconds": 2999
+ "seconds": 2999,
+ "code_at_fit": "a3f00c2482b923f7",
+ "restamp": "AI2-FIX-1: test-row tokens unseen in training dropped (trial had crashed before any score); fitting path unchanged; locked weights kept (sha checked)"
 }

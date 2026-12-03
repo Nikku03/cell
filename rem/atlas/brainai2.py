@@ -218,7 +218,8 @@ def gw_exam(D):
     W = np.load(cbb.layer("GENEWHOLE_K562")[1]); ch = dict(zip(W["gene"].astype(str), W["chrom"].astype(str))); out = []
     for e, j in D.tab["GW"][1].items():
         if ch.get(e) in ai.EXAMCH:
-            out.append(dict(E="GW", ctx="K562", id=e, tg=[e], tok=frozenset({f"gene:{e}"} | D.GT.get(e, set())), ytab=("GW", j), split="exam", kgw=None, _i=-1))
+            tok = frozenset(t for t in ({f"gene:{e}"} | D.GT.get(e, set())) if t in D.ti)     # links never seen in training can match no training row
+            out.append(dict(E="GW", ctx="K562", id=e, tg=[e], tok=tok, ytab=("GW", j), split="exam", kgw=None, _i=-1))
     return out
 
 
