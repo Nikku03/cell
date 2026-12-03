@@ -4,6 +4,7 @@ The test itself runs in Colab on an L4 GPU (colab/markov/mc1.py; see its docstri
   notebook <commit>   write colab/cellbrain_markov.ipynb pinned to that commit and to the code sha of mc1.py + bundle
   declare             write the 9 MC1 claims to the ledger (code sha, commit) before the notebook runs
   record <json>       check the results' code sha against the declarations, write results to the ledger and outputs/markov/
+  notebook2 / declare2 / record2   the same for MC2 (colab/markov/mc2.py, colab/cellbrain_markov2.ipynb)
 Run: python3 -I rem/atlas/markov1.py notebook <commit> | declare | record <path>
 """
 from __future__ import annotations
@@ -113,6 +114,92 @@ def record(path):
         x = res["claims"][cid]; print(f"{cid:18s} {x['verdict']:16s} {x['median']:.3f} vs {x['median_comparison']:.3f} (diff {x['median_difference']:+.4f}, n {x['n']}, q {x['bh_q']:.3g})")
 
 
+# ---------------------------------------------------------------- MC2: the whole cell as coupled Markov chains (colab/markov/mc2.py)
+MC2 = R("colab", "markov", "mc2.py"); NB2 = R("colab", "cellbrain_markov2.ipynb")
+
+
+def mc2_code():
+    h = hashlib.sha256()
+    for f in ("mc2.py", "mc1.py", "mc_bundle.npz"):
+        h.update(open(R("colab", "markov", f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+def notebook2(commit):
+    code = mc2_code()
+    for f in ("mc2.py", "mc1.py"):
+        if git("show", f"{commit}:colab/markov/{f}") != open(R("colab", "markov", f)).read().rstrip("\n"):
+            raise SystemExit(f"{f} at that commit differs from the working copy")
+    raw = f"https://raw.githubusercontent.com/{REPO}/{commit}/colab/markov"
+    cells = [
+        cell("markdown", "# The whole cell as coupled Markov chains (MC2)\n\n"
+             "Every gene has its own chain (on / off); each step every gene is re-drawn from the current state of the genes that control it, so each "
+             "step starts from where the whole cell got to. A cell starts from its own normal state (its RNA levels); a switched-off gene is held off "
+             "and the cell runs until it settles. The rules are learnt from the practice half; three extra models never see HepG2, Jurkat or RPE1. "
+             "The claims were written down before this notebook was made (ledger: MC2-*).\n\n"
+             "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then Runtime -> **Run all**. It downloads about 1.4 GB (Nadig et al. 2025, "
+             "figshare 29498366, CC BY 4.0) and CollecTRI (OmniPath, academic licence), trains MC1 (for the comparison), the main MC2 model and three "
+             "new-cell models, and tests them once: about 20-60 minutes. The results (a small JSON file) go to your Google Drive in `cellbrain_markov/`. "
+             "When it says **tell Claude it is ready**, tell Claude."),
+        cell("code", "import torch\nprint('torch', torch.__version__)\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        cell("code", f"COMMIT = '{commit}'\nCODE = '{code}'\n!mkdir -p /content/mc2\n"
+             + "".join(f"!curl -fsSL -o /content/mc2/{f} {raw}/{f}\n" for f in ("mc2.py", "mc1.py", "mc_bundle.npz"))
+             + "import hashlib\nh = hashlib.sha256()\nfor f in ('mc2.py', 'mc1.py', 'mc_bundle.npz'):\n    h.update(open('/content/mc2/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches the declaration')"),
+        cell("code", "from google.colab import drive\ndrive.mount('/content/drive')"),
+        cell("code", "!python3 /content/mc2/mc2.py run --work /content/work --out /content/drive/MyDrive/cellbrain_markov/mc2_results.json"),
+        cell("code", "import json\nr = json.load(open('/content/drive/MyDrive/cellbrain_markov/mc2_results.json'))\nprint('code', r['code'], 'device', r['device'], 'seconds', r['seconds'])\n"
+             "for c, x in r['claims'].items():\n    print(f\"{c:20s} {x['verdict']:16s} {x['median']:.3f} vs {x['median_comparison']:.3f}  q {x['bh_q']:.3g}\")\n"
+             "print('\\nsaved to Google Drive: cellbrain_markov/mc2_results.json -- tell Claude it is ready')")]
+    nb = dict(cells=cells, metadata=dict(accelerator="GPU", colab=dict(gpuType="L4", provenance=[]), kernelspec=dict(display_name="Python 3", name="python3"), language_info=dict(name="python")),
+              nbformat=4, nbformat_minor=0)
+    json.dump(nb, open(NB2, "w"), indent=1); print("wrote", NB2, "commit", commit, "code", code)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/{BRANCH}/colab/cellbrain_markov2.ipynb")
+
+
+TEXT2 = {"ADD": "{T}: THE WHOLE-CELL MARKOV CHAINS (MC2) ADD TO THE BRAIN'S HAND-BUILT LEARNER -- r(base + MC2, measured) minus r(base, measured): gain rule (one-sided sign test p < 0.05 AND median gain >= +0.01).",
+         "VSMC1": "{T}: THE WHOLE-CELL MARKOV CHAINS (MC2) BEAT THE SINGLE-WALKER CHAIN (MC1, retrained in the same run) -- r(MC2) minus r(MC1), both against the measured change minus usual: gain rule.",
+         "NEW": "{C} (never seen by its model): STARTED FROM THIS CELL'S OWN STATE, THE MODEL PREDICTS ITS SWITCH-OFFS BETTER THAN STARTED FROM A WRONG CELL'S STATE (HepG2 <- Jurkat, Jurkat <- RPE1, RPE1 <- HepG2) -- r(right start, measured) minus r(wrong start, measured): gain rule."}
+CTL2 = "VOID unless the model with the right switch-off beats itself given another switch-off of the same set (one-sided sign test p < 0.05); BH over the 13 MC2 claims; counts if PASS and q < 0.10."
+LOOK2 = {"K562GW": "second look (MC1) at the K562 genome-wide fresh switch-offs", **{s: "fifth look (CL11, AI1, AI2, MC1)" for s in CELLS}}
+
+
+def ids2():
+    return [(f"MC2-ADD-{T}", "ADD", T) for T in SETS] + [(f"MC2-VSMC1-{T}", "VSMC1", T) for T in SETS] + [(f"MC2-NEW-{C}", "NEW", T) for T, C in CELLS.items() if C != "K562"]
+
+
+def declare2():
+    code = mc2_code(); commit = git("rev-parse", "HEAD"); have = {json.loads(x)["id"] for x in open(LEDGER) if '"op": "declare"' in x}; new = []
+    dv = os.path.join(OUT, "mc2_dev.json")
+    if os.path.exists(dv) and json.load(open(dv))["code"] != code:
+        raise SystemExit("the DEV practice check ran on other code")
+    with open(LEDGER, "a") as f:
+        for cid, kind, T in ids2():
+            if cid not in have:
+                f.write(json.dumps(dict(op="declare", id=cid, at=now(), code_sha=code, commit=commit, claim=TEXT2[kind].format(T=T, C=CELLS.get(T, "")), controls=CTL2, caveat=LOOK2[T],
+                                        runs_on="Colab L4 GPU (colab/cellbrain_markov2.ipynb); data downloaded there from figshare 29498366 and OmniPath"), sort_keys=True) + "\n"); new.append(cid)
+    print(len(new), "declared at", commit, "code", code)
+
+
+def record2(path):
+    res = json.load(open(path)); dec = {}
+    for x in open(LEDGER):
+        j = json.loads(x)
+        if j["op"] == "declare" and j["id"].startswith("MC2-"):
+            dec[j["id"]] = j
+    if any(v["code_sha"] != res["code"] for v in dec.values()):
+        raise SystemExit("the results come from other code than the declared one")
+    if any(json.loads(x)["op"] == "result" and json.loads(x)["id"].startswith("MC2-") for x in open(LEDGER)):
+        raise SystemExit("already recorded")
+    os.makedirs(OUT, exist_ok=True); json.dump(res, open(os.path.join(OUT, "mc2_results.json"), "w"), indent=1); t = now()
+    with open(LEDGER, "a") as f:
+        for cid in sorted(dec):
+            f.write(json.dumps(dict(op="result", id=cid, at=t, code_sha=res["code"], device=res.get("device"), **res["claims"][cid]), sort_keys=True, default=float) + "\n")
+    for cid in sorted(dec):
+        x = res["claims"][cid]; print(f"{cid:20s} {x['verdict']:16s} {x['median']:.3f} vs {x['median_comparison']:.3f} (diff {x['median_difference']:+.4f}, n {x['n']}, q {x['bh_q']:.3g})")
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    {"notebook": lambda: notebook(a[1]), "declare": declare, "record": lambda: record(a[1])}[a[0]]()
+    {"notebook": lambda: notebook(a[1]), "declare": declare, "record": lambda: record(a[1]),
+     "notebook2": lambda: notebook2(a[1]), "declare2": declare2, "record2": lambda: record2(a[1])}[a[0]]()
