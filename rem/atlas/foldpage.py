@@ -586,7 +586,21 @@ def build(out, g22dir=None):
                                  dict(label="+ neurons of the brain's kind", v=d["r_N"]), dict(label="+ ordinary neurons", v=d["r_A"], alt=True), dict(label="The brain alone", v=d["r_brain"], alt=True)]
             charts14.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
                                  note=f"Median r over {d['n']} switch-offs. Learnt neurons beat the AI as it is: {v2(f'AI2-T-{E}')}; the brain's kind of neurons: {v2(f'AI2-N-{E}')}."))
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, charts13=charts13, charts14=charts14, wsteps=wsteps,
+    charts15 = []; M1 = R("outputs", "markov", "mc1_results.json")
+    if os.path.exists(M1):
+        T3 = json.load(open(M1)); D3_ = T3["description"]; K3 = T3["claims"]
+        def v3(c):
+            x = K3.get(c, {}); return x.get("verdict", "").split(" (")[0].lower() or "not run"
+        for E, title, cell in (("K562GW", "K562 genome-wide (never tested before)", None), ("K562ESS", "K562 screen", "K562"), ("HEPG2ESS", "Liver cells (HepG2)", "HepG2"),
+                               ("JURKATESS", "T cells (Jurkat)", "Jurkat"), ("RPE1ESS", "Retina cells (RPE1)", "RPE1")):
+            d = D3_[E]; items = [dict(label="Hand-built learner", v=d["r_base"], alt=True), dict(label="Learner + Markov chain", v=d["r_add"]),
+                                 dict(label="Markov chain alone", v=d["r_chain"]), dict(label="Chain on a scrambled network", v=d["r_chain_scrambled"], alt=True),
+                                 dict(label="Textbook links only", v=d["r_chain_knowledge_only"], alt=True)]
+            note = f"Median r over {d['n']} switch-offs. Chain adds to the learner: {v3(f'MC1-ADD-{E}')}."
+            if cell:
+                note += f" Right vs wrong cell type: {v3(f'MC1-CELL-{cell}')}."
+            charts15.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items], note=note))
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, charts13=charts13, charts14=charts14, charts15=charts15, wsteps=wsteps,
                 ten_intro=("Ten more datasets, the ones Google's CellGemma learnt from: genes switched off in four more cell types, genes switched on, drugs on many cancer lines, cytokines on blood "
                            "cells, patients before and after treatment. For each perturbation the experiment was measured twice, so we know how well a repeat agrees (r, 1 = the same). "
                            "Our brain and memory bank only know K562, so for every other cell type this asks: does knowing K562 help?"),
@@ -603,6 +617,13 @@ def build(out, g22dir=None):
                           "the drug and cytokine sets and the cell-line atlas. For each perturbation it sees what the perturbed gene or drug is linked to, how K562 responded, "
                           "how the other cell types responded, and gene by gene what the cell is like. It learnt only from the practice half and was then locked. "
                           "Three extra copies never saw HepG2, Jurkat or RPE1, to ask whether it can predict a cell type it has never met."),
+                mc_intro=("Instead of heavy physics, a Markov chain: when a gene is switched off, a signal walks from it along known biology -- control proteins and the "
+                          "genes they switch, protein partners, protein complexes, pathways -- one random step at a time. Genes that are off in the cell cannot pass it on. "
+                          "Where the walk reaches a gene whose switch-off was measured, that measured response counts. How likely each step is was learnt from the practice "
+                          "half; the test ran once in Colab on a GPU, on switch-offs the chain never saw."),
+                mc_note=("Result: one claim of nine passed. The chain finds real biology: walking through the real links tracks the measured response, while the same "
+                         "walk on a scrambled network finds nothing. But it mostly repeats what the brain already gets from related switch-offs: it adds 0.01 in K562 "
+                         "(passed) and less elsewhere. Textbook links alone predict nothing measurable, and which genes are on in a cell did not change the result."),
                 ai2_intro=("Then the brain's own neurons went into the AI, two ways. First, the brain's learnt neurons as they are (frozen): for each switched-off gene the AI sees "
                            "how the brain's 48 neurons fire and what the brain forecasts. Second, the AI got 16 neurons of the brain's kind (He et al. 2024) that learn inside it; "
                            "as a control, the same AI got 16 ordinary neurons instead. Tested on switch-offs none of them learnt from."),

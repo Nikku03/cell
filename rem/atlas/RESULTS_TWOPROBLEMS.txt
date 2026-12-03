@@ -7633,3 +7633,32 @@ AI2: THE BRAIN'S NEURONS INSIDE THE AI MODEL  (brainai2.py; 2026-12-03; 10 claim
   SIZE (asked by the user: "has it shrunk in size for same performance?"): no -- nothing was taken away. Learnt weights: AI1 268,629;
     with the brain's kind of neurons 274,461 (+2%); with ordinary units 274,349; with the brain's learnt neurons 283,287 (+5%; plus
     the frozen brain block). The paper's size claim (one complex neuron for about four simple ones) was not tested here.
+
+MC1: THE CELL AS A MARKOV CHAIN  (colab/markov/mc1.py, markovbank.py, markov1.py; 2026-12-03; 9 claims declared before the run;
+  run by the user in Colab on an L4 GPU, 249 s, code f0e524bf15c82530; results pulled from the user's Drive)
+  Asked by the user: "what if instead of heavy compute and doing physics every time, we just ran markov chain?" ... "build the markov
+    chain and for test we can use l4 gpu from colab".
+  THE CHAIN: states (gene, sign); switching gene e off puts a walker on (e, -); each step it moves along one known link -- CollecTRI
+    TF -> target (activating / repressing (flips the sign) / unknown; 45,684 links), HPA protein partners (42,916), Complex Portal
+    complexes (8,923 memberships), Reactome pathways of 2-100 genes (54,043) -- with probability 1 / (links of that kind) x a learnt
+    weight per link and per link type; continues with probability gamma; 6 steps; 15,827 genes. Genes that are off in the cell (low RNA
+    rank) cannot pass it on (learnt gate). Where it reaches a switch-off measured in the same screen's training half, that measured
+    response (minus usual) is added, weighted by the visits. Expected values computed exactly (no sampling).
+  DESIGN HISTORY (DEV only): the knowledge-only chain gave r ~0 on DEV validation (as did the plain CollecTRI targets of 143 strongly
+    switched-off TFs: they move only -0.025 log2 vs other genes); measured end points were added before declaring.
+  LEARNT (DEV, 17 epochs): TF activating 1.56, repressing -0.88 (flips), partners 0.75, pathways 0.45, complexes 0.26; gamma 0.84;
+    gate threshold -0.40 (every gene open: the chain chose not to use which genes are on).
+  RESULTS (median r over the measured genes, target left out; fresh = never scored; screens: fourth look):
+                                 usual   base (CL10-   base +    chain    chain,      chain,          verdict ADD / CELL
+                                         style)        chain              scrambled   knowledge only
+    K562 genome-wide (2,550)    0.165   0.157         0.163     0.078    0.023      -0.001          FAIL (+0.000)
+    K562 (808)                  0.164   0.221         0.232     0.186    0.009       0.001          PASS (+0.012, q 4e-23) / FAIL
+    HepG2 (961)                 0.232   0.237         0.239     0.205    0.032       0.002          FAIL (+0.005) / FAIL
+    Jurkat (959)                0.190   0.208         0.208     0.136    0.005       0.000          FAIL (+0.006) / FAIL
+    RPE1 (960)                  0.517   0.517         0.513     0.319   -0.002      -0.002          FAIL (+0.001) / FAIL
+    (chain r is against measured minus usual; right vs wrong cell gates identical everywhere)
+  RESULT: 1 of 9 pass (MC1-ADD-K562ESS). The chain finds real biology -- routing a switch-off through known links to measured
+    neighbours tracks the response (0.08-0.32) where a scrambled network does not (~0.01) -- but it mostly repeats what the
+    related-switch-off source already gives; it adds +0.012 in K562 and less than 0.01 elsewhere. Textbook links alone predict
+    nothing measurable. Which genes are on did not change the routing (the learnt gate opened for all genes).
+  Outputs: outputs/markov/ (mc1_dev.json, mc1_results.json); notebook colab/cellbrain_markov.ipynb.
