@@ -525,7 +525,33 @@ def build(out, g22dir=None):
             if cv:
                 note += f" After learning this cell type: beats the usual response: {cv.split(' (')[0].lower()}."
             charts11.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items], note=note))
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, wsteps=wsteps,
+    ATLAS_NOTE = "Test not run yet."
+    charts12 = []; C11T = R("outputs", "celltype11", "cl11_tests.json"); K11 = {}
+    if os.path.exists(C11T):
+        C11 = json.load(open(C11T)); D11 = C11["description"]; K11 = C11["claims"]
+        def v11(c):
+            x = K11.get(c, {}); return x.get("verdict", "").split(" (")[0].lower() or "not run"
+        for E, title in (("NADIG_K562", "K562, gene switched off"), ("NADIG_HEPG2", "Liver cells (HepG2), gene switched off"),
+                         ("NADIG_JURKAT", "T cells (Jurkat), gene switched off"), ("NADIG_RPE1", "Retina cells (RPE1), gene switched off")):
+            d = D11[E]
+            items = [dict(label="Usual response", v=d["r_usual"], alt=True), dict(label="Brain, learnt this cell type", v=d["r_v0"]),
+                     dict(label="Same + the cell line's atlas", v=d["r_v1"]), dict(label="Same + a wrong cell line's atlas", v=d["r_v1_wrong"], alt=True)]
+            note = (f"Median r over {d['n']} switch-offs never scored before. Atlas helps: {v11(f'CL11-{E}-ATLAS')}; "
+                    f"beats the usual response: {v11(f'CL11-{E}-USUAL')}.")
+            charts12.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items], note=note))
+        names = (("NORMAN", "K562 switch-ON"), ("VCC", "Stem cells (H1)"), ("SCIPLEX", "sci-Plex drugs"), ("L1000", "L1000 drugs"),
+                 ("TAHOE", "Tahoe drugs"), ("EMERALDBAY", "EmeraldBay drugs"), ("PARSE", "Parse cytokines"))
+        items = []
+        for E, lab in names:
+            if E in D11:
+                d = D11[E]; items += [dict(label=f"{lab}: learnt", v=d["r_v0"], alt=True, tip=f"{d['n']} perturbations"),
+                                      dict(label=f"{lab}: + atlas", v=d["r_v1"], tip=f"atlas helps: {v11(f'CL11-{E}-ATLAS')}")]
+        if items:
+            charts12.append(dict(title="The other datasets (third look at the test half)", fmt="num", max=1,
+                                 items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
+                                 note="Pale bar: the brain that learnt the cell type; dark bar: the same with the cell line's atlas. " +
+                                      "; ".join(f"{lab} {v11(f'CL11-{E}-ATLAS')}" for E, lab in names if E in D11) + "."))
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, wsteps=wsteps,
                 ten_intro=("Ten more datasets, the ones Google's CellGemma learnt from: genes switched off in four more cell types, genes switched on, drugs on many cancer lines, cytokines on blood "
                            "cells, patients before and after treatment. For each perturbation the experiment was measured twice, so we know how well a repeat agrees (r, 1 = the same). "
                            "Our brain and memory bank only know K562, so for every other cell type this asks: does knowing K562 help?"),
@@ -534,6 +560,10 @@ def build(out, g22dir=None):
                           "K562 as a minor helper). It now beats the usual response in K562 and EmeraldBay (passed); in HepG2, Jurkat, RPE1 and stem cells it only matches it; for most drug and "
                           "cytokine sets the gain came from knowing the cell line, not the perturbation, so those claims were void. Nothing reaches a repeat of the experiment. The test half was "
                           "seen once before (first test). Bars below 0 are shown as 0."),
+                atlas_intro=("Then we gathered what is known about each cell line: which genes are on (RNA), which promoters are open or marked (DNase, ATAC, histone marks), "
+                             "DNA methylation, chromosome folding (Hi-C), copy number and mutations. The question: if the brain also knows what the cell line is like, "
+                             "does it predict that cell's responses better? Control: the right cell line's atlas has to beat another cell line's atlas."),
+                atlas_note=ATLAS_NOTE,
                 qubit_intro=("A different kind of neuron, built on a question: what if every neuron and every weight were like a qubit, 1 and 0 at once, and only took a value when data reached it? "
                              "Here each one is 'both' with a chance the learning sets, and the incoming gene turns each neuron. Measured many times, the brain gives an answer and a spread: how sure it is. "
                              "It runs on an ordinary computer, as a simulation of the idea."),
