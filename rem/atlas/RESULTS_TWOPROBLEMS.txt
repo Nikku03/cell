@@ -7559,7 +7559,7 @@ CL11: DOES THE CELL-LINE ATLAS HELP THE LEARNT BRAIN?  (celltype11.py; 2026-12-0
 
 AI1: THE BRAIN AS ONE AI MODEL  (brainai.py; 2026-12-03; 14 claims declared before scoring)
   Asked by the user: "we need to make brain a ai model. so, let it learn from it".
-  WHAT IT IS: one neural network (PyTorch, ~1 M weights) for every dataset and cell type. Per perturbation in a cell it sees: the
+  WHAT IT IS: one neural network (PyTorch; 268,629 learnt weights + 0.8 M fixed K562 pattern numbers) for every dataset and cell type. Per perturbation in a cell it sees: the
     perturbation's links (complexes, pathways, drug mechanism, cytokine) as learnt token vectors; its K562 genome-wide response;
     the same switch-off measured in the other screens; how active / essential / open its targets are there; per gene the cell's
     atlas (RNA rank, open promoter, H3K4me3 / H3K27ac / H3K4me1 / H3K27me3, H3K36me3, copy number, CRISPR dependency, compartment,
@@ -7630,3 +7630,6 @@ AI2: THE BRAIN'S NEURONS INSIDE THE AI MODEL  (brainai2.py; 2026-12-03; 10 claim
     brain learnt in) and nothing in the other screens: the AI already holds what the brain's neurons know. The brain's kind of neuron
     is no better than an ordinary unit of the same size (as in the earlier hybrid brain: "every unit type adds the same").
   Outputs: outputs/brainai2/ (fit, trial, tests); weights in _cache/cellbrain/brainai2.
+  SIZE (asked by the user: "has it shrunk in size for same performance?"): no -- nothing was taken away. Learnt weights: AI1 268,629;
+    with the brain's kind of neurons 274,461 (+2%); with ordinary units 274,349; with the brain's learnt neurons 283,287 (+5%; plus
+    the frozen brain block). The paper's size claim (one complex neuron for about four simple ones) was not tested here.
