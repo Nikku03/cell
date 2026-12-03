@@ -11,6 +11,13 @@ of the gene it is on, chosen with the link's transition probability, and keeps o
 Transition probabilities start as 1 / (number of links of that kind) and each link type has a weight beta (its sign says whether the
 walker's sign flips); the walker continues with probability gamma per step (else it stops), for 6 steps. A gene's predicted change =
 the expected signed number of visits, computed exactly (the matrix form of running the chain infinitely often; no sampling noise).
+MEASURED END POINTS: whenever the walker reaches a gene whose switch-off was measured in the same screen's training half, that
+switch-off's measured response (minus the usual response) is added, weighted by the walker's visits at that step (eta_k); a row never
+reaches its own measurement. Prediction = alpha x (knowledge-only visits) + the measured end points.
+DESIGN HISTORY (DEV only, before any claim): the first version had no measured end points; on the DEV validation chromosomes its
+prediction did not track the measured change at all (median r -0.001 to 0.002, same as the scrambled network), and even the plain
+CollecTRI targets of strongly switched-off transcription factors moved only slightly (median -0.025 log2 vs other genes, 71% of 143
+factors in the right direction). The knowledge-only part is kept and reported as r_chain_knowledge_only.
 CELL TYPE: a gene that is off in the cell (low RNA) cannot pass the walker on or change: every gene has an open gate
 sigmoid(a (RNA rank - t)), K562 / HepG2 / Jurkat RNA from DepMap 24Q4, RPE1 from the Human Protein Atlas.
 LEARNT FROM DATA (DEV only): beta, gamma, the gate (a, t) and one weight per link (exp(rho), rho starts at 0 and is pulled back to 0),
@@ -188,7 +195,7 @@ def chain_module(Gr, dev):
 
     class Chain(nn.Module):
         def __init__(self):
-            super().__init__(); self.beta = nn.Parameter(torch.tensor(BETA0)); self.g_logit = nn.Parameter(torch.tensor(1.0)); self.gate_a = nn.Parameter(torch.tensor(8.0)); self.gate_t = nn.Parameter(torch.tensor(0.25))
+            super().__init__(); self.beta = nn.Parameter(torch.tensor(BETA0)); self.eta = nn.Parameter(-torch.ones(K_STEPS)); self.alpha = nn.Parameter(torch.tensor(1.0)); self.g_logit = nn.Parameter(torch.tensor(1.0)); self.gate_a = nn.Parameter(torch.tensor(8.0)); self.gate_t = nn.Parameter(torch.tensor(0.25))
             self.rho = nn.ParameterDict(); self.N = Gr.N
             for t in DIRECT:
                 E = Gr.direct[t]; deg = np.bincount(E[:, 0], minlength=Gr.N) if len(E) else np.zeros(Gr.N)
@@ -216,14 +223,20 @@ def chain_module(Gr, dev):
                     out = out.index_add(0, gi, self.beta[i] * (getattr(self, f"wsg_{k}") * w)[:, None] * S[si])
             return torch.sigmoid(self.g_logit) * out * g[:, None]
 
-        def forward(self, start, act):
-            B = len(start); X = torch.zeros(self.N, B, device=act.device); X[start, torch.arange(B, device=act.device)] = -1.0; g = self.gate(act); acc = torch.zeros_like(X)
-            for _ in range(K_STEPS):
+        def forward(self, start, act, mix, R=None, nodes=None, keep=None):
+            """B switch-offs -> B x G predicted change. Knowledge part: alpha x the expected signed visits on the measured genes. Measured part
+            (R given): every training switch-off the walker reaches at step k emits its measured response (minus usual), eta_k x visits x R
+            (keep zeroes a row's own training switch-off, so no row sees its own answer)."""
+            B = len(start); X = torch.zeros(self.N, B, device=act.device); X[start, torch.arange(B, device=act.device)] = -1.0; g = self.gate(act); acc = torch.zeros_like(X); em = None
+            for k in range(K_STEPS):
                 X = self.step(X, g); acc = acc + X
-            return acc
+                if R is not None:
+                    E = X[nodes] if keep is None else X[nodes] * keep; t = self.eta[k] * (E.T @ R); em = t if em is None else em + t
+            out = self.alpha * acc[mix].T
+            return out if em is None else out + em
 
         def params(self):
-            return dict(beta=dict(zip(TYPES, [round(float(x), 4) for x in self.beta])), gamma=round(float(torch.sigmoid(self.g_logit)), 4), gate_a=round(float(self.gate_a), 3),
+            return dict(beta=dict(zip(TYPES, [round(float(x), 4) for x in self.beta])), eta=[round(float(x), 4) for x in self.eta], alpha=round(float(self.alpha), 4), gamma=round(float(torch.sigmoid(self.g_logit)), 4), gate_a=round(float(self.gate_a), 3),
                         gate_t=round(float(self.gate_t), 3), links_moved={t: round(float((self.rho[t].abs() > 0.1).float().mean()), 4) if len(self.rho[t]) else None for t in TYPES})
     return Chain().to(dev)
 
@@ -246,13 +259,27 @@ class Runner:
         self.torch, self.D, self.Gr, self.dev = torch, D, Gr, dev; torch.manual_seed(SEED + (0 if scramble is None else 1)); self.model = chain_module(Gr, dev)
         self.acts = {c: torch.tensor(Gr.act(D, c), device=dev) for c in ("K562", "HepG2", "Jurkat", "RPE1")}; self.mix = torch.tensor(Gr.meas_idx, device=dev)
         tr = [r for r in D.rows if r["split"] == "train"]; self.usual = {T: np.nanmean(np.stack([D.Y[T][:, r["j"]] for r in tr if r["T"] == T], 1), 1) for T in SETS}
+        self.R, self.nodes, self.pos = {}, {}, {}                                                       # the measured end points: each set's training switch-offs
+        for T in SETS:
+            rs = [r for r in tr if r["T"] == T]; Y = np.stack([D.Y[T][:, r["j"]] - self.usual[T] for r in rs]); self.R[T] = torch.tensor(np.nan_to_num(Y), dtype=torch.float32, device=dev)
+            self.nodes[T] = torch.tensor([Gr.idx[r["e"]] for r in rs], device=dev); self.pos[T] = {}
+            for k, r in enumerate(rs):
+                self.pos[T].setdefault(r["e"], []).append(k)
 
-    def predict(self, rows, cell=None):
+    def run(self, rws, T, cell, emit=True):
+        torch = self.torch; st = torch.tensor([self.Gr.idx[r["e"]] for r in rws], device=self.dev)
+        if not emit:
+            return self.model(st, self.acts[cell], self.mix)
+        keep = None; hits = [(k, b) for b, r in enumerate(rws) for k in self.pos[T].get(r["e"], [])]
+        if hits:
+            keep = torch.ones(len(self.nodes[T]), len(rws), device=self.dev); keep[[k for k, _ in hits], [b for _, b in hits]] = 0.0
+        return self.model(st, self.acts[cell], self.mix, self.R[T], self.nodes[T], keep)
+
+    def predict(self, rows, cell=None, emit=True):
         torch = self.torch; out = []; self.model.eval()
         with torch.no_grad():
             for i in range(0, len(rows), 512):
-                ch = rows[i:i + 512]; st = torch.tensor([self.Gr.idx[r["e"]] for r in ch], device=self.dev); c = cell or CELL[ch[0]["T"]]
-                out.append(self.model(st, self.acts[c])[self.mix].T.float().cpu().numpy())
+                ch = rows[i:i + 512]; T = ch[0]["T"]; out.append(self.run(ch, T, cell or CELL[T], emit).float().cpu().numpy())
         return np.concatenate(out) if out else np.zeros((0, self.D.G), np.float32)
 
     def score(self, rows, cell=None):
@@ -267,7 +294,7 @@ class Runner:
             for _ in range(nb):
                 T = SETS[int(rng.choice(len(SETS), p=pT))]; pick = rng.choice(len(tr[T]), size=min(BATCH, len(tr[T])), replace=False); rws = [tr[T][i] for i in pick]
                 Y = np.stack([D.y(r) - self.usual[T] for r in rws]); M = np.isfinite(Y); st = torch.tensor([self.Gr.idx[r["e"]] for r in rws], device=self.dev)
-                P = self.model(st, self.acts[CELL[T]])[self.mix].T; r_ = pearson_rows(torch, P, torch.tensor(np.nan_to_num(Y), device=self.dev), torch.tensor(M.astype(np.float32), device=self.dev))
+                P = self.run(rws, T, CELL[T]); r_ = pearson_rows(torch, P, torch.tensor(np.nan_to_num(Y), device=self.dev), torch.tensor(M.astype(np.float32), device=self.dev))
                 ok = torch.isfinite(r_); loss = (1 - r_[ok]).mean() + L2_RHO * sum((p ** 2).mean() for p in self.model.rho.values())
                 opt.zero_grad(); loss.backward(); opt.step()
             med = {T: float(np.nanmedian(self.score(va[T]))) for T in SETS}; s = float(np.mean(list(med.values()))); hist.append(dict(epoch=ep, val=round(s, 4), secs=round(time.time() - t0)))
@@ -346,14 +373,15 @@ def evaluate(D, real, scr, split):
         dv = [r for r in D.rows if r["T"] == T and r["split"] in ("train", "val")]; va = [r for r in D.rows if r["T"] == T and r["split"] == "val"]
         te = va if split == "val" else [r for r in D.rows if r["T"] == T and r["split"] == "exam"]
         bs = Base(D, T, dv); fv = bs.sources(va); cv = real.predict(va); ft = fv if split == "val" else bs.sources(te)
-        ct = cv if split == "val" else real.predict(te); cs = scr.predict(te); cw = real.predict(te, cell=WRONG[CELL[T]]) if T in SCREENS else None
+        ct = cv if split == "val" else real.predict(te); cs = scr.predict(te); ck = real.predict(te, emit=False); cw = real.predict(te, cell=WRONG[CELL[T]]) if T in SCREENS else None
         has_k = [i for i in (0, 1) if any(np.abs(f[1][i]).sum() > 0 for f in fv)]
         wb = ls(va, [(mu, [S[i] for i in has_k]) for mu, S in fv], D); wa = ls(va, [(mu, [S[i] for i in has_k] + [zs(c)]) for (mu, S), c in zip(fv, cv)], D)
         w[T] = dict(base=dict(zip([["related", "k562"][i] for i in has_k], np.round(wb, 4).tolist())), base_chain=dict(zip([["related", "k562"][i] for i in has_k] + ["chain"], np.round(wa, 4).tolist())))
         rows = []
         for i, r in enumerate(te):
             y = D.y(r); mu, S = ft[i]; Sb = [S[k] for k in has_k]; pb = mu + sum(a * s for a, s in zip(wb, Sb)); pa = mu + sum(a * s for a, s in zip(wa, Sb + [zs(ct[i])]))
-            o = dict(id=r["e"], r_usual=pr(mu, y), r_base=pr(pb, y), r_add=pr(pa, y), r_chain=pr(ct[i], y - real.usual[T]), r_chain_scrambled=pr(cs[i], y - scr.usual[T]))
+            o = dict(id=r["e"], r_usual=pr(mu, y), r_base=pr(pb, y), r_add=pr(pa, y), r_chain=pr(ct[i], y - real.usual[T]), r_chain_scrambled=pr(cs[i], y - scr.usual[T]),
+                     r_chain_knowledge_only=pr(ck[i], y - real.usual[T]))
             if cw is not None:
                 o["r_chain_wrong_cell"] = pr(cw[i], y - real.usual[T])
             rows.append(o)
