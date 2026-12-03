@@ -600,6 +600,23 @@ def build(out, g22dir=None):
             if cell:
                 note += f" Right vs wrong cell type: {v3(f'MC1-CELL-{cell}')}."
             charts15.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items], note=note))
+    M2 = R("outputs", "markov", "mc2_results.json")
+    if os.path.exists(M2):
+        T4 = json.load(open(M2)); D4 = T4["description"]; K4 = T4["claims"]
+        def v4(c):
+            x = K4.get(c, {}); return x.get("verdict", "").split(" (")[0].lower() or "not run"
+        items = []
+        for E, lab in (("K562GW", "K562 genome-wide"), ("K562ESS", "K562"), ("HEPG2ESS", "HepG2"), ("JURKATESS", "Jurkat"), ("RPE1ESS", "RPE1")):
+            items += [dict(label=f"{lab}: one walker", v=D4[E]["r_mc1"], alt=True), dict(label=f"{lab}: whole-cell chains", v=D4[E]["r_mc2"])]
+        charts15.append(dict(title="Whole-cell chains vs one walker", fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
+                             note="Orange: the first chain (one walker). Blue: every gene its own chain, starting from the cell's own state. Beats one walker: "
+                                  + "; ".join(f"{lab} {v4(f'MC2-VSMC1-{E}')}" for E, lab in (("K562GW", "K562 genome-wide"), ("K562ESS", "K562"), ("HEPG2ESS", "HepG2"), ("JURKATESS", "Jurkat"), ("RPE1ESS", "RPE1"))) + "."))
+        items = []
+        for E, cell in (("HEPG2ESS", "HepG2"), ("JURKATESS", "Jurkat"), ("RPE1ESS", "RPE1")):
+            d = D4[E]; items += [dict(label=f"{cell}: copy the other cells", v=d["r_carry"], alt=True), dict(label=f"{cell}: start from its own state", v=d["r_new"]),
+                                 dict(label=f"{cell}: start from a wrong cell's state", v=d["r_new_wrong_start"], alt=True)]
+        charts15.append(dict(title="A cell type the chains never saw", fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
+                             note="Own start beats a wrong start: " + "; ".join(f"{c} {v4(f'MC2-NEW-{c}')}" for c in ("HepG2", "Jurkat", "RPE1")) + "."))
     data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, charts13=charts13, charts14=charts14, charts15=charts15, wsteps=wsteps,
                 ten_intro=("Ten more datasets, the ones Google's CellGemma learnt from: genes switched off in four more cell types, genes switched on, drugs on many cancer lines, cytokines on blood "
                            "cells, patients before and after treatment. For each perturbation the experiment was measured twice, so we know how well a repeat agrees (r, 1 = the same). "
@@ -623,7 +640,10 @@ def build(out, g22dir=None):
                           "half; the test ran once in Colab on a GPU, on switch-offs the chain never saw."),
                 mc_note=("Result: one claim of nine passed. The chain finds real biology: walking through the real links tracks the measured response, while the same "
                          "walk on a scrambled network finds nothing. But it mostly repeats what the brain already gets from related switch-offs: it adds 0.01 in K562 "
-                         "(passed) and less elsewhere. Textbook links alone predict nothing measurable, and which genes are on in a cell did not change the result."),
+                         "(passed) and less elsewhere. Textbook links alone predict nothing measurable, and which genes are on in a cell did not change the result. "
+                         "Second try, every gene its own chain with each step starting where the whole cell got to, and each cell starting from its own state: "
+                         "none of 13 claims passed. It was about half as good as the single walker, added nothing, and a cell type it never saw was predicted "
+                         "no better from its own starting state than from another cell's."),
                 ai2_intro=("Then the brain's own neurons went into the AI, two ways. First, the brain's learnt neurons as they are (frozen): for each switched-off gene the AI sees "
                            "how the brain's 48 neurons fire and what the brain forecasts. Second, the AI got 16 neurons of the brain's kind (He et al. 2024) that learn inside it; "
                            "as a control, the same AI got 16 ordinary neurons instead. Tested on switch-offs none of them learnt from."),

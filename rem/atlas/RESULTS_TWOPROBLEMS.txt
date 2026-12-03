@@ -7662,3 +7662,30 @@ MC1: THE CELL AS A MARKOV CHAIN  (colab/markov/mc1.py, markovbank.py, markov1.py
     related-switch-off source already gives; it adds +0.012 in K562 and less than 0.01 elsewhere. Textbook links alone predict
     nothing measurable. Which genes are on did not change the routing (the learnt gate opened for all genes).
   Outputs: outputs/markov/ (mc1_dev.json, mc1_results.json); notebook colab/cellbrain_markov.ipynb.
+
+MC2: THE WHOLE CELL AS COUPLED MARKOV CHAINS  (colab/markov/mc2.py; 2026-12-03; 13 claims declared before the run; run by the user in
+  Colab on an L4 GPU, 939 s, code 84d1148af203e1ac; results pulled from the user's Drive (file created 21:41, modified 22:50 UTC: the
+  notebook may have run twice; the recorded file equals the output the user pasted))
+  Asked by the user: "but what if we run markov chain on each gene and with every step the initial position changes".
+  THE MODEL: every gene its own on/off chain; each step every gene is re-drawn (probability lam) from the current state of its
+    controllers, so each step starts where the whole cell got to (mean field, exact). The cell starts from its own normal state (RNA rank,
+    0.02-0.98), which is a resting point by construction; the switched-off gene is held at kappa x its normal level; 8 steps; prediction =
+    change in log-odds. Rules learnt on DEV: known links (as MC1) and measured influences (K562 genome-wide DEV responses; the screen's
+    own DEV responses in the main model). MAIN + three models that never saw HepG2 / Jurkat / RPE1 (measured influences from K562 only).
+  LEARNT (main, 25 epochs): lam 0.56, kappa 0.39; TF activating 1.83, repressing -0.80, unknown 1.03, partners 1.14, complexes -0.21,
+    pathways 0.18. DEV practice check (2 epochs, local): MC2 behind MC1 on the screens; right vs wrong start no different.
+  RESULTS (median r; same rows as MC1):     base   base+MC2   MC2     MC1     MC2, wrong switch-off
+    K562 genome-wide (2,550)               0.157  0.162      0.078*  0.078*  0.017     ADD FAIL (+0.001), VS-MC1 FAIL (paired 0.061 vs 0.078)
+    K562 (808)                             0.221  0.224      0.094   0.186   0.002     FAIL, FAIL
+    HepG2 (961)                            0.237  0.239      0.117   0.205   0.007     FAIL, FAIL
+    Jurkat (959)                           0.208  0.205      0.059   0.136   0.004     FAIL, FAIL
+    RPE1 (960)                             0.517  0.516      0.160   0.319   0.002     FAIL, FAIL
+    (* medians over all rows; paired over rows both cover: MC2 0.061 vs MC1 0.078)
+    never-seen cell (r against the measured change): own start / wrong start / carry-over of the other cells
+    HepG2 0.003 / 0.005 / 0.130   Jurkat 0.003 / 0.004 / 0.114   RPE1 0.024 / -0.015 (paired median -0.005) / 0.189     NEW: 3 FAIL
+  RESULT: 0 of 13 pass. Letting every gene's chain move together, starting from the cell's own state, does not help: the whole-cell
+    chains are about half as good as the single walker (MC1) and add nothing to the hand-built learner; a cell type the model never saw
+    is predicted no better from its own starting state than from another cell's, and far worse than copying the other cells' response.
+    The cell's RNA levels as a starting point carry no usable information about how its switch-offs differ -- the same finding as the
+    atlas tests (CL11, AI1) by a mechanistic route.
+  Outputs: outputs/markov/ (mc2_dev.json, mc2_results.json); notebook colab/cellbrain_markov2.ipynb.
