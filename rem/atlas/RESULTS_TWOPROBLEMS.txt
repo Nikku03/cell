@@ -7602,3 +7602,31 @@ AI1: THE BRAIN AS ONE AI MODEL  (brainai.py; 2026-12-03; 14 claims declared befo
     atlas still does not tell it how one cell type differs from another; what transfers to a new cell is a general "how cells
     respond" correction. Limits: second look at the fresh screen sets, fourth look at the CellGemma units; one architecture, not
     tuned; truth for the screens is the pooled table (no repeat). Outputs: outputs/brainai/.
+
+AI2: THE BRAIN'S NEURONS INSIDE THE AI MODEL  (brainai2.py; 2026-12-03; 10 claims declared before scoring)
+  Asked by the user: "take the neurons from brain and give them to ai model and test".
+  THE BRAIN'S NEURONS: the locked whole-cell block of cellfluid.py (one per chromosome, trained without it): plain weights + 16 neurons
+    of He et al. 2024 (hh2: voltage + three gates, own time step, input held 15 steps) x 3 copies; covers 3,740 K562 switch-offs.
+  ARMS (each = AI1 MAIN, retrained the same way on DEV with the same batches and early stopping):
+    T  transplant: the brain's 48 LEARNT neurons, frozen (fold that never saw the gene's chromosome): their firing + the brain's
+       forecast enter the perturbation side; the forecast is a 7th gated source
+    N  16 neurons of the brain's kind (hh2; input weights, gate rates and time steps all learn) inside the AI's perturbation side
+    A  the same with 16 ordinary tanh units (control for N)
+  TEST: switch-offs the brain covers -- K562 genome-wide on EXAM chromosomes (1,589; first look for the AI models) and the four
+    screens' fresh switch-offs (644-793; third look). AI2-T-<SET> / AI2-N-<SET> beat AI1: gain rule; controls: T right gene's
+    neurons beat another gene's; N beats A. BH over the 10.
+  DEV: T used the neurons only in K562 (0.381 vs wrong gene 0.354); A matched or beat N everywhere. Trial: T control passed in all
+    five sets, N control only in RPE1. Fix before any score: test-row tokens unseen in training dropped (ledger AI2-FIX-1).
+  RESULTS (median r):            AI1     T (learnt   T, wrong-gene   N (brain's   A (ordinary   brain
+                                         neurons)    neurons         kind)        units)        alone
+    K562 genome-wide (1,589)    0.222    0.231       0.215           0.224        0.226         0.213
+    K562 screen (644)           0.327    0.328       0.295           0.345        0.340         0.180
+    HepG2 (787)                 0.290    0.292       0.292           0.291        0.292         0.118
+    Jurkat (789)                0.269    0.269       0.264           0.281        0.278         0.128
+    RPE1 (793)                  0.553    0.553       0.549           0.547        0.551         0.239
+    verdicts: T: 5 FAIL (GW +0.0097, q 3e-20, just under +0.01; screens -0.001 to +0.002); N: 4 VOID (ordinary units as good), RPE1 FAIL.
+    CellGemma datasets (fifth look, description): all arms within +-0.02 of AI1 except Parse (N 0.247, A 0.233 vs 0.270).
+  RESULT: 0 of 10 pass. The AI uses the transplanted neurons gene by gene, but they add only +0.01 in K562 genome-wide (the cell the
+    brain learnt in) and nothing in the other screens: the AI already holds what the brain's neurons know. The brain's kind of neuron
+    is no better than an ordinary unit of the same size (as in the earlier hybrid brain: "every unit type adds the same").
+  Outputs: outputs/brainai2/ (fit, trial, tests); weights in _cache/cellbrain/brainai2.

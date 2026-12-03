@@ -576,7 +576,17 @@ def build(out, g22dir=None):
             d = DA[E]; items += [dict(label=f"{lab}: current brain", v=d["r_v0"], alt=True), dict(label=f"{lab}: AI brain", v=d["r_ai"])]
         charts13.append(dict(title="The other datasets", fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
                              note="Orange: the current brain; blue: the AI brain. " + "; ".join(f"{lab} {va(f'AI1-{E}-BRAIN')}" for E, lab in (("NORMAN", "switch-ON"), ("VCC", "stem cells"), ("SCIPLEX", "sci-Plex"), ("L1000", "L1000"), ("TAHOE", "Tahoe"), ("EMERALDBAY", "EmeraldBay"), ("PARSE", "Parse"))) + "."))
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, charts13=charts13, wsteps=wsteps,
+    charts14 = []; A2 = R("outputs", "brainai2", "ai2_tests.json")
+    if os.path.exists(A2):
+        T2 = json.load(open(A2)); D2_ = T2["description"]; K2 = T2["claims"]
+        def v2(c):
+            x = K2.get(c, {}); return x.get("verdict", "").split(" (")[0].lower() or "not run"
+        for E, title in (("GW", "K562 genome-wide (never tested before)"), ("NADIG_K562", "K562 screen"), ("NADIG_HEPG2", "Liver cells (HepG2)"), ("NADIG_JURKAT", "T cells (Jurkat)"), ("NADIG_RPE1", "Retina cells (RPE1)")):
+            d = D2_[E]; items = [dict(label="AI as it is", v=d["r_ai1"], alt=True), dict(label="+ the brain's learnt neurons", v=d["r_T"]), dict(label="  same, a wrong gene's neurons", v=d["r_T_wrong"], alt=True),
+                                 dict(label="+ neurons of the brain's kind", v=d["r_N"]), dict(label="+ ordinary neurons", v=d["r_A"], alt=True), dict(label="The brain alone", v=d["r_brain"], alt=True)]
+            charts14.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
+                                 note=f"Median r over {d['n']} switch-offs. Learnt neurons beat the AI as it is: {v2(f'AI2-T-{E}')}; the brain's kind of neurons: {v2(f'AI2-N-{E}')}."))
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, charts13=charts13, charts14=charts14, wsteps=wsteps,
                 ten_intro=("Ten more datasets, the ones Google's CellGemma learnt from: genes switched off in four more cell types, genes switched on, drugs on many cancer lines, cytokines on blood "
                            "cells, patients before and after treatment. For each perturbation the experiment was measured twice, so we know how well a repeat agrees (r, 1 = the same). "
                            "Our brain and memory bank only know K562, so for every other cell type this asks: does knowing K562 help?"),
@@ -593,6 +603,12 @@ def build(out, g22dir=None):
                           "the drug and cytokine sets and the cell-line atlas. For each perturbation it sees what the perturbed gene or drug is linked to, how K562 responded, "
                           "how the other cell types responded, and gene by gene what the cell is like. It learnt only from the practice half and was then locked. "
                           "Three extra copies never saw HepG2, Jurkat or RPE1, to ask whether it can predict a cell type it has never met."),
+                ai2_intro=("Then the brain's own neurons went into the AI, two ways. First, the brain's learnt neurons as they are (frozen): for each switched-off gene the AI sees "
+                           "how the brain's 48 neurons fire and what the brain forecasts. Second, the AI got 16 neurons of the brain's kind (He et al. 2024) that learn inside it; "
+                           "as a control, the same AI got 16 ordinary neurons instead. Tested on switch-offs none of them learnt from."),
+                ai2_note=("Result: no claim passed. The AI does use the brain's learnt neurons gene by gene (a wrong gene's neurons score lower), but they add only 0.01 in "
+                          "K562 genome-wide, the cell the brain learnt in, and nothing in the other cell types: the AI already knows what they know. Neurons of the "
+                          "brain's kind did no better than ordinary neurons of the same number."),
                 ai_note=("Result: the AI brain beats the current brain in all four cell types, on about 900 switch-offs each that it never learnt from (passed, all four). "
                          "Part of that comes from the network and part from using what the other cell types measured (last bar in each panel: without that, the lead shrinks). "
                          "On the drug, cytokine, switch-on and stem-cell sets it gains nothing: with 40-79 training examples each there is too little to learn from. "
