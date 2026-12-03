@@ -554,7 +554,29 @@ def build(out, g22dir=None):
                                  items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
                                  note="Orange bar: the brain that learnt the cell type; blue bar: the same with the cell line's atlas. " +
                                       "; ".join(f"{lab} {v11(f'CL11-{E}-ATLAS')}" for E, lab in names if E in D11) + "."))
-    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, wsteps=wsteps,
+    charts13 = []; A1 = R("outputs", "brainai", "ai1_tests.json"); AB = R("outputs", "brainai", "ai1_ablate.json")
+    if os.path.exists(A1):
+        T1 = json.load(open(A1)); DA = T1["description"]; KA = T1["claims"]; ABL = json.load(open(AB))["results"] if os.path.exists(AB) else {}
+        def va(c):
+            x = KA.get(c, {}); return x.get("verdict", "").split(" (")[0].lower() or "not run"
+        for E, title in (("NADIG_K562", "K562, gene switched off"), ("NADIG_HEPG2", "Liver cells (HepG2)"), ("NADIG_JURKAT", "T cells (Jurkat)"), ("NADIG_RPE1", "Retina cells (RPE1)")):
+            d = DA[E]; items = [dict(label="Usual response", v=d["r_usual"], alt=True), dict(label="Current brain", v=d["r_v0"], alt=True), dict(label="AI brain", v=d["r_ai"])]
+            if E in ABL:
+                items.append(dict(label="AI brain without other cells' data", v=ABL[E]["ai_without_other_screens"], alt=True))
+            charts13.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
+                                 note=f"Median r over {d['n']} switch-offs it never learnt from. AI brain beats the current brain: {va(f'AI1-{E}-BRAIN')}."))
+        items = []
+        for E, cell in (("NADIG_HEPG2", "HepG2"), ("NADIG_JURKAT", "Jurkat"), ("NADIG_RPE1", "RPE1")):
+            d = DA[E]; items += [dict(label=f"{cell}: copy the other cells", v=d["r_carry"], alt=True), dict(label=f"{cell}: AI that never saw it", v=d["r_new"]),
+                                 dict(label=f"{cell}: same, wrong cell's atlas", v=d["r_new_wrong_atlas"], alt=True)]
+        charts13.append(dict(title="A cell type the AI never saw", fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
+                             note="Beats copying the other cells: " + "; ".join(f"{c} {va(f'AI1-NEW-{c}')}" for c in ("HepG2", "Jurkat", "RPE1")) + " (void = a wrong cell's atlas did as well)."))
+        items = []
+        for E, lab in (("NORMAN", "K562 switch-ON"), ("VCC", "Stem cells (H1)"), ("SCIPLEX", "sci-Plex drugs"), ("L1000", "L1000 drugs"), ("TAHOE", "Tahoe drugs"), ("EMERALDBAY", "EmeraldBay drugs"), ("PARSE", "Parse cytokines")):
+            d = DA[E]; items += [dict(label=f"{lab}: current brain", v=d["r_v0"], alt=True), dict(label=f"{lab}: AI brain", v=d["r_ai"])]
+        charts13.append(dict(title="The other datasets", fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
+                             note="Orange: the current brain; blue: the AI brain. " + "; ".join(f"{lab} {va(f'AI1-{E}-BRAIN')}" for E, lab in (("NORMAN", "switch-ON"), ("VCC", "stem cells"), ("SCIPLEX", "sci-Plex"), ("L1000", "L1000"), ("TAHOE", "Tahoe"), ("EMERALDBAY", "EmeraldBay"), ("PARSE", "Parse"))) + "."))
+    data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, charts13=charts13, wsteps=wsteps,
                 ten_intro=("Ten more datasets, the ones Google's CellGemma learnt from: genes switched off in four more cell types, genes switched on, drugs on many cancer lines, cytokines on blood "
                            "cells, patients before and after treatment. For each perturbation the experiment was measured twice, so we know how well a repeat agrees (r, 1 = the same). "
                            "Our brain and memory bank only know K562, so for every other cell type this asks: does knowing K562 help?"),
@@ -567,6 +589,15 @@ def build(out, g22dir=None):
                              "DNA methylation, chromosome folding (Hi-C), copy number and mutations. The question: if the brain also knows what the cell line is like, "
                              "does it predict that cell's responses better? Control: the right cell line's atlas has to beat another cell line's atlas."),
                 atlas_note=ATLAS_NOTE,
+                ai_intro=("Then the brain became one AI model: a neural network that learns from all of it at once -- the K562 genome-wide screen, the four cell-type screens, "
+                          "the drug and cytokine sets and the cell-line atlas. For each perturbation it sees what the perturbed gene or drug is linked to, how K562 responded, "
+                          "how the other cell types responded, and gene by gene what the cell is like. It learnt only from the practice half and was then locked. "
+                          "Three extra copies never saw HepG2, Jurkat or RPE1, to ask whether it can predict a cell type it has never met."),
+                ai_note=("Result: the AI brain beats the current brain in all four cell types, on about 900 switch-offs each that it never learnt from (passed, all four). "
+                         "Part of that comes from the network and part from using what the other cell types measured (last bar in each panel: without that, the lead shrinks). "
+                         "On the drug, cytokine, switch-on and stem-cell sets it gains nothing: with 40-79 training examples each there is too little to learn from. "
+                         "A cell type it never saw is predicted much better than by copying the other cells (HepG2 0.18 vs 0.13, RPE1 0.30 vs 0.19), but another cell's "
+                         "atlas works just as well, so the atlas is still not what makes the difference."),
                 qubit_intro=("A different kind of neuron, built on a question: what if every neuron and every weight were like a qubit, 1 and 0 at once, and only took a value when data reached it? "
                              "Here each one is 'both' with a chance the learning sets, and the incoming gene turns each neuron. Measured many times, the brain gives an answer and a spread: how sure it is. "
                              "It runs on an ordinary computer, as a simulation of the idea."),

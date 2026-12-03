@@ -233,6 +233,10 @@ a{color:var(--blue)}
   <p class="muted" id="atlas-intro"></p>
   <div class="charts" id="charts12"></div>
   <p class="note" id="atlas-note"></p>
+  <h3 class="sub">The brain as one AI model</h3>
+  <p class="muted" id="ai-intro"></p>
+  <div class="charts" id="charts13"></div>
+  <p class="note" id="ai-note"></p>
 </section>
 
 <section aria-label="Evidence">
@@ -392,7 +396,7 @@ function fill(){DATA.charts.forEach(c=>chart(c));DATA.charts2.forEach(c=>(c.type
   const lt=$('#learntable tbody');DATA.lessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.result==='Learnt'?'pass':(r.result==='Waiting'?'muted':'fail'))+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;lt.appendChild(tr);});
   DATA.charts8.forEach(c=>chart(c,$('#charts8')));$('#cell-intro').textContent=DATA.cell_intro;$('#cell-note').textContent=DATA.cell_note;
   (DATA.charts9||[]).forEach(c=>chart(c,$('#charts9')));$('#side-intro').textContent=DATA.side_intro||'';$('#side-note').textContent=DATA.side_note||'';
-  (DATA.charts10||[]).forEach(c=>chart(c,$('#charts10')));$('#qubit-intro').textContent=DATA.qubit_intro||'';$('#qubit-note').textContent=DATA.qubit_note||'';(DATA.charts11||[]).forEach(c=>chart(c,$('#charts11')));$('#ten-intro').textContent=DATA.ten_intro||'';$('#ten-note').textContent=DATA.ten_note||'';(DATA.charts12||[]).forEach(c=>chart(c,$('#charts12')));$('#atlas-intro').textContent=DATA.atlas_intro||'';$('#atlas-note').textContent=DATA.atlas_note||'';
+  (DATA.charts10||[]).forEach(c=>chart(c,$('#charts10')));$('#qubit-intro').textContent=DATA.qubit_intro||'';$('#qubit-note').textContent=DATA.qubit_note||'';(DATA.charts11||[]).forEach(c=>chart(c,$('#charts11')));$('#ten-intro').textContent=DATA.ten_intro||'';$('#ten-note').textContent=DATA.ten_note||'';(DATA.charts12||[]).forEach(c=>chart(c,$('#charts12')));$('#atlas-intro').textContent=DATA.atlas_intro||'';$('#atlas-note').textContent=DATA.atlas_note||'';(DATA.charts13||[]).forEach(c=>chart(c,$('#charts13')));$('#ai-intro').textContent=DATA.ai_intro||'';$('#ai-note').textContent=DATA.ai_note||'';
   tiles(DATA.wsteps,'#wsteps');DATA.charts7.forEach(c=>chart(c,$('#charts7')));$('#whole-intro').textContent=DATA.whole_intro;$('#whole-note').textContent=DATA.whole_note;
   const wt=$('#wholetable tbody');DATA.wlessons.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td class="'+(r.result==='Learnt'?'pass':'muted')+'"></td><td class="small"></td>';tr.children[0].textContent=r.lesson;tr.children[1].textContent=r.result;tr.children[2].textContent=r.what;wt.appendChild(tr);});
   tiles(DATA.fsteps,'#fsteps');DATA.charts6.forEach(c=>chart(c,$('#charts6')));$('#fluid-intro').textContent=DATA.fluid_intro;

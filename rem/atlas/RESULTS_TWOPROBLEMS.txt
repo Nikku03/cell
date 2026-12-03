@@ -7556,3 +7556,49 @@ CL11: DOES THE CELL-LINE ATLAS HELP THE LEARNT BRAIN?  (celltype11.py; 2026-12-0
     its own forecast; folding, methylation and copy number were not used here (activity and open promoters were the strongest
     per-gene signals on DEV); third-look datasets are small (49-96). The first run was stopped by a container restart before any
     output; the single completed rerun used the same code (ledger CL11-RUN-NOTE). Outputs: outputs/celltype11/.
+
+AI1: THE BRAIN AS ONE AI MODEL  (brainai.py; 2026-12-03; 14 claims declared before scoring)
+  Asked by the user: "we need to make brain a ai model. so, let it learn from it".
+  WHAT IT IS: one neural network (PyTorch, ~1 M weights) for every dataset and cell type. Per perturbation in a cell it sees: the
+    perturbation's links (complexes, pathways, drug mechanism, cytokine) as learnt token vectors; its K562 genome-wide response;
+    the same switch-off measured in the other screens; how active / essential / open its targets are there; per gene the cell's
+    atlas (RNA rank, open promoter, H3K4me3 / H3K27ac / H3K4me1 / H3K27me3, H3K36me3, copy number, CRISPR dependency, compartment,
+    methylation); a learnt vector per gene; the dataset's usual / context / related responses (as CL10). prediction = base +
+    gated sources + perturbation x gene vectors; trained on 1 - Pearson r. Learnt from DEV only: K562 genome-wide (3,424 train
+    switch-offs), the four Nadig screens (743-856 each), the DEV units of the seven CellGemma datasets; early stopping on DEV
+    chromosomes 3 / 11 / 19. Four locked models: MAIN and three with HepG2 / Jurkat / RPE1 left out entirely; a quarter of the
+    screen batches hide the dataset's own data so it also learns to predict a cell from its atlas alone. Weights in
+    _cache/cellbrain/brainai (sha256 in the declarations).
+  DEV (validation chromosomes; AI / CL10-style linear learner / usual): K562 0.28 / 0.23 / 0.16; HepG2 0.29 / 0.28 / 0.27; Jurkat
+    0.24 / 0.20 / 0.18; RPE1 0.49 / 0.47 / 0.46; CellGemma datasets about equal (9-22 units each). New cell: HepG2 0.20 vs carry-over
+    0.14 (wrong atlas 0.21), Jurkat 0.12 vs 0.11 (0.11), RPE1 0.28 vs 0.17 (0.30). Trial (controls only): right-perturbation control
+    passed in the four screens and VCC only; right-atlas control in Jurkat only.
+  RESULTS (median r; fresh switch-offs = EXAM chromosomes, not exported, scored once before in CL11):
+                                  AI      current brain V0   usual    AI, wrong pert.   verdict
+    K562 switch-off (fresh)      0.277        0.225          0.164       0.102          PASS (+0.058, q 2e-122)
+    HepG2 switch-off (fresh)     0.266        0.239          0.232       0.202          PASS (+0.029, q 5e-107)
+    Jurkat switch-off (fresh)    0.241        0.209          0.190       0.141          PASS (+0.032, q 5e-113)
+    RPE1 switch-off (fresh)      0.536        0.518          0.517       0.450          PASS (+0.013, q 8e-87)
+    K562 switch-ON (Norman)      0.536        0.544            -         0.465          VOID (controls)
+    H1 switch-off (VCC)          0.091        0.121            -         0.078          FAIL
+    sci-Plex drugs               0.108        0.110            -         0.095          VOID
+    L1000 drugs                  0.001        0.007            -        -0.005          VOID
+    Tahoe drugs                  0.448        0.441            -         0.445          VOID
+    EmeraldBay drugs             0.133        0.168            -         0.115          VOID
+    Parse cytokines              0.270        0.271            -         0.270          VOID
+                                  AI-new   carry-over   K562 alone   AI-new, wrong atlas
+    HepG2, never seen            0.183      0.129        0.077         0.190            VOID (wrong atlas as good)
+    Jurkat, never seen           0.116      0.113        0.095         0.113            FAIL (-0.004)
+    RPE1, never seen             0.297      0.189        0.104         0.323            VOID (wrong atlas better)
+  RESULT: 4 of 14 pass, all count: the AI brain beats the current brain on ~900 fresh switch-offs in every one of the four cell
+    types. No gain on the drug, cytokine, switch-on and stem-cell sets (49-96 test units; 40-79 training units each); a new cell
+    type is predicted much better than by carrying over the other cells' response (HepG2 +0.04, RPE1 +0.08), but not because of
+    its own atlas: another cell's atlas works as well.
+  AFTER THE TEST (description only, brainai_ablate.py): the same locked model without the other screens' measurement of the same
+    switch-off scores K562 0.247, HepG2 0.244, Jurkat 0.215, RPE1 0.521 -- the network by itself adds +0.022 in K562 and +0.003 to
+    +0.006 elsewhere; the rest of the gain is from using what the other cell types measured.
+  WHAT IT MEANS: as one AI model the brain is better where data is plentiful (gene switch-offs, thousands of training examples) and
+    learns to combine the screens; with 40-79 examples per drug or cytokine set it learns nothing beyond the usual response. The
+    atlas still does not tell it how one cell type differs from another; what transfers to a new cell is a general "how cells
+    respond" correction. Limits: second look at the fresh screen sets, fourth look at the CellGemma units; one architecture, not
+    tuned; truth for the screens is the pooled table (no repeat). Outputs: outputs/brainai/.
