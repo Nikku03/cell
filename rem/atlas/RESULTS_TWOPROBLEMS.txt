@@ -7522,3 +7522,37 @@ CELL-LINE ATLAS FOR THE 10 CELLGEMMA DATASETS  (linesbank.py; 2026-12-02; data, 
     hypomethylated).
   GAPS: replication timing (hg19 or login only); Hi-C for HT-29, HA1E and most Tahoe lines; WGBS for MCF7, PC-3 and most cancer
     lines (CCLE RRBS covers 50); several ChIP-Atlas broad-mark calls nearly empty (e.g. RPE1 H3K27me3); HA1E has DNA / RNA only.
+
+CL11: DOES THE CELL-LINE ATLAS HELP THE LEARNT BRAIN?  (celltype11.py; 2026-12-03; 15 claims declared before scoring)
+  Asked by the user: "Test it" (after the cell-line atlas was gathered).
+  HOW: each dataset's CL10 learner (V0) gets seven more sources built from the atlas (V1): related / K562 / brain forecasts
+    weighted by how active each gene is in this cell line (RNA rank: DepMap; HPA for RPE1; ENCODE RNA for H1; CELLxGENE for blood
+    types), by how active the perturbed targets are, and by whether the gene's promoter is open or marked (H3K4me3 / H3K27ac /
+    DNase / ATAC). Weights fitted on DEV only (odd chromosomes). Control: the same learner with a wrong cell line's atlas; the
+    right atlas must beat it (sign test p < 0.05), else VOID. Gain rule as always (sign p < 0.05, median gain >= +0.01, BH q < 0.10).
+  TEST SETS: K562 / HepG2 / Jurkat / RPE1: 808-961 switch-offs on EXAM chromosomes taken from the full screen tables and never
+    scored before (fresh). Other datasets: the BR10 test half, third look (49-96 perturbations).
+  DEV CHECK (before declaring): V1 above V0 by +0.001 to +0.014; right atlas clearly better than a wrong one only in K562.
+  RESULTS (median r per perturbation; V1 = learnt + atlas, V0 = learnt, wrong = learnt + wrong cell line's atlas):
+                                 usual    V0      V1     wrong   atlas helps           beats usual
+    K562 switch-off (fresh)      0.164   0.225   0.226   0.224   FAIL (+0.002)         PASS (+0.051, q 1e-56)
+    HepG2 switch-off (fresh)     0.232   0.239   0.238   0.238   VOID (wrong = right)  VOID (+0.005)
+    Jurkat switch-off (fresh)    0.190   0.209   0.211   0.210   FAIL (+0.001)         PASS (+0.017, q 2e-32)
+    RPE1 switch-off (fresh)      0.517   0.518   0.520   0.520   VOID (wrong = right)  VOID (+0.004)
+    K562 switch-ON (Norman)        -     0.544   0.546   0.546   VOID
+    H1 switch-off (VCC)            -     0.121   0.109   0.116   VOID
+    sci-Plex drugs                 -     0.110   0.110   0.111   FAIL (-0.000)
+    L1000 drugs                    -     0.007   0.004   0.007   VOID
+    Tahoe drugs                    -     0.441   0.445   0.447   VOID
+    EmeraldBay drugs               -     0.168   0.165   0.165   VOID (+0.003)
+    Parse cytokines                -     0.271   0.270   0.270   VOID
+  RESULT: 2 of 15 pass, and neither is about the atlas. 0 of 11 atlas claims pass (3 FAIL, 8 VOID): the atlas moves the median
+    r by -0.012 to +0.004, and the right atlas fails to beat a wrong cell line's atlas in 8 of 11 datasets.
+  WHAT IT MEANS: knowing what a cell line is like (which genes are on, which promoters are open) does not help predict how it
+    responds to a perturbation, once the learner already knows that cell type's usual response and its related perturbations:
+    those already carry the cell's identity. The two passes confirm CL10 on fresh data: the learnt brain beats the usual response
+    in K562 (+0.051) and now also Jurkat (+0.017; in CL10 it only matched it), on ~900 switch-offs never scored before. In HepG2
+    and RPE1 it still only matches the usual response. Limits: the atlas enters only as gene weights on existing sources, not as
+    its own forecast; folding, methylation and copy number were not used here (activity and open promoters were the strongest
+    per-gene signals on DEV); third-look datasets are small (49-96). The first run was stopped by a container restart before any
+    output; the single completed rerun used the same code (ledger CL11-RUN-NOTE). Outputs: outputs/celltype11/.

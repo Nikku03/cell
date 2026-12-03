@@ -525,7 +525,10 @@ def build(out, g22dir=None):
             if cv:
                 note += f" After learning this cell type: beats the usual response: {cv.split(' (')[0].lower()}."
             charts11.append(dict(title=title, fmt="num", max=1, items=[dict(x, v=max(0.0, float(x["v"]))) for x in items], note=note))
-    ATLAS_NOTE = "Test not run yet."
+    ATLAS_NOTE = ("Result: the atlas does not help. Across eleven datasets it moved the score by about 0.01 or less, and in eight of them a wrong cell line's atlas did just as well, "
+                  "so none of the eleven 'atlas helps' claims passed. What the brain learnt from each cell type's own experiments (its usual response and related perturbations) "
+                  "already carries what makes that cell line different. The good news is from the same test, on about 900 switch-offs per screen never scored before: "
+                  "the learnt brain beats the usual response in K562 (0.23 vs 0.16) and, new, in T cells (0.21 vs 0.19). In liver and retina cells it still only matches it.")
     charts12 = []; C11T = R("outputs", "celltype11", "cl11_tests.json"); K11 = {}
     if os.path.exists(C11T):
         C11 = json.load(open(C11T)); D11 = C11["description"]; K11 = C11["claims"]
@@ -549,7 +552,7 @@ def build(out, g22dir=None):
         if items:
             charts12.append(dict(title="The other datasets (third look at the test half)", fmt="num", max=1,
                                  items=[dict(x, v=max(0.0, float(x["v"]))) for x in items],
-                                 note="Pale bar: the brain that learnt the cell type; dark bar: the same with the cell line's atlas. " +
+                                 note="Orange bar: the brain that learnt the cell type; blue bar: the same with the cell line's atlas. " +
                                       "; ".join(f"{lab} {v11(f'CL11-{E}-ATLAS')}" for E, lab in names if E in D11) + "."))
     data = dict(charts=charts, charts2=charts2, charts3=charts3, charts4=charts4, charts5=charts5, charts6=charts6, charts7=charts7, charts8=charts8, charts9=charts9, charts10=charts10, charts11=charts11, charts12=charts12, wsteps=wsteps,
                 ten_intro=("Ten more datasets, the ones Google's CellGemma learnt from: genes switched off in four more cell types, genes switched on, drugs on many cancer lines, cytokines on blood "
