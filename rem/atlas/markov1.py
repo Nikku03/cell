@@ -5,6 +5,7 @@ The test itself runs in Colab on an L4 GPU (colab/markov/mc1.py; see its docstri
   declare             write the 9 MC1 claims to the ledger (code sha, commit) before the notebook runs
   record <json>       check the results' code sha against the declarations, write results to the ledger and outputs/markov/
   notebook2 / declare2 / record2   the same for MC2 (colab/markov/mc2.py, colab/cellbrain_markov2.ipynb)
+  notebook3 / declare3 / record3   the same for KIN1 (colab/markov/kin1.py, colab/cellbrain_kinetics.ipynb)
 Run: python3 -I rem/atlas/markov1.py notebook <commit> | declare | record <path>
 """
 from __future__ import annotations
@@ -199,7 +200,94 @@ def record2(path):
         x = res["claims"][cid]; print(f"{cid:20s} {x['verdict']:16s} {x['median']:.3f} vs {x['median_comparison']:.3f} (diff {x['median_difference']:+.4f}, n {x['n']}, q {x['bh_q']:.3g})")
 
 
+# ---------------------------------------------------------------- KIN1: the cell computed from literature speeds (colab/markov/kin1.py)
+NB3 = R("colab", "cellbrain_kinetics.ipynb"); KFILES = ("kin1.py", "mc1.py", "mc_bundle.npz", "kin_bundle.npz")
+
+
+def kin_code():
+    h = hashlib.sha256()
+    for f in KFILES:
+        h.update(open(R("colab", "markov", f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+def notebook3(commit):
+    code = kin_code()
+    for f in ("kin1.py", "mc1.py"):
+        if git("show", f"{commit}:colab/markov/{f}") != open(R("colab", "markov", f)).read().rstrip("\n"):
+            raise SystemExit(f"{f} at that commit differs from the working copy")
+    raw = f"https://raw.githubusercontent.com/{REPO}/{commit}/colab/markov"
+    cells = [
+        cell("markdown", "# The cell computed from biology, chemistry and physics (KIN1)\n\n"
+             "Every gene starts in the cell's real state (its mRNA and protein copies). Each 30-minute step, mRNAs and proteins are made and "
+             "lost at speeds taken from the literature (measured mRNA and protein half-lives, cell division), transcription factors bind "
+             "their sites as a chemical equilibrium, and the switched-off gene's transcription is cut to 10%. The result of each step (t+1) "
+             "is the starting state of the next; this runs for 7 days, the time from switch-off to read-out in these screens. Nothing is "
+             "fitted to the switch-off data. The claims were written down before this notebook was made (ledger: KIN1-*).\n\n"
+             "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then Runtime -> **Run all**. It downloads about 1.4 GB (Nadig et al. "
+             "2025, figshare 29498366, CC BY 4.0) and CollecTRI (OmniPath, academic licence) and simulates every test switch-off: about "
+             "30-90 minutes. The results (a small JSON file) go to your Google Drive in `cellbrain_markov/`. When it says **tell Claude it "
+             "is ready**, tell Claude."),
+        cell("code", "import torch\nprint('torch', torch.__version__)\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        cell("code", f"COMMIT = '{commit}'\nCODE = '{code}'\n!mkdir -p /content/kin\n"
+             + "".join(f"!curl -fsSL -o /content/kin/{f} {raw}/{f}\n" for f in KFILES)
+             + "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(KFILES) + ":\n    h.update(open('/content/kin/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches the declaration')"),
+        cell("code", "from google.colab import drive\ndrive.mount('/content/drive')"),
+        cell("code", "!python3 /content/kin/kin1.py run --work /content/work --out /content/drive/MyDrive/cellbrain_markov/kin1_results.json"),
+        cell("code", "import json\nr = json.load(open('/content/drive/MyDrive/cellbrain_markov/kin1_results.json'))\nprint('code', r['code'], 'device', r['device'], 'seconds', r['seconds'])\n"
+             "for c, x in r['claims'].items():\n    print(f\"{c:18s} {x['verdict']:16s} \" + (f\"{x['median']:.3f} vs {x['median_comparison']:.3f}  q {x['bh_q']:.3g}\" if 'median' in x else ''))\n"
+             "print('\\nsaved to Google Drive: cellbrain_markov/kin1_results.json -- tell Claude it is ready')")]
+    nb = dict(cells=cells, metadata=dict(accelerator="GPU", colab=dict(gpuType="L4", provenance=[]), kernelspec=dict(display_name="Python 3", name="python3"), language_info=dict(name="python")),
+              nbformat=4, nbformat_minor=0)
+    json.dump(nb, open(NB3, "w"), indent=1); print("wrote", NB3, "commit", commit, "code", code)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/{BRANCH}/colab/cellbrain_kinetics.ipynb")
+
+
+TEXT3 = {"ADD": "{T}: THE CELL COMPUTED FROM LITERATURE SPEEDS (KIN1, nothing fitted to the switch-offs) ADDS TO THE BRAIN'S HAND-BUILT LEARNER -- r(base + simulation, measured) minus r(base, measured): gain rule (one-sided sign test p < 0.05 AND median gain >= +0.01).",
+         "TF": "{T}, switch-offs of transcription factors with >= 5 signed targets measured: THE SIMULATION ON THE REAL NETWORK BEATS THE SAME SIMULATION ON A SCRAMBLED NETWORK -- r(real) minus r(scrambled), both against measured minus usual: gain rule.",
+         "CELL": "{C}: THE SIMULATION STARTED FROM THIS CELL'S OWN STATE BEATS THE SAME STARTED FROM A WRONG CELL'S STATE (K562 <- HepG2, HepG2 <- Jurkat, Jurkat <- RPE1, RPE1 <- HepG2) -- r(right start) minus r(wrong start), against measured minus usual: gain rule."}
+CTL3 = "VOID unless the simulation of the right switch-off beats the simulation of another switch-off of the same set (one-sided sign test p < 0.05); BH over the 14 KIN1 claims; counts if PASS and q < 0.10."
+LOOK3 = {"K562GW": "third look (MC1, MC2) at the K562 genome-wide fresh switch-offs", **{s: "sixth look (CL11, AI1, AI2, MC1, MC2)" for s in CELLS}}
+
+
+def ids3():
+    return [(f"KIN1-ADD-{T}", "ADD", T) for T in SETS] + [(f"KIN1-TF-{T}", "TF", T) for T in SETS] + [(f"KIN1-CELL-{C}", "CELL", T) for T, C in CELLS.items()]
+
+
+def declare3():
+    code = kin_code(); commit = git("rev-parse", "HEAD"); have = {json.loads(x)["id"] for x in open(LEDGER) if '"op": "declare"' in x}; new = []
+    dv = os.path.join(OUT, "kin1_dev.json")
+    if os.path.exists(dv) and json.load(open(dv))["code"] != code:
+        raise SystemExit("the DEV practice check ran on other code")
+    with open(LEDGER, "a") as f:
+        for cid, kind, T in ids3():
+            if cid not in have:
+                f.write(json.dumps(dict(op="declare", id=cid, at=now(), code_sha=code, commit=commit, claim=TEXT3[kind].format(T=T, C=CELLS.get(T, "")), controls=CTL3, caveat=LOOK3[T],
+                                        runs_on="Colab L4 GPU (colab/cellbrain_kinetics.ipynb); data downloaded there from figshare 29498366 and OmniPath"), sort_keys=True) + "\n"); new.append(cid)
+    print(len(new), "declared at", commit, "code", code)
+
+
+def record3(path):
+    res = json.load(open(path)); dec = {}
+    for x in open(LEDGER):
+        j = json.loads(x)
+        if j["op"] == "declare" and j["id"].startswith("KIN1-"):
+            dec[j["id"]] = j
+    if any(v["code_sha"] != res["code"] for v in dec.values()):
+        raise SystemExit("the results come from other code than the declared one")
+    if any(json.loads(x)["op"] == "result" and json.loads(x)["id"].startswith("KIN1-") for x in open(LEDGER)):
+        raise SystemExit("already recorded")
+    os.makedirs(OUT, exist_ok=True); json.dump(res, open(os.path.join(OUT, "kin1_results.json"), "w"), indent=1); t = now()
+    with open(LEDGER, "a") as f:
+        for cid in sorted(dec):
+            f.write(json.dumps(dict(op="result", id=cid, at=t, code_sha=res["code"], device=res.get("device"), **res["claims"][cid]), sort_keys=True, default=float) + "\n")
+    for cid in sorted(dec):
+        x = res["claims"][cid]; print(f"{cid:18s} {x['verdict']:16s}" + (f" {x['median']:.3f} vs {x['median_comparison']:.3f} (diff {x['median_difference']:+.4f}, n {x['n']}, q {x['bh_q']:.3g})" if "median" in x else ""))
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     {"notebook": lambda: notebook(a[1]), "declare": declare, "record": lambda: record(a[1]),
-     "notebook2": lambda: notebook2(a[1]), "declare2": declare2, "record2": lambda: record2(a[1])}[a[0]]()
+     "notebook2": lambda: notebook2(a[1]), "declare2": declare2, "record2": lambda: record2(a[1]),
+     "notebook3": lambda: notebook3(a[1]), "declare3": declare3, "record3": lambda: record3(a[1])}[a[0]]()
