@@ -90,7 +90,7 @@ def kin(agarwal_xlsx, mathieson_xlsx):
     pm = pd.read_excel(mathieson_xlsx, sheet_name="protein half lives high qual"); hc = [c for c in pm.columns if c.endswith("half_life") and not c.startswith("Mouse")]
     pv = pm[hc].apply(pd.to_numeric, errors="coerce").median(axis=1, skipna=True); pe = np.array([H["sym"].get(str(g)) or H["ali"].get(str(g)) or "" for g in pm.gene_name])
     okp = (pe != "") & np.isfinite(pv.values) & (pv.values > 0)
-    A = dict(mrna_gene=np.array(m_gene), mrna_hl_h=m_hl, mrna_datasets=m_n, prot_gene=pe[okp], prot_hl_h=pv.values[okp].astype(np.float32))
+    A = dict(mrna_gene=np.array(m_gene).astype(str), mrna_hl_h=m_hl, mrna_datasets=m_n, prot_gene=pe[okp].astype(str), prot_hl_h=pv.values[okp].astype(np.float32))
     f = os.path.join(OUTD, "kin_bundle.npz"); np.savez_compressed(f, **A)
     info = dict(file="kin_bundle.npz", bytes=os.path.getsize(f), sha256=hashlib.sha256(open(f, "rb").read()).hexdigest(), mrna_genes=int(len(m_gene)), mrna_median_h=float(np.median(m_hl)),
                 protein_genes=int(okp.sum()), protein_median_h=float(np.median(pv.values[okp])),

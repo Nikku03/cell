@@ -1,7 +1,7 @@
 {
  "file": "kin_bundle.npz",
- "bytes": 199449,
- "sha256": "408e8a1737afdaa53fc79f4a6f5d080124118a79430641440ab54b557833be8f",
+ "bytes": 208138,
+ "sha256": "1ae216af163fadb9eca19a4956f50bbd0370b5f5eb2ecdc0b7ce3d8268cc2ca3",
  "mrna_genes": 19480,
  "mrna_median_h": 8.91937255859375,
  "protein_genes": 6847,
