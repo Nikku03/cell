@@ -16,6 +16,7 @@ licensed pieces, so that the Colab run reproduces the bank's exact gene mapping 
   ppi_a / ppi_b     Human Protein Atlas consensus protein interactions (CC BY-SA 3.0)
   rna_<cell>        RNA level per gene: K562, HepG2, Jurkat from DepMap 24Q4 (CC BY 4.0), hTERT-RPE1 from the HPA (CC BY-SA 3.0)
 Run: python3 -I rem/atlas/markovbank.py      (writes colab/markov/mc_bundle.npz and mc_bundle_info.json)
+     python3 -I rem/atlas/markovbank.py kin <agarwal Additional file 2 xlsx> <mathieson Supplementary Data 2 xlsx>   (kin_bundle.npz, see kin())
 """
 from __future__ import annotations
 
@@ -72,5 +73,34 @@ def main():
     json.dump(info, open(os.path.join(OUTD, "mc_bundle_info.json"), "w"), indent=1); print(json.dumps({k: v for k, v in info.items() if k != "counts"}, indent=1)); print(info["counts"])
 
 
+def kin(agarwal_xlsx, mathieson_xlsx):
+    """KIN1 rates from the literature (both CC BY 4.0): per-gene mRNA and protein half-lives in hours -> colab/markov/kin_bundle.npz.
+    mRNA: Agarwal & Kelley 2022 Genome Biol 23:245 (doi 10.1186/s13059-022-02811-x), Additional file 2, 'human' sheet: 54 half-life
+      datasets (log scale, units differ between labs). Each dataset is z-scored over genes; a gene's value is the mean z over the datasets
+      that measured it, mapped to hours as 10^(log10(9 h) + 0.25 z) -- 9 h is the median of the K562 4sU dataset (Bazzini), 0.25 its
+      spread in log10 units.
+    protein: Mathieson et al. 2018 Nat Commun 9:689 (doi 10.1038/s41467-018-03106-1), Supplementary Data 2, 'high qual' sheet: the median
+      over the human primary cells (B, NK, hepatocytes, monocytes; both replicates) of the half-life in hours; mouse neurons left out."""
+    import pandas as pd
+    c10 = _load("celltype10"); cbb = c10.cbb; H = cbb.hgnc()
+    d = pd.read_excel(agarwal_xlsx, sheet_name="human"); cols = [c for c in d.columns if c not in ("Ensembl Gene Id", "Gene name")]
+    V = d[cols].apply(pd.to_numeric, errors="coerce"); Z = (V - V.mean()) / V.std(); z = Z.mean(axis=1, skipna=True); n = Z.notna().sum(axis=1)
+    ens = d["Ensembl Gene Id"].astype(str).str.split(".").str[0]; ok = (n >= 1) & ens.str.startswith("ENSG")
+    m_gene, m_hl, m_n = ens[ok].values, (10 ** (np.log10(9.0) + 0.25 * z[ok].values)).astype(np.float32), n[ok].values.astype(np.int16)
+    pm = pd.read_excel(mathieson_xlsx, sheet_name="protein half lives high qual"); hc = [c for c in pm.columns if c.endswith("half_life") and not c.startswith("Mouse")]
+    pv = pm[hc].apply(pd.to_numeric, errors="coerce").median(axis=1, skipna=True); pe = np.array([H["sym"].get(str(g)) or H["ali"].get(str(g)) or "" for g in pm.gene_name])
+    okp = (pe != "") & np.isfinite(pv.values) & (pv.values > 0)
+    A = dict(mrna_gene=np.array(m_gene), mrna_hl_h=m_hl, mrna_datasets=m_n, prot_gene=pe[okp], prot_hl_h=pv.values[okp].astype(np.float32))
+    f = os.path.join(OUTD, "kin_bundle.npz"); np.savez_compressed(f, **A)
+    info = dict(file="kin_bundle.npz", bytes=os.path.getsize(f), sha256=hashlib.sha256(open(f, "rb").read()).hexdigest(), mrna_genes=int(len(m_gene)), mrna_median_h=float(np.median(m_hl)),
+                protein_genes=int(okp.sum()), protein_median_h=float(np.median(pv.values[okp])),
+                sources={"Agarwal & Kelley 2022 Genome Biol, Additional file 2 (doi 10.1186/s13059-022-02811-x)": "CC BY 4.0",
+                         "Mathieson et al. 2018 Nat Commun, Supplementary Data 2 (doi 10.1038/s41467-018-03106-1)": "CC BY 4.0"})
+    json.dump(info, open(os.path.join(OUTD, "kin_bundle_info.json"), "w"), indent=1); print(json.dumps(info, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "kin":
+        kin(sys.argv[2], sys.argv[3])
+    else:
+        main()
