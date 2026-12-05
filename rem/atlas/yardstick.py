@@ -168,8 +168,8 @@ def rescore():
         sig = [r for r in rows if r["ceiling"] >= MIN_CEIL]; keys = sorted({k[2:] for r in rows for k in r if k.startswith("s_")})
         d = dict(n=len(rows), n_signal=len(sig), old_median_r={k: _med([r.get(f"r_{k}") for r in rows]) for k in keys}, share_signal={k: _med([r.get(f"s_{k}") for r in sig]) for k in keys},
                  r_responding_genes={k: _med([r.get(f"rr_{k}") for r in sig]) for k in ("usual", "base", "ai1", "wrong")})
-        cq = np.array([r["ceiling"] for r in rows]); bins = np.quantile(cq, [0.2, 0.4, 0.6, 0.8]) if len(rows) >= 25 else []
-        d["share_by_ceiling_fifth"] = {str(q + 1): {k: _med([r.get(f"s_{k}") for r in rows if np.searchsorted(bins, r["ceiling"], side="right") == q]) for k in keys} for q in range(5)} if len(bins) else {}
+        cq = np.array([r["ceiling"] for r in rows]); fifth = (np.argsort(np.argsort(cq, kind="stable"), kind="stable") * 5 // max(len(rows), 1)) if len(rows) >= 25 else None   # by rank (many ceilings tie)
+        d["share_by_ceiling_fifth"] = {str(q + 1): dict(ceiling=_med(cq[fifth == q].tolist()), **{k: _med([r.get(f"s_{k}") for r, f in zip(rows, fifth) if f == q]) for k in keys}) for q in range(5)} if fifth is not None else {}
         checks = {}
         for good, bad in (("other_screen", "usual"), ("usual", "wrong"), ("ai1", "wrong"), ("ai1", "usual"), ("base", "usual"), ("ai1", "base")):
             dd = np.array([r.get(f"s_{good}", np.nan) - r.get(f"s_{bad}", np.nan) for r in sig], float); dd = dd[np.isfinite(dd)]
