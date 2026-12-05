@@ -420,3 +420,8 @@ In total, 44,082 facts and 16 layers were added.
 
 - **What:** each perturbation gets a ceiling (how well a repeat of the experiment agrees: standard errors calibrated on the switch-offs measured twice; K562 genome-wide via the other K562 screen). Only perturbations with ceiling >= 0.45 are scored, as r / ceiling. `python3 -I rem/atlas/yardstick.py ceilings | rescore`.
 - **Result:** the yardstick separates good from bad (other K562 screen > usual > wrong perturbation everywhere). AI1 reaches 0.61 of a repeat in K562, 0.68 HepG2, 0.53 Jurkat, 0.74 RPE1 (usual response 0.33 / 0.61 / 0.41 / 0.71). Biggest gaps: Jurkat, K562, stem cells (VCC 0.22 vs repeat 0.83), cell lines x compounds (EmeraldBay 0.40 vs 0.72). Only 6% of K562 genome-wide switch-offs show signal with the current ceiling. `outputs/yardstick/`; ledger note `YARDSTICK-1`.
+
+## Data at full size (colab/xdata/pull.py; 2026-12-05; plan phase 2, run in Colab, data on the user's Drive)
+
+- **What:** 12 CRISPRi screens in 8 cell types (figshare 34002315, one pipeline, split halves for real repeat ceilings) and all of Tahoe-100M's pseudobulk drug responses, reduced to the brain's 8,248 genes. Final-test parts sealed before reading (ledger `SEAL-1`): iPSC and HEK293T whole, even-chromosome switch-offs in HCT116 / H1, half the drugs on half the cell lines.
+- **Result:** about 10,000 open switch-offs with signal in 6 cell types (K562 3,701, RPE1 1,616, Jurkat 1,454, HepG2 1,208, HCT116 1,102, H1 990); sealed: 20,212 switch-offs in two new cell types + 4,671 new switch-offs. Drugs: 51,897 open units, 2,549 with signal (most drug responses are near noise: repeat r 0.10). Card: `outputs/xdata/data_card.json`; ledger `DATA-1`.

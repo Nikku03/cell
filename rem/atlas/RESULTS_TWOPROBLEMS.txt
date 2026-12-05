@@ -7718,3 +7718,31 @@ YARDSTICK (PLAN PHASE 1): SHARE OF A REPEAT, ON PERTURBATIONS WITH SIGNAL  (rem/
     both trained on few examples. HepG2 and RPE1 are close to what the usual response already gives.
   PASS RULE for the sealed test (written now, used once): median gain >= +0.05 share of a repeat, one-sided sign test p < 0.05, BH.
   Outputs: outputs/yardstick/ (ceilings_dev.json, rescore_dev.json); ledger note YARDSTICK-1.
+
+DATA AT FULL SIZE (PLAN PHASE 2)  (colab/xdata/pull.py, colab/cellbrain_data.ipynb; 2026-12-05; run by the user in Colab; data stay on the
+  user's Google Drive, cellbrain_data/, about 4 GB; only the data card is here: outputs/xdata/data_card.json)
+  SOURCES: 12 CRISPRi screens in 8 cell types processed with one pipeline (figshare 34002315, CC BY-NC-SA 4.0), read from inside the archives by
+    range requests; Tahoe-100M pseudobulk drug responses (Hugging Face, CC0), all 1,026 files. Kept: the brain's 8,248 genes.
+  SEALED BEFORE READING (ledger SEAL-1): whole cell types iPSC and HEK293T; even-autosome switch-offs in HCT116, Pan H1, VCC; old-EXAM drugs x
+    sealed-half cell lines in Tahoe. Sealed parts sit in separate files; the card gives counts only.
+  KNOCKDOWNS (valid = target expressed and knocked down >= 10%; signal = split-half ceiling >= 0.45):
+                              open valid   with signal   median ceiling    sealed valid
+    K562 genome-wide          6,823        2,425         0.33              -
+    K562 essential            1,779        1,276         0.66              -
+    RPE1                      1,813        1,616         0.84              -
+    Jurkat                    1,960        1,454         0.65              -
+    HepG2                     1,815        1,208         0.62              -
+    HCT116 (new)              4,552        1,102         0.27              3,551 (even chromosomes)
+    H1 Pan (new)              1,312          804         0.56              1,027
+    H1 VCC                      200          186         0.94                 93
+    HEK293T (new, sealed)         -            -           -               9,118 (whole cell type)
+    iPSC x4 (new, sealed)         -            -           -              11,094 (whole cell type)
+    -> about 10,000 open switch-offs with signal in 6 cell types.
+  DRUGS (Tahoe-100M): 51,897 open units (50 lines x 379 drugs x 3 doses, 14 plates), 14,346 sealed. 5,982 units measured on two plates:
+    median repeat r 0.10 -- most drug x line responses are near noise; the standard-error reliability ranks the repeats only weakly
+    (Spearman 0.35). Median ceiling 0.31; 2,549 units with signal (we used 150 units before).
+  STOP RULE (too few strong units or cell types): not met -- go on to phase 4.
+  CAVEATS: the four old cell types are the same experiments as before, reprocessed (what is new there: real split-half ceilings); K562
+    genome-wide has signal in 35% of switch-offs (phase 1's cross-screen estimate of 6% was too low, as noted then); HCT116 is shallow (24%);
+    drug ceilings rest on a weak calibration, so drug practice scores use measured repeats where they exist.
+  Fix on the way: the card step first stopped on a naming clash (ledger DATA-FIX-1); rerun with the fixed card code only.
