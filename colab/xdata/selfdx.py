@@ -53,16 +53,32 @@ def pool(m, extra=None):
     m.X.set_pool(p)
 
 
+def by_ds(D, rows):
+    """the engine works on rows of ONE dataset at a time: yield (positions, rows) per dataset"""
+    rows = np.asarray(rows); ds = D.r["ds"][rows]
+    for d in np.unique(ds):
+        k = np.nonzero(ds == d)[0]; yield k, rows[k]
+
+
 def pred(m, rows, zs=False, generic=False, cell_from=None, bs=64):
-    t = m.torch; X = m.X; out = []; m.net.eval()
+    t = m.torch; X = m.X; out = np.zeros((len(rows), m.D.G), np.float32); m.net.eval()
     with t.no_grad():
-        for a in range(0, len(rows), bs):
-            b = t.tensor(rows[a:a + bs], device=X.dev); cf = None if cell_from is None else t.full((len(b),), cell_from, device=X.dev, dtype=t.long)
-            x = m.inputs(b, zs, None, cf)
-            if generic:
-                x["e"] = t.full_like(x["e"], m.generic_e); x["ue"] = [m.generic_e] * len(x["ue"])
-            out.append(m.net(x).float().cpu().numpy())
-    return np.concatenate(out) if out else np.zeros((0, m.D.G), np.float32)
+        for k, sub in by_ds(m.D, rows):
+            for a in range(0, len(sub), bs):
+                b = t.tensor(sub[a:a + bs], device=X.dev); cf = None if cell_from is None else t.full((len(b),), cell_from, device=X.dev, dtype=t.long)
+                x = m.inputs(b, zs, None, cf)
+                if generic:
+                    x["e"] = t.full_like(x["e"], m.generic_e); x["ue"] = [m.generic_e] * len(x["ue"])
+                out[k[a:a + bs]] = m.net(x).float().cpu().numpy()
+    return out
+
+
+def src(m, rows, zs=False):
+    """sources and flags for rows of any mix of datasets (grouped by dataset)"""
+    Sx = np.zeros((len(rows), A.NS, m.D.G), np.float32); F = np.zeros((len(rows), A.NS), np.float32)
+    for k, sub in by_ds(m.D, rows):
+        Sx[k], F[k] = A.src_np(m, sub, zs)
+    return Sx, F
 
 
 def share(D, P, rows, Y=None, c=None):
@@ -87,7 +103,7 @@ def evaluate(m, sets, rng):
     for name, (rows, Y, c) in sets.items():
         if len(rows) == 0:
             continue
-        S, _ = A.src_np(m, rows); lin = np.stack([S[k, 0] + W.get(int(D.r["ds"][i]), np.zeros(A.NS - 1)) @ S[k, 1:] for k, i in enumerate(rows)])
+        S, _ = src(m, rows); lin = np.stack([S[k, 0] + W.get(int(D.r["ds"][i]), np.zeros(A.NS - 1)) @ S[k, 1:] for k, i in enumerate(rows)])
         out[name] = dict(n=int(len(rows)), ai=A.med(share(D, pred(m, rows), rows, Y, c)), learner=A.med(share(D, lin, rows, Y, c)))
     return out
 
@@ -102,7 +118,7 @@ def free(*ms):
 def q1(D, M, rng):
     """where do I fail? practice switch-offs with signal, all six cell types"""
     r = D.r; X = M.X; pool(M); rows = np.nonzero((r["kind"] == 0) & (r["split"] == 2) & (r["ceil"] >= A.MIN_CEIL))[0]
-    P = pred(M, rows); Y = D.Y[rows].astype(np.float32); sh = share(D, P, rows, Y); S, _ = A.src_np(M, rows)
+    P = pred(M, rows); Y = D.Y[rows].astype(np.float32); sh = share(D, P, rows, Y); S, _ = src(M, rows)
     agree = A.rowr(S[:, 2], Y - S[:, 0]); inpool = X.inpool.cpu().numpy(); cells_of = {}
     for i in np.nonzero(inpool & (r["kind"] == 0))[0]:
         cells_of.setdefault(r["pert"][i], set()).add(r["cellname"][i])

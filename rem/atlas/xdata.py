@@ -316,7 +316,91 @@ def record_eyes(path):
     r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "eyes.json"), "w"), indent=1)
     print("\n".join(r.get("report", [])))
 
+
+# ---------------------------------------------------------------- the AI's own eyes (colab/xdata/webeyes.py, colab/cellbrain_webeyes.ipynb)
+FILES_WEB = (("colab/xdata", "ai1x.py"), ("colab/xdata", "selfdx.py"), ("colab/xdata", "webeyes.py"), ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha_web():
+    h = hashlib.sha256()
+    for d, f in FILES_WEB:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+WEB_NOTES = [
+    ("EYES-1-WITHDRAWN", "EYES-1 (Claude reading the literature through the Claude API) was not run: the user chose the AI's own capability instead "
+                         "('no i dont wanna use claude, i want its own capability'). colab/xdata/eyes.py and colab/cellbrain_eyes.ipynb stay in the repository unused."),
+    ("SELFDX-FIX-1", "Error found in the self-diagnosis (SELFDX-RESULT-1, code 7722948c4489f9cc): selfdx.pred and the source helper were called on rows of several "
+                     "datasets at once, but the engine takes the dataset from the first row of a batch, so rows after a dataset boundary inside a batch got another "
+                     "screen's usual response and dataset vector. Affected: Q1 'where I fail' (about a fifth of its rows; e.g. HepG2 reported 0.60, phase 4 measured "
+                     "0.80; Jurkat 0.68 vs 0.76), and the absolute values of Q2 (data curve) and Q4 (design size), whose comparisons carry the same error on both "
+                     "sides. Not affected (single-dataset rows): the few measured switch-offs of a new cell type (+0.04 to +0.12), the atlas tests, the cell-type "
+                     "curve. Fixed: rows are grouped by dataset (selfdx.by_ds); the corrected Q1 table is recomputed in the WEBEYES run."),
+    ("EYES-2", "The AI's own eyes (colab/xdata/webeyes.py), asked by the user. A search-and-read module inside the model, no language model: it downloads open "
+               "libraries of published switch-off experiments (Enrichr: PerturbAtlas, RummaGEO gene perturbations, CREEDS, TF perturbations, TF loss of function, "
+               "LINCS L1000 CRISPR knockout consensus), looks every experiment up at NCBI GEO (E-utilities) to learn its cell type, and reads each as a +1 / -1 "
+               "vector over the 8,248 genes (human, single gene, loss of function). Never read: PerturbSeq_ReplogleK562 / RPE1 and sci-Plex libraries, studies "
+               "whose GEO record names a Perturb-seq / CROP-seq / single-cell or genome-wide CRISPR screen, the screens' accessions. First look (2026-12-05, "
+               "from this machine): 11,346 experiments for 6,370 genes -- 5,158 L1000 consensus, 6,188 published; by cell type HEK293 205, HCT116 108, hESC 70, "
+               "HepG2 57, K562 45, Jurkat 18, RPE1 6, iPSC 6, other 4,160, unknown 1,497. Four new sources with learnt gates (this gene in this cell type; "
+               "this gene elsewhere; this cell type's other published switch-offs, one vote per study; related genes), open also when the cell type is unseen. "
+               "Models with eyes: MAIN, NEW-HCT116, NEW-JURKAT; references: the phase 4 models without eyes on the same practice rows. GATES (share = r / "
+               "ceiling, ceiling >= 0.45; PASS = median paired gain >= +0.05, one-sided sign test p < 0.05, controls p < 0.05): E-CELL -- never-seen HCT116 + "
+               "Jurkat pooled, AI with eyes vs the best of {AI without eyes, carry-over, generic, nearest cell type}; controls: eyes open beats eyes closed, the "
+               "right cell type's published behaviour beats HEK293's. E-PERT -- practice switch-offs of HCT116 + H1, AI with eyes vs the best of {AI without eyes, "
+               "hand-built learner with the same eyes, usual}; control: the right switch-off beats another. Practice data only; the sealed data stay closed; a "
+               "pass makes that family eligible for a separately declared final test with eyes."),
+]
+
+
+def web_note():
+    committed4(); sha = code_sha_web()
+    for cid, note in WEB_NOTES:
+        e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id=cid, op="note", note=note)
+        if cid == "EYES-2":
+            e.update(code_sha=sha, commit=head(), runs_on="Colab L4 GPU (colab/cellbrain_webeyes.ipynb); no API key, no cost")
+        open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n")
+    print("EYES-2", sha, head())
+
+
+def notebook_web():
+    committed4(); sha, c = code_sha_web(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# The AI with its own eyes\n\n"
+           "No Claude, no other AI, no key, no cost. The AI gets a **search-and-read module of its own**:\n\n"
+           "1. **It searches** open libraries of published gene switch-off experiments (about 6,000 experiments from the literature, plus a large knockout atlas).\n"
+           "2. **It looks each experiment up** at the public NCBI GEO database to find out which cell type it was done in.\n"
+           "3. **It reads** each experiment as numbers: which genes went up, which went down.\n"
+           "4. **It learns for itself how far to trust what it sees** -- the evidence enters the network as four new inputs with learnt weights.\n\n"
+           "The screens the AI is graded on are never read. The test is on practice data only (new switch-offs in HCT116 and stem cells; the never-seen "
+           "cell types HCT116 and Jurkat); the locked final test stays closed. The rules for passing were written down first (ledger EYES-2).\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all**. About 40-50 minutes (the first 5-10 are the eyes searching the web). "
+           "When it says **tell Claude it is ready**, tell Claude."),
+        code("import torch\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_WEB) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_WEB)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (EYES-2)')"),
+        code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{ai}/ai1x_MAIN.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'"),
+        code(f"!python3 /content/ai/webeyes.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
+        code(f"assert os.path.exists('{ai}/webeyes.json'), 'not written -- paste the error to Claude'\nprint('saved to Google Drive: cellbrain_ai/webeyes.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_webeyes.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_webeyes.ipynb")
+
+
+def record_web(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "webeyes.json"), "w"), indent=1)
+    print("\n".join(r.get("report", [])))
+
 if __name__ == "__main__":
     {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2]),
      "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2]),
-     "eyes_note": eyes_note, "notebook_eyes": notebook_eyes, "record_eyes": lambda: record_eyes(sys.argv[2])}[sys.argv[1]]()
+     "eyes_note": eyes_note, "notebook_eyes": notebook_eyes, "record_eyes": lambda: record_eyes(sys.argv[2]),
+     "web_note": web_note, "notebook_web": notebook_web, "record_web": lambda: record_web(sys.argv[2])}[sys.argv[1]]()
