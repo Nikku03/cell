@@ -430,3 +430,8 @@ In total, 44,082 facts and 16 layers were added.
 
 - **What:** AI1's design trained on 52,202 rows (6 cell types of switch-offs, Tahoe drug units, DepMap atlas, drug targets / mechanism / SMILES); MAIN + two models that never see HCT116 / Jurkat. Gate declared first (`P4-GATE-1`): beat the best simple method by >= 0.05 share of a repeat with controls passing.
 - **Result:** all three gates FAIL, so the final test stays sealed. The AI beats every baseline everywhere (p 1e-9 to 1e-47) but by +0.033 (new switch-offs, 0.53 vs 0.42), +0.019 (never-seen cell types, 0.51 vs 0.48) and +0.014 (drugs, 0.975 vs 0.960 -- the simple learner is already at 96% of a repeat). A never-seen cell's atlas barely helps (HCT116). `outputs/xdata/ai1x_practice.json`; ledger `P4-RESULT-1`.
+
+## Self-diagnosis: the AI tests itself (colab/xdata/selfdx.py; 2026-12-05; Colab L4; practice data only)
+
+- **What:** asked by the user ("tell the ai to ask itself why is it failing"): the phase 4 models test where they fail, whether more data / cell types help, what missing information helps (measured switch-offs of a new cell type, atlas), and whether the network size matters.
+- **Result:** fails where a switch-off acts cell-specifically (0.39 vs 0.84 of a repeat), on non-essential genes, stem cells (0.41) and cell-type marker genes. Best fix measured: 50-200 measured switch-offs of a new cell type (+0.09 to +0.11); the atlas helps only when a similar cell type was trained (Jurkat +0.11, HCT116 +0.01); doubling the data +0.06 (shrinking); bigger network and more cell types of the same kinds: no gain. The second-screen test was void by design. `outputs/xdata/selfdx.json`; ledger `SELFDX-RESULT-1`.

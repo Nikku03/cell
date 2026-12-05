@@ -7767,3 +7767,27 @@ PLAN PHASE 4: THE AI RETRAINED ON THE FULL DATA -- PRACTICE GATE  (colab/xdata/a
     of cell state we do not have, not another model; (3) for new switch-offs the AI's lead is real but small per switch-off; stem
     cells (H1 0.46-0.50) and the shallow HCT116 screen are where most room is left.
   Outputs: outputs/xdata/ai1x_practice.json; models on the user's Drive (cellbrain_ai/); ledger P4-RESULT-1.
+
+SELF-DIAGNOSIS: THE AI TESTS ITSELF -- WHY DOES IT FAIL, WHAT WOULD MAKE IT BETTER  (colab/xdata/selfdx.py; 2026-12-05; user's Colab L4,
+  24 min, code 7722948c4489f9cc; planned in the ledger first: SELFDX-1; practice data only, sealed data closed)
+  Asked by the user: "how about we tell the ai to ask itself why is it failing, or what will be needed to make itself better".
+  WHERE IT FAILS (1,273 practice switch-offs with signal; median 0.58 of a repeat; 24% below 0.3):
+    cell type        H1 stem cells 0.41 | HCT116 0.58 | K562 0.59 | HepG2 0.60 | Jurkat 0.68 | RPE1 0.82
+    cell-specific    response unlike the same switch-off in other cells (r < 0.1; 400 units) 0.39 | alike (> 0.5) 0.84
+    coverage         measured in 0-1 other cell types 0.35-0.38 | in 2 or more 0.63-0.70
+    gene             not essential 0.39 | essential 0.72;   weakest fifth of strength 0.38 | strongest 0.70
+    read-out genes   low-RNA genes predicted worst (gene-wise r 0.19 vs 0.50); worst: S100A4, COTL1, TPM1, TMSB4X, SPTBN1, GLRX, S100A10,
+                     KRT18, S100A11, DST (cytoskeleton and cell-type marker genes)
+  WHAT WOULD HELP (measured gain in share of a repeat; the gate asked for +0.05):
+    measured switch-offs of a never-seen cell type (Jurkat): 10 -> +0.04, 50 -> +0.09, 200 -> +0.11, ~800 -> +0.12 (levels off by ~200)
+    the cell's atlas: Jurkat right vs none +0.11 (vs wrong +0.08); HCT116 +0.01 -- it helps only when a similar cell type is in training
+    more of the same data: 25% -> 0.34, 50% -> 0.45, 100% -> 0.51: +0.06 for the last doubling, shrinking
+    more cell types of the kinds we have (Jurkat from 3 vs 5): no gain (0.558 vs 0.555)
+    bigger network -0.009, smaller -0.001: the design is not the limit
+    second screen of the same switch-off in the same cell (K562): VOID -- by construction both K562 screens' rows of a practice gene are
+      held out, so nothing was hidden (my design error)
+  THE AI'S ANSWER, IN SHORT: it fails where a switch-off acts differently in this cell type than in others (non-essential genes,
+    stem cells, cell-type marker genes). What helps most is a small measurement in the new cell type itself -- about 50-200 measured
+    switch-offs gives +0.09 to +0.11 -- not a bigger network and not more cell types of the same kinds. Caveat: few-shot was tested on one
+    cell type and against its own zero-shot score, not against a baseline that also gets the measured switch-offs.
+  Outputs: outputs/xdata/selfdx.json; ledger SELFDX-RESULT-1.
