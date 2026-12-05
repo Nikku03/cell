@@ -1,0 +1,322 @@
+"""XDATA -- bookkeeping for the plan's phase 2 data notebook (colab/cellbrain_data.ipynb; worker colab/xdata/pull.py).
+
+  python3 -I rem/atlas/xdata.py seal       append the sealing rules (ledger SEAL-1) with the code hash; run after the code is committed
+  python3 -I rem/atlas/xdata.py notebook   write colab/cellbrain_data.ipynb pinned to the committed code
+  python3 -I rem/atlas/xdata.py record <data_card.json>   copy the card (counts and ceilings only) to outputs/xdata/ and print it
+  python3 -I rem/atlas/xdata.py gate4 | notebook4 | record4 <ai1x_practice.json>   phase 4: declare the practice gate, notebook, record
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+R = lambda *p: os.path.normpath(os.path.join(HERE, "..", "..", *p))
+FILES = ("pull.py", "remote.py", "xdata_bundle.npz")
+LEDGER = R("rem", "atlas", "cellbrain_ledger.jsonl")
+REPO = "Nikku03/cell"
+
+
+def code_sha():
+    h = hashlib.sha256()
+    for f in FILES:
+        h.update(open(R("colab", "xdata", f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+def head():
+    return subprocess.check_output(["git", "-C", R(), "rev-parse", "HEAD"], text=True).strip()
+
+
+def committed():
+    st = subprocess.check_output(["git", "-C", R(), "status", "--porcelain", "--", "colab/xdata"], text=True).strip()
+    assert not st, "commit colab/xdata first:\n" + st
+
+
+SEAL = ("Sealing rules for the fresh final test (plan phases 3-5), written down before any of the new data were read (colab/xdata/pull.py "
+        "applies them while pulling and writes sealed units to separate files that no training or practice step opens before the claims "
+        "are declared). (1) New cell types: two whole cell types never used before -- iPSC (Feng-gwsf, Feng-gwsnf, Feng-ts, "
+        "Nourreddine-GW-ipsc) and, of the two Huang X-Atlas cell types, the one with the smaller sha256('cellbrain-seal1:' + name) = HEK293T "
+        "(HCT116 stays open). H1 is not new (VCC was used); K562, RPE1, Jurkat and HepG2 are not new. (2) New switch-offs: in the open "
+        "screens of cell types not used before (Huang-HCT116, Pan-GW-hESC, VCC), switch-offs whose target gene lies on an even autosome; "
+        "VCC targets exported before (BR10 / CL10) stay open. The four old cell types are open throughout: their even chromosomes, the old "
+        "test set looked at five times, become practice data. (3) Drugs: Tahoe-100M units whose drug is in the old EXAM half "
+        "(sha256('drug:' + drug key) even, the CellGemma rule) and whose cell line has sha256('cellbrain-seal1:line:' + Cellosaurus id) "
+        "even, except the (drug, line) pairs of the 150 units exported before. The control (unperturbed) profile of a sealed cell type may be "
+        "used as an input. Data card: counts only for sealed parts.")
+
+
+def seal():
+    committed(); sha = code_sha()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="SEAL-1", op="note", note=SEAL, code_sha=sha, commit=head(),
+             runs_on="Colab (colab/cellbrain_data.ipynb); data stay on the user's Google Drive (cellbrain_data/)")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("SEAL-1", sha, e["commit"])
+
+
+def notebook():
+    committed(); sha, c = code_sha(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/colab/xdata/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    out = "/content/drive/MyDrive/cellbrain_data"
+    cells = [
+        md("# Cellbrain data at full size (plan phase 2)\n\n"
+           "This notebook collects the perturbation data the plan needs and keeps it on your Google Drive (`cellbrain_data/`, about 4 GB):\n\n"
+           "* **12 CRISPRi screens in 8 cell types** (K562 x2, RPE1, Jurkat, HepG2, HCT116, HEK293T, iPSC x4, H1 x2), processed with one pipeline "
+           "(figshare 34002315, CC BY-NC-SA 4.0, non-commercial). Only the needed tables are read from inside the archives (about 30 GB of reads).\n"
+           "* **Tahoe-100M drug responses** for 50 cancer cell lines x 379 drugs x 3 doses (Hugging Face tahoebio/Tahoe-100M, CC0): 1,026 files, 89 GB, "
+           "read one by one and reduced to the brain's 8,248 genes.\n\n"
+           "The parts kept for the final test are **sealed** while pulling (separate files; rules in the ledger, SEAL-1). No model is trained here.\n\n"
+           "**How to run:** any runtime works (no GPU needed); a high-RAM runtime is safer. Runtime -> **Run all**. It takes about 2-3 hours. "
+           "If it stops, just **Run all** again: finished parts are skipped. At the end it prints the data card; when it says "
+           "**tell Claude it is ready**, tell Claude."),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/xdata\n" +
+             "".join(f"!curl -fsSL -o /content/xdata/{f} {raw}{f}\n" for f in FILES) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(FILES) + ":\n    h.update(open('/content/xdata/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches the declaration (SEAL-1)')"),
+        code("from google.colab import drive\ndrive.mount('/content/drive')\n!df -h /content | tail -1\n!free -g | head -2"),
+        md("**Step 1 -- the 12 screens** (about 30-60 minutes)."),
+        code(f"!python3 /content/xdata/pull.py screens --bundle /content/xdata/xdata_bundle.npz --out {out}"),
+        md("**Step 2 -- Tahoe-100M drug responses** (about 1.5-2 hours; progress shows minutes left)."),
+        code(f"!python3 /content/xdata/pull.py tahoe --bundle /content/xdata/xdata_bundle.npz --out {out} --work /content/tahoe_tmp"),
+        md("**Step 3 -- the data card** (counts and ceilings; sealed parts: counts only)."),
+        code(f"!python3 /content/xdata/pull.py card --bundle /content/xdata/xdata_bundle.npz --out {out}\n"
+             "print('\\nsaved to Google Drive: cellbrain_data/data_card.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[]), kernelspec=dict(name="python3", display_name="Python 3"), language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_data.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_data.ipynb")
+
+
+def record(card):
+    C = json.load(open(card)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(C, open(R("outputs", "xdata", "data_card.json"), "w"), indent=1)
+    for ds, v in C["screens"].items():
+        print(ds, v if not isinstance(v, dict) else (v["cell"], v["perturbations"], v["open"], v["sealed"]))
+    print(json.dumps(C.get("by_cell_type"), indent=1)); print(json.dumps(C.get("tahoe"), indent=1)[:3000])
+
+
+
+
+# ---------------------------------------------------------------- phase 4: train + practice gate (colab/xdata/ai1x.py, colab/cellbrain_ai.ipynb)
+FILES4 = (("colab/xdata", "ai1x.py"), ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha4():
+    h = hashlib.sha256()
+    for d, f in FILES4:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+GATE = ("Plan phase 4 practice gate, written down before the run (colab/xdata/ai1x.py). The AI1 design retrained on the open data of phase 2 "
+        "(8 screens in 6 cell types, valid switch-offs; Tahoe units with >= 20 cells), sources from training rows only, loss 1 - Pearson r "
+        "weighted by reliability, a quarter of knockdown batches zero-shot; DepMap 24Q4 RNA level and dependency plus each screen's control "
+        "level as the atlas; drug targets, mechanism and SMILES pieces as tokens. Splits: practice = switch-offs on chromosomes 3/11/19 in "
+        "HCT116 and H1, 5/13/21 in K562, RPE1, Jurkat, HepG2; validation (early stopping) = chromosomes 7/17; drugs by (drug, line) pair, "
+        "sha256('cellbrain-p4:' + drug key + '|' + line) mod 8 = 0 practice, 1 validation. Models: MAIN, NEW-HCT116, NEW-JURKAT (cell type "
+        "left out entirely). Gate (share = r / ceiling, rows with ceiling >= 0.45; PASS = median gain >= +0.05 over the best baseline, "
+        "one-sided sign test p < 0.05, and the controls p < 0.05): G-PERT (decides the sealed new-switch-off test) -- practice switch-offs "
+        "of HCT116 and H1, MAIN vs the best of usual response / hand-built learner (per-dataset least-squares weights on the same sources); "
+        "control: another practice switch-off of the same screen. G-CELL (decides the sealed new-cell-type test) -- NEW-HCT116 on HCT116 and "
+        "NEW-JURKAT on Jurkat (training-chromosome switch-offs, pooled) vs the best of carry-over / generic knockdown response / nearest "
+        "cell type's response; controls: the right cell's atlas beats K562's (HCT116) and RPE1's (Jurkat), each. G-DRUG (decides the "
+        "sealed drug test) -- practice (drug, line, dose) units measured on two plates, y = mean, ceiling from the two plates; MAIN vs the "
+        "best of usual / line's average / same drug in other lines / hand-built learner; control: another practice drug in the same line. "
+        "A family that fails gets no final-test look; diagnosis then on practice data only.")
+
+
+def gate4():
+    committed4(); sha = code_sha4()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="P4-GATE-1", op="note", note=GATE, code_sha=sha, commit=head(),
+             runs_on="Colab L4 GPU (colab/cellbrain_ai.ipynb); data from the user's Drive (cellbrain_data/, open files only)")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("P4-GATE-1", sha, e["commit"])
+
+
+def committed4():
+    st = subprocess.check_output(["git", "-C", R(), "status", "--porcelain", "--", "colab/xdata", "colab/markov"], text=True).strip()
+    assert not st, "commit first:\n" + st
+
+
+def notebook4():
+    committed4(); sha, c = code_sha4(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, out = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# Cellbrain AI on the full data -- training and practice check (plan phase 4)\n\n"
+           "The same AI design as before (AI1), now trained on the data collected in phase 2 (on your Drive in `cellbrain_data/`): about 20,000 "
+           "valid switch-offs in 6 cell types and about 50,000 drug units. Three models are trained: the main one, and two that never see one cell "
+           "type (HCT116, Jurkat) to practise predicting a new cell type.\n\n"
+           "Then the **practice check**: on data held out from training, the AI must beat the best simple method by at least 0.05 of what a repeat "
+           "of the experiment reaches, and the controls must pass. The rules were written down before this run (ledger P4-GATE-1). The sealed "
+           "final-test data are **not** opened here.\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then Runtime -> **Run all**. About 1 hour. Results go to your Drive in "
+           "`cellbrain_ai/` (the models and a small `ai1x_practice.json`). When it says **tell Claude it is ready**, tell Claude."),
+        code("import torch\nprint('torch', torch.__version__)\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES4) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES4)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches the declaration (P4-GATE-1)')"),
+        code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{data}/data_card.json'), 'phase 2 data not found on Drive (cellbrain_data/)'\n!nvidia-smi --query-gpu=name,memory.total --format=csv\n!free -g | head -2"),
+        code(f"!python3 /content/ai/ai1x.py run --data {data} --out {out} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
+        code(f"import json, os\nf = '{out}/ai1x_practice.json'\nassert os.path.exists(f), 'practice results not written -- paste the error to Claude'\n"
+             "r = json.load(open(f))\nfor k, g in r['gates'].items():\n    if k.startswith('G-'):\n        print(k, g.get('verdict'), {x: g.get(x) for x in ('n', 'best_baseline', 'median_gain', 'sign_p')})\n"
+             "print('\\nsaved to Google Drive: cellbrain_ai/ai1x_practice.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_ai.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_ai.ipynb")
+
+
+def record4(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "ai1x_practice.json"), "w"), indent=1)
+    for k, v in r.get("screens", {}).items():
+        print(k, v)
+    for k, g in r["gates"].items():
+        print(k, g.get("verdict"), {x: g.get(x) for x in ("n", "best_baseline", "share", "median_gain", "sign_p", "controls")})
+
+
+
+# ---------------------------------------------------------------- self-diagnosis (colab/xdata/selfdx.py, colab/cellbrain_selfdx.ipynb)
+FILES_SDX = (("colab/xdata", "ai1x.py"), ("colab/xdata", "selfdx.py"), ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha_sdx():
+    h = hashlib.sha256()
+    for d, f in FILES_SDX:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+SDX = ("Self-diagnosis run planned (asked by the user: 'tell the ai to ask itself why is it failing, or what will be needed to make itself better'). "
+       "Practice data only; the sealed final-test data stay closed (the code refuses '__sealed' files). The phase 4 models answer by testing "
+       "themselves: Q1 where they fail (practice switch-offs by cell type, strength, knockdown, target level / essentiality, number of other cell "
+       "types measuring the switch-off, agreement with other cell types; worst read-out genes); Q2 whether more data helps (retrain on 25% and "
+       "50% of training genes / drug-line pairs; never-seen Jurkat from 3 vs 5 training cell types); Q3 what missing information helps most "
+       "(10 / 50 / 200 / about 1,000 measured switch-offs of a never-seen cell type; right vs wrong vs no atlas; a second K562 screen of the "
+       "same switch-off); Q4 whether the design is the limit (smaller and bigger networks). A report ranks the fixes by measured gain in "
+       "share of a repeat. Diagnosis only: no claims, no gate.")
+
+
+def sdx_note():
+    committed4(); sha = code_sha_sdx()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="SELFDX-1", op="note", note=SDX, code_sha=sha, commit=head(),
+             runs_on="Colab L4 GPU (colab/cellbrain_selfdx.ipynb)")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("SELFDX-1", sha, e["commit"])
+
+
+def notebook_sdx():
+    committed4(); sha, c = code_sha_sdx(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# The AI asks itself: why do I fail, and what would make me better?\n\n"
+           "The AI cannot think in words, so it answers by **testing itself** on practice data (the locked final test stays closed):\n\n"
+           "1. **Where do I fail?** -- which switch-offs, cell types and genes it gets most wrong, and what they have in common.\n"
+           "2. **Would more data help?** -- it retrains on 25% and 50% of the data and compares with 100%; and learns a new cell type from 3 instead of 5 cell types.\n"
+           "3. **What missing information would help most?** -- it is given, on practice data, what it normally lacks: a few measured switch-offs of a "
+           "new cell type (10 / 50 / 200 / about 1,000), the cell's description (right / wrong / none), a second screen of the same switch-off.\n"
+           "4. **Is my design the limit?** -- a smaller and a bigger version of itself.\n\n"
+           "At the end it prints its answer: what would help it most, best first.\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all**. About 45-60 minutes. It uses the models from the last run "
+           "(`cellbrain_ai/` on your Drive). When it says **tell Claude it is ready**, tell Claude."),
+        code("import torch\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_SDX) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_SDX)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (SELFDX-1)')"),
+        code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{ai}/ai1x_MAIN.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'"),
+        code(f"!python3 /content/ai/selfdx.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
+        code(f"import os\nassert os.path.exists('{ai}/selfdx.json'), 'not written -- paste the error to Claude'\nprint('saved to Google Drive: cellbrain_ai/selfdx.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_selfdx.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_selfdx.ipynb")
+
+
+def record_sdx(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "selfdx.json"), "w"), indent=1)
+    print("\n".join(r.get("report", [])))
+
+
+# ---------------------------------------------------------------- eyes (colab/xdata/eyes.py, colab/cellbrain_eyes.ipynb)
+FILES_EYES = (("colab/xdata", "ai1x.py"), ("colab/xdata", "selfdx.py"), ("colab/xdata", "eyes.py"), ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha_eyes():
+    h = hashlib.sha256()
+    for d, f in FILES_EYES:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+EYES = ("Eyes test planned (asked by the user: 'i want to give ai the eyes'). For switch-offs in the two practice cell types the AI never saw "
+        "(Jurkat, HCT116; up to 40 each, chosen by sha256('eyes1:' + gene) order among training-chromosome switch-offs with signal), Claude "
+        "(claude-opus-5-5, Claude API, server-side web search and web fetch) reads the literature and public data for measured effects of that "
+        "switch-off, in that cell type or others; a second call turns the answer into genes up / down with sources. The practice and sealed "
+        "screens are blocked (figshare, Hugging Face, the screens' DOIs / pages on the search tool) and any evidence citing them is dropped. "
+        "Evidence -> a vector over the 8,248 read-out genes (+1 / -1; 0.5 weight outside the cell type). Measured on practice: coverage; "
+        "direction agreement with the lab on clearly changed genes (sign test vs 0.5); AI (phase 4 never-seen model) vs AI + eyes "
+        "(prediction + w x sd x evidence, w chosen on the other practice cell type), share of a repeat, paired sign test; the gate margin "
+        "+0.05 for comparison. Practice only; no claims; the sealed data stay closed. Budget cap set in the notebook (default $40).")
+
+
+def eyes_note():
+    committed4(); sha = code_sha_eyes()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="EYES-1", op="note", note=EYES, code_sha=sha, commit=head(),
+             runs_on="Colab (colab/cellbrain_eyes.ipynb) with the user's Anthropic API key")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("EYES-1", sha, e["commit"])
+
+
+def notebook_eyes():
+    committed4(); sha, c = code_sha_eyes(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# Give the AI eyes\n\n"
+           "For a gene switch-off in a cell type the AI has never seen, **Claude reads the literature and public data** (web search + web fetch) and "
+           "reports which genes went up or down in published experiments. That evidence is handed to the AI, and we measure on practice data whether "
+           "it helps.\n\n"
+           "* Practice cell types only: Jurkat and HCT116 (their own screens are blocked from the search, so the eyes cannot copy the answer). The locked final test stays closed.\n"
+           "* It measures: how often the eyes find something, whether what they read matches the lab, and whether the AI gets better with it.\n\n"
+           "**Before you run (one time):** this uses the Claude API and costs money. Get an API key in the Claude Console "
+           "(console.anthropic.com -> API keys). In Colab, click the **key icon** on the left (Secrets), add a secret named `ANTHROPIC_API_KEY` with "
+           "your key, and switch on notebook access. Never paste the key into a cell.\n\n"
+           "**Cost:** about $0.2-0.5 per switch-off looked up. The defaults (40 per cell type, budget $40) stop new lookups when $40 is spent. "
+           "Answers are saved on your Drive, so running again never pays twice.\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all** (about 30-60 minutes). When it says **tell Claude it is ready**, tell Claude."),
+        code("PER_CELL = 40      # switch-offs looked up per cell type\nBUDGET_USD = 40    # stop new lookups after this much is spent"),
+        code("!pip install -q -U anthropic\nimport os\nfrom google.colab import userdata\n"
+             "try:\n    os.environ['ANTHROPIC_API_KEY'] = userdata.get('ANTHROPIC_API_KEY')\n"
+             "except Exception as e:\n    raise SystemExit('Add your key: key icon on the left -> Secrets -> ANTHROPIC_API_KEY, and allow notebook access. (' + str(e) + ')')\n"
+             "import anthropic\nprint('anthropic', anthropic.__version__, '- key found')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_EYES) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_EYES)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (EYES-1)')"),
+        code("if not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{ai}/ai1x_NEW-Jurkat.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'"),
+        code(f"!python3 /content/ai/eyes.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz "
+             f"--work /content/ai1x_work --code {sha} --per-cell $PER_CELL --budget $BUDGET_USD"),
+        code(f"assert os.path.exists('{ai}/eyes.json'), 'not written -- paste the error to Claude'\nprint('saved to Google Drive: cellbrain_ai/eyes.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_eyes.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_eyes.ipynb")
+
+
+def record_eyes(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "eyes.json"), "w"), indent=1)
+    print("\n".join(r.get("report", [])))
+
+if __name__ == "__main__":
+    {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2]),
+     "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2]),
+     "eyes_note": eyes_note, "notebook_eyes": notebook_eyes, "record_eyes": lambda: record_eyes(sys.argv[2])}[sys.argv[1]]()

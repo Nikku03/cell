@@ -1,0 +1,109 @@
+{
+ "fitted_on": "DEV (odd autosomes); two halves cross-check each other",
+ "knockdowns_dev": 2025,
+ "alphas": {
+  "tide": [
+   1000.0,
+   100.0
+  ],
+  "before": [
+   1000.0,
+   100.0
+  ],
+  "whole": [
+   1000.0,
+   1000.0
+  ],
+  "whole-partners": [
+   1000.0,
+   1000.0
+  ],
+  "whole-memberships": [
+   1000.0,
+   1000.0
+  ],
+  "whole-facts": [
+   1000.0,
+   1000.0
+  ]
+ },
+ "genes": {
+  "dev_median": {
+   "tide": 0.19814108621405835,
+   "before": 0.19847229074732667,
+   "whole": 0.2047814650967857,
+   "whole-partners": 0.20548659315891837,
+   "whole-memberships": 0.2048979704741961,
+   "whole-facts": 0.20711547589317764
+  },
+  "whole_vs_before": {
+   "sign_p": 0.005859375,
+   "median_gain": 0.011292670717570619
+  },
+  "whole_vs_tide": 0.0076701980926423,
+  "gate": true
+ },
+ "processes": {
+  "dev_median": {
+   "tide": 0.33853276831054135,
+   "before": 0.3319342386181018,
+   "whole": 0.39279150322410766,
+   "whole-partners": 0.3943684254816544,
+   "whole-memberships": 0.3952130060076392,
+   "whole-facts": 0.38627098714332553
+  },
+  "whole_vs_before": {
+   "sign_p": 0.00048828125,
+   "median_gain": 0.05814607318603393
+  },
+  "whole_vs_tide": 0.04458497666220074,
+  "gate": true
+ },
+ "what_each_part_adds": {
+  "partners": {
+   "genes": -0.0007051280621326872,
+   "processes": -0.0015769222575467423
+  },
+  "memberships": {
+   "genes": -0.00011650537741042521,
+   "processes": -0.0024215027835315373
+  },
+  "facts": {
+   "genes": -0.00233401079639195,
+   "processes": 0.006520516080782135
+  }
+ },
+ "seconds": 31,
+ "trial": {
+  "NRN-CELL-G": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "shuffled": {
+    "median_gain": -0.00014150223550288277,
+    "sign_p": 0.7255859375
+   },
+   "planted": {
+    "median_gain": 0.3060318234326287,
+    "sign_p": 0.00048828125
+   }
+  },
+  "NRN-CELL-P": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "shuffled": {
+    "median_gain": 0.0013403553983203365,
+    "sign_p": 0.5
+   },
+   "planted": {
+    "median_gain": 0.25063790059018276,
+    "sign_p": 0.00048828125
+   }
+  }
+ }
+}

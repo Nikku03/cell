@@ -1,0 +1,101 @@
+{
+ "fitted_on": "DEV (odd autosomes); two halves cross-check each other",
+ "unit": "hh2",
+ "learning_rates": {
+  "chrom": 0.003,
+  "whole": 0.003
+ },
+ "passes": {
+  "0": {
+   "chrom": [
+    16,
+    16,
+    16
+   ],
+   "whole": [
+    16,
+    16,
+    16
+   ]
+  },
+  "1": {
+   "chrom": [
+    16,
+    16,
+    16
+   ],
+   "whole": [
+    16,
+    16,
+    16
+   ]
+  }
+ },
+ "genes": {
+  "dev_median": {
+   "fluid_chrom": 0.19771802593029725,
+   "ridge_chrom": 0.19771802614509926,
+   "tide": 0.19814108612036785,
+   "fluid_whole": 0.20447635882361945,
+   "ridge_whole": 0.2044763593593102
+  },
+  "whole_vs_chrom": {
+   "sign_p": 0.005859375,
+   "median_gain": 0.008221291572836686
+  },
+  "fluid_vs_ridge_whole": 7.484409481062215e-10,
+  "gate": false
+ },
+ "processes": {
+  "dev_median": {
+   "fluid_chrom": 0.34393155247363255,
+   "ridge_chrom": 0.3439315541826544,
+   "tide": 0.33853276712399916,
+   "fluid_whole": 0.39826461706064964,
+   "ridge_whole": 0.398264624095795
+  },
+  "whole_vs_chrom": {
+   "sign_p": 0.005859375,
+   "median_gain": 0.054263293484241415
+  },
+  "fluid_vs_ridge_whole": -2.781473273927304e-09,
+  "gate": true
+ },
+ "seconds": 13,
+ "trial": {
+  "NRN-CELLF-G": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.002473335104803548,
+     "sign_p": 0.88671875
+    },
+    "planted": {
+     "median_gain": 0.18481908338726138,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-CELLF-P": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -8.182348708846154e-05,
+     "sign_p": 0.7255859375
+    },
+    "planted": {
+     "median_gain": 0.19318379965584687,
+     "sign_p": 0.00048828125
+    }
+   }
+  }
+ }
+}

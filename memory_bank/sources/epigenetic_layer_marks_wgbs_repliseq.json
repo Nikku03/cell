@@ -1,0 +1,13 @@
+{
+ "name": "Epigenetic layer for the folding work (G23): histone marks, DNA methylation, replication timing, genome-wide CTCF motifs",
+ "looked_at": "2026-11-28",
+ "what": {
+  "histone_marks": "ENCODE peak files (free use) of H3K27ac, H3K4me1, H3K4me3, H3K36me3, H3K27me3, H3K9me3 for K562 (as G19), HCT116, GM12878, IMR-90, HepG2; accessions in rem/atlas/_cache/epi/marks/files.json and outputs/cellbrain/epi_report.json.",
+  "wgbs": "ENCODE WGBS 'methylation state at CpG' bed (free use): K562 ENCFF867JRG, IMR-90 ENCFF288YTY, HepG2 ENCFF064GJQ, GM12878 (see epi_report.json). 58.6 million CpG records each. HCT116 has no WGBS in ENCODE: Blattler et al. 2014 Genome Biology 15:469 (doi 10.1186/s13059-014-0469-0), GEO GSE60106 / GSM1465024, hg19, no licence stated -> local only, bins only.",
+  "replication_timing": "ENCODE Repli-seq (UW; Hansen et al. 2010 PNAS 107:139): six cell-cycle fractions per cell line as hg19 bigWigs (K562, GM12878, IMR-90, HepG2); combined to one early-late value per 50 kb and lifted to hg38 with the UCSC chain hg19ToHg38. Not available for HCT116 in ENCODE.",
+  "motifs": "All clear CTCF motifs (JASPAR MA0139.1, relative score >= 0.8) of the autosomes of UCSC hg38: 712,290 sites."
+ },
+ "licence": "ENCODE: free use. Blattler 2014 (GEO): no licence stated, local only. UCSC genome and chain: free for any use.",
+ "not_found": "A time course of whole-genome methylation matched to the K562 / THP-1 / A549 folding time courses (needed to test demethylation -> folding); located replication origins for these cell lines (only timing).",
+ "use_for_cellbrain": "G23 (2026-11-28): methylated CTCF motifs are almost never bound (0.7% vs 9.8%); cell-type differences in binding go with methylation; simulator runs on stop signs read from DNA + marks (64% of the gain); open zones are copied first (r 0.85) and marks predict copy timing across cell types (0.83-0.86); a methylation term improves simulated maps in 3 of 4 other cell types but not in K562; gene masks and the 'destroy a part' predictions did not hold."
+}

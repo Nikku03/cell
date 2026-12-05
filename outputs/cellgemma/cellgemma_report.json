@@ -1,0 +1,282 @@
+{
+ "built": "2026-12-02T06:14:37Z",
+ "source": "huggingface.co/google/cellgemma-e4b (Apache 2.0): data files only; weights and training datasets not downloaded",
+ "kg_sentences": {
+  "genes": 19881,
+  "unmapped_symbols": 224,
+  "graph_links": 295951,
+  "genes_with_partners": 18977,
+  "partners_per_gene_median": 17,
+  "hpa_links": 21458,
+  "hpa_links_in_graph": 0.665,
+  "graph_links_in_hpa": 0.0482,
+  "complex_pairs": 17471,
+  "complex_pairs_in_graph": 0.904
+ },
+ "average_response": {
+  "dong": {
+   "genes_in_file": 14985,
+   "mapped": 14826,
+   "top_up": [
+    "IFITM1",
+    "LY6E",
+    "IFI6",
+    "ISG15",
+    "MX1"
+   ],
+   "top_down": [
+    "RPL3",
+    "RPS3A",
+    "EEF1A1",
+    "RPS4X",
+    "RPS27A"
+   ]
+  },
+  "emeraldbay": {
+   "genes_in_file": 19860,
+   "mapped": 19620,
+   "top_up": [
+    "RPL35A",
+    "FTH1",
+    "PABPC1",
+    "MT-CO2",
+    "B2M"
+   ],
+   "top_down": [
+    "EEF2",
+    "HSP90AB1",
+    "ITGA2",
+    "MYH9",
+    "FLNA"
+   ]
+  },
+  "hepg2": {
+   "genes_in_file": 18238,
+   "mapped": 18020,
+   "top_up": [
+    "IGFBP1",
+    "GDF15",
+    "CDKN1A",
+    "S100A6",
+    "APOE"
+   ],
+   "top_down": [
+    "STMN1",
+    "TUBA1B",
+    "HMGB2",
+    "H2AZ1",
+    "CENPF"
+   ]
+  },
+  "jurkat": {
+   "genes_in_file": 18238,
+   "mapped": 18020,
+   "top_up": [
+    "TRAC",
+    "LEF1",
+    "SLA",
+    "TRBC1",
+    "FYB1"
+   ],
+   "top_down": [
+    "HSPE1",
+    "HSPD1",
+    "TUBA1B",
+    "HSP90AA1",
+    "FABP5"
+   ]
+  },
+  "k562": {
+   "genes_in_file": 18238,
+   "mapped": 18020,
+   "top_up": [
+    "TXNIP",
+    "BTG1",
+    "SH3BGRL3",
+    "DDIT3",
+    "BTG2"
+   ],
+   "top_down": [
+    "PTMA",
+    "HSPE1",
+    "HSPA8",
+    "HSPD1",
+    "FABP5"
+   ]
+  },
+  "l1000": {
+   "genes_in_file": 11923,
+   "mapped": 11879,
+   "top_up": [
+    "RGCC",
+    "KIF2C",
+    "KLK10",
+    "LYZ",
+    "EIF5A"
+   ],
+   "top_down": [
+    "FABP5",
+    "CLIC4",
+    "SNCA",
+    "NPY",
+    "AQP3"
+   ]
+  },
+  "norman": {
+   "genes_in_file": 18149,
+   "mapped": 17931,
+   "top_up": [
+    "HBZ",
+    "HBG2",
+    "ALAS2",
+    "SH3BGRL3",
+    "HBG1"
+   ],
+   "top_down": [
+    "GAL",
+    "NME1",
+    "RANBP1",
+    "PA2G4",
+    "CACYBP"
+   ]
+  },
+  "parse": {
+   "genes_in_file": 18330,
+   "mapped": 18111,
+   "top_up": [
+    "IFI44L",
+    "OAS3",
+    "IFI44",
+    "RSAD2",
+    "MX1"
+   ],
+   "top_down": [
+    "TPT1",
+    "MT-ATP8",
+    "RPL34",
+    "RPS11",
+    "RPS27"
+   ]
+  },
+  "rpe1": {
+   "genes_in_file": 18238,
+   "mapped": 18020,
+   "top_up": [
+    "CDKN1A",
+    "FTH1",
+    "FBXO32",
+    "MDM2",
+    "ZIM3"
+   ],
+   "top_down": [
+    "MKI67",
+    "TUBA1B",
+    "H2AZ1",
+    "STMN1",
+    "CENPF"
+   ]
+  },
+  "sciplex": {
+   "genes_in_file": 18947,
+   "mapped": 18723,
+   "top_up": [
+    "SACM1L",
+    "GRIN3A",
+    "LRIG2",
+    "ITPRIPL1",
+    "CCDC167"
+   ],
+   "top_down": [
+    "KBTBD12",
+    "HDAC5",
+    "PARP8",
+    "ADCY9",
+    "SYMPK"
+   ]
+  },
+  "tahoe": {
+   "genes_in_file": 19720,
+   "mapped": 19487,
+   "top_up": [
+    "PPP1R15A",
+    "MYH9",
+    "HSP90AB1",
+    "NUCLEOLIN",
+    "NPM1"
+   ],
+   "top_down": [
+    "MT-CO3",
+    "MT-ND1",
+    "MT-ATP6",
+    "MT-CO1",
+    "GAPDH"
+   ]
+  },
+  "tisch": {
+   "genes_in_file": 18542,
+   "mapped": 18330,
+   "top_up": [
+    "GNLY",
+    "IGLC1",
+    "GZMH",
+    "NKG7",
+    "GZMK"
+   ],
+   "top_down": [
+    "GAPDH",
+    "ENO1",
+    "TPI1",
+    "LDHA",
+    "PCP4"
+   ]
+  },
+  "vcc": {
+   "genes_in_file": 18080,
+   "mapped": 17721,
+   "top_up": [
+    "H1-0",
+    "SERPINB9",
+    "LEFTY1",
+    "LEFTY2",
+    "DDIT4"
+   ],
+   "top_down": [
+    "MT1X",
+    "HPDL",
+    "GAL",
+    "IQSEC2",
+    "DNMT3B"
+   ]
+  }
+ },
+ "controls": {
+  "tahoe": {
+   "samples": 100,
+   "genes": 19487,
+   "cell_line": "A549"
+  },
+  "k562": {
+   "samples": 100,
+   "genes": 18020,
+   "cell_line": "K562"
+  }
+ },
+ "k562_average_response_vs_bank": {
+  "what": "CellGemma's K562 mean shift (log1p expression, its own normalisation) against the bank's mean log2 fold change of the Nadig/Replogle K562 genome-wide table",
+  "all_switch_offs": {
+   "genes": 7469,
+   "pearson": 0.301,
+   "spearman": 0.533,
+   "same_direction_top200": 0.89
+  },
+  "strong_switch_offs": {
+   "genes": 7469,
+   "pearson": 0.559,
+   "spearman": 0.71,
+   "same_direction_top200": 0.965
+  }
+ },
+ "layer": "rem/atlas/_cache/cellbrain/layers/cellgemma_data.npz",
+ "seconds": 27,
+ "layer_fact": "LAYER-CELLGEMMA_DATA/2a56f203ce9164fa89f1"
+}
