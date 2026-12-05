@@ -7791,3 +7791,18 @@ SELF-DIAGNOSIS: THE AI TESTS ITSELF -- WHY DOES IT FAIL, WHAT WOULD MAKE IT BETT
     switch-offs gives +0.09 to +0.11 -- not a bigger network and not more cell types of the same kinds. Caveat: few-shot was tested on one
     cell type and against its own zero-shot score, not against a baseline that also gets the measured switch-offs.
   Outputs: outputs/xdata/selfdx.json; ledger SELFDX-RESULT-1.
+
+CORRECTION TO THE SELF-DIAGNOSIS ABOVE (2026-12-05; ledger SELFDX-FIX-1)
+  The helper that scores rows mixed several screens in one batch, and the engine takes the screen from the first row: rows after a screen
+  boundary got another screen's usual response. The "WHERE IT FAILS" table is partly wrong (about a fifth of its rows; e.g. HepG2 0.60
+  there vs 0.80 measured in phase 4, Jurkat 0.68 vs 0.76); the absolute values of the data curve and the design-size test carry the same
+  error on both sides of each comparison. NOT affected: measured switch-offs of a new cell type (+0.04 to +0.12), the atlas tests, the
+  cell-type curve (all on one screen at a time). Fixed in the code; the corrected table is recomputed in the next run (WEBEYES).
+
+THE AI'S OWN EYES -- PLANNED (colab/xdata/webeyes.py, colab/cellbrain_webeyes.ipynb; ledger EYES-2; gates written before the run)
+  Asked by the user: "why don't we add websurfing capabilities to it" ... "i want to give ai the eyes" ... "no i dont wanna use claude, i
+  want its own capability." (A version with Claude reading papers, EYES-1, was built and withdrawn unrun.)
+  A search-and-read module inside the model, no language model: open libraries of published switch-off experiments (Enrichr) + each
+  experiment's NCBI GEO record for its cell type -> +1 / -1 vectors -> four new sources with learnt gates. First look from this machine:
+  11,346 experiments for 6,370 genes (6,188 published + 5,158 L1000 knockout consensus); HEK293 205, HCT116 108, hESC 70, HepG2 57,
+  K562 45, Jurkat 18, RPE1 6, iPSC 6, other / unknown 5,657. The graded screens' own libraries are never read.
