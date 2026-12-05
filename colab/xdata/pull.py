@@ -454,7 +454,7 @@ def card(B, out):
         else:
             Rc = np.clip(M["rse"], 0, 1); calib = dict(pairs=len(rr) // 2, note="too few repeats: standard-error reliability used uncalibrated")
         Rc[~np.isfinite(M["rse"])] = np.nan; ceil = np.sqrt(np.clip(Rc, 0, 1)); good = M["n_trt"] >= 20
-        np.savez_compressed(os.path.join(td, "ceilings.npz"), file=np.array([w[0] for w in where]), row=np.array([w[1] for w in where]), ceiling=ceil.astype(np.float32))
+        np.savez_compressed(os.path.join(td, "ceilings.npz"), part_file=np.array([w[0] for w in where]), row=np.array([w[1] for w in where]), ceiling=ceil.astype(np.float32))
         sealed_n = sum(json.load(open(os.path.join(td, f)))["sealed"] for f in os.listdir(td) if f.endswith(".json"))
         C["tahoe"] = dict(parts=len(parts), open_units=int(len(ceil)), units_with_20_cells=int(good.sum()), lines=int(len(set(M["line"]))), drugs=int(len(set(M["drug"]))),
                           doses=sorted({float(c) for c in M["conc"]}), plates=sorted(set(M["plate"].tolist())), repeat_calibration=calib,
