@@ -354,6 +354,30 @@ WEB_NOTES = [
 ]
 
 
+READ_NOTE = ("Reading neurons added to the AI's eyes (colab/xdata/webeyes.py), asked by the user ('can you add neurons and weights so that it can "
+             "understand?' ... 'you can do the neural weight editing directly, so why not we do that'). Weights cannot be hand-written into understanding; "
+             "what is done directly is a transplant: the 110 million trained weights of an open PubMed text encoder (NeuML/pubmedbert-base-embeddings, "
+             "Apache-2.0) are copied into the model unchanged and never trained here. They read the GEO description of every published experiment and a "
+             "one-line description of each of our cell types (written in the code: CELL_TEXT) and judge how alike the cells are; weight = z - 1 floored at 0 "
+             "(z = likeness standardized over experiments), one vote per study. Two new sources with learnt gates: the published behaviour of cells judged "
+             "alike (other genes); the same gene's published switch-offs weighted by cell likeness. First look from this machine: 1,949 study descriptions "
+             "read; for Jurkat the most alike are other T-cell leukemia lines (TAL1-driven T-ALL, Molt-4, ALL-SIL), for HCT116 other colorectal lines "
+             "(HT29, Caco2), for iPSC pluripotent-stem-cell studies. Models: READ-MAIN, READ-NEW-HCT116, READ-NEW-JURKAT (12 sources), in the same run "
+             "as the eyes-only models (10 sources) and against the phase 4 models (6 sources). GATES (same rule as EYES-2: share of a repeat, ceiling >= "
+             "0.45, median paired gain >= +0.05, sign p < 0.05, controls p < 0.05): R-CELL -- never-seen HCT116 + Jurkat, AI with eyes + reading vs the best "
+             "of {AI without eyes, carry-over, generic, nearest}; controls: reading on beats reading off, the right descriptions beat shuffled descriptions. "
+             "R-PERT -- practice switch-offs of HCT116 + H1 vs the best of {AI without eyes, hand-built learner with the same inputs, usual}; control: wrong "
+             "switch-off. Reported as information: the gain of reading over the eyes alone. The EYES-2 gates are evaluated in this same run with this code "
+             "(the eyes' logic is unchanged from code 33cad1ea01ed7b66; the file was extended). Practice data only; sealed data closed.")
+
+
+def read_note():
+    committed4(); sha = code_sha_web()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="READ-1", op="note", note=READ_NOTE, code_sha=sha, commit=head(),
+             runs_on="Colab L4 GPU (colab/cellbrain_webeyes.ipynb); no API key, no cost")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("READ-1", sha, head())
+
+
 def web_note():
     committed4(); sha = code_sha_web()
     for cid, note in WEB_NOTES:
@@ -370,20 +394,23 @@ def notebook_web():
     code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
     data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
     cells = [
-        md("# The AI with its own eyes\n\n"
-           "No Claude, no other AI, no key, no cost. The AI gets a **search-and-read module of its own**:\n\n"
+        md("# The AI with its own eyes and reading neurons\n\n"
+           "No Claude, no chat model, no key, no cost. The AI gets a **search-and-read module of its own**:\n\n"
            "1. **It searches** open libraries of published gene switch-off experiments (about 6,000 experiments from the literature, plus a large knockout atlas).\n"
            "2. **It looks each experiment up** at the public NCBI GEO database to find out which cell type it was done in.\n"
            "3. **It reads** each experiment as numbers: which genes went up, which went down.\n"
-           "4. **It learns for itself how far to trust what it sees** -- the evidence enters the network as four new inputs with learnt weights.\n\n"
+           "4. **It learns for itself how far to trust what it sees** -- the evidence enters the network as new inputs with learnt weights.\n"
+           "5. **Reading neurons:** 110 million weights that already learnt to read science text (an open PubMed-trained model) are copied into the AI as "
+           "they are. They read each experiment's description and judge which experiments were done in cells like the one in question.\n\n"
+           "The run trains the AI three ways and compares them: without eyes (from before), with eyes, with eyes + reading neurons.\n\n"
            "The screens the AI is graded on are never read. The test is on practice data only (new switch-offs in HCT116 and stem cells; the never-seen "
-           "cell types HCT116 and Jurkat); the locked final test stays closed. The rules for passing were written down first (ledger EYES-2).\n\n"
-           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all**. About 40-50 minutes (the first 5-10 are the eyes searching the web). "
+           "cell types HCT116 and Jurkat); the locked final test stays closed. The rules for passing were written down first (ledger EYES-2, READ-1).\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all**. About 1 hour (the first 5-10 minutes are the eyes searching the web). "
            "When it says **tell Claude it is ready**, tell Claude."),
         code("import torch\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
         code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_WEB) +
              "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_WEB)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
-             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (EYES-2)')"),
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (EYES-2, READ-1)')"),
         code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
              f"assert os.path.exists('{ai}/ai1x_MAIN.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'"),
         code(f"!python3 /content/ai/webeyes.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
@@ -403,4 +430,4 @@ if __name__ == "__main__":
     {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2]),
      "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2]),
      "eyes_note": eyes_note, "notebook_eyes": notebook_eyes, "record_eyes": lambda: record_eyes(sys.argv[2]),
-     "web_note": web_note, "notebook_web": notebook_web, "record_web": lambda: record_web(sys.argv[2])}[sys.argv[1]]()
+     "web_note": web_note, "read_note": read_note, "notebook_web": notebook_web, "record_web": lambda: record_web(sys.argv[2])}[sys.argv[1]]()

@@ -22,6 +22,16 @@ learns for itself how far to trust its eyes; trained end to end like the rest):
   seen: related genes                  published switch-offs of genes sharing a complex or pathway
 The eyes stay open when everything else is hidden (a cell type the AI has never seen).
 
+READING NEURONS (asked by the user: "can you add neurons and weights so that it can understand?" ... "you can do the neural weight editing
+directly, so why not we do that"). Weights cannot be written by hand into understanding; what can be done directly is to copy in neurons
+that already learnt to read: a PubMed-trained text encoder (NeuML/pubmedbert-base-embeddings, 110 million weights, Apache-2.0), placed in
+the model as it is, never trained here. It reads the description of every published experiment (GEO title, summary, sample names) and a
+one-line description of each of our cell types, and judges how alike the cells are (weight = how far the likeness stands out, z - 1,
+floored at 0; one vote per study). Two more sources with learnt gates:
+  read: cells like this one, other genes   the published behaviour of cells the reading neurons judge alike (e.g. other T-cell leukemia
+                                           lines for Jurkat, other colorectal lines for HCT116)
+  read: this gene, by cell likeness        the same gene's published switch-offs, weighted by how alike the cells are
+
 TEST (practice data only; sealed data closed). Three models with eyes: MAIN, NEW-HCT116, NEW-JURKAT (cell type left out), against the
 phase 4 models without eyes on the same practice rows. Gates written down before the run (ledger EYES-2; share = r / ceiling, rows with
 ceiling >= 0.45; PASS = median paired gain >= +0.05, sign test p < 0.05, controls p < 0.05):
@@ -29,8 +39,11 @@ ceiling >= 0.45; PASS = median paired gain >= +0.05, sign test p < 0.05, control
           controls: eyes open beats eyes closed; the right cell type's published behaviour beats a wrong one's (HEK293's)
   E-PERT  practice switch-offs of HCT116 + H1: AI with eyes vs the best of {AI without eyes, hand-built learner with the same eyes, usual};
           control: the right switch-off beats another
-Also reported: what the eyes found (experiments per cell type, coverage of the practice switch-offs) and whether what they read agrees
-with the lab (direction of clearly changed genes).
+  R-CELL  the same with eyes + reading neurons (ledger READ-1); controls: reading on beats reading off; the right descriptions beat
+          shuffled descriptions
+  R-PERT  the same as E-PERT with eyes + reading neurons; control: the right switch-off beats another
+Also reported: what the eyes found (experiments per cell type, coverage of the practice switch-offs), whether what they read agrees
+with the lab (direction of clearly changed genes), and what the reading neurons add on top of the eyes alone.
 Run (Colab, L4):  python3 webeyes.py run --data .../cellbrain_data --models .../cellbrain_ai --out .../cellbrain_ai --bundle ... --mc ...
 """
 from __future__ import annotations
@@ -66,6 +79,38 @@ FAM_OF_CELL = {"K562": "K562", "HepG2": "HepG2", "Jurkat": "Jurkat", "HCT116": "
 WRONG_FAM = "HEK293"
 NWEB, SCALE, MAXQ = 4, 0.25, 24
 WEB_NAMES = ["seen_gene_this_cell", "seen_gene_other_cells", "seen_this_cell_other_genes", "seen_related_genes"]
+
+
+READER = "NeuML/pubmedbert-base-embeddings"       # 110 million weights trained on PubMed (Apache-2.0); copied in as they are, never trained here
+CELL_TEXT = {"K562": "K562 cells, a human chronic myelogenous leukemia cell line (erythroleukemia, blood)",
+             "RPE1": "hTERT RPE-1 cells, a human retinal pigment epithelial cell line (non-cancer, epithelium)",
+             "Jurkat": "Jurkat cells, a human T-cell acute lymphoblastic leukemia cell line (T lymphocyte, blood)",
+             "HepG2": "HepG2 cells, a human hepatocellular carcinoma cell line (liver)",
+             "HCT116": "HCT116 cells, a human colorectal carcinoma cell line (colon epithelium)",
+             "H1": "H1 human embryonic stem cells, undifferentiated pluripotent stem cells",
+             "HEK293T": "HEK293T cells, a human embryonic kidney cell line",
+             "iPSC": "human induced pluripotent stem cells (iPSC), undifferentiated pluripotent stem cells"}
+READ_NAMES = ["read_cells_like_this_other_genes", "read_gene_weighted_by_cell_likeness"]
+
+
+class Reader:
+    """neurons that already learnt to read science text (a PubMed-trained encoder): text -> a vector of 768 numbers"""
+    def __init__(self, dev):
+        import torch
+        from transformers import AutoModel, AutoTokenizer
+        self.t, self.dev = torch, dev; self.tok = AutoTokenizer.from_pretrained(READER); self.mod = AutoModel.from_pretrained(READER).to(dev).eval()
+        self.weights = int(sum(p.numel() for p in self.mod.parameters()))
+
+    def read(self, texts, bs=32):
+        t = self.t; out = []
+        with t.no_grad():
+            for i in range(0, len(texts), bs):
+                x = self.tok(texts[i:i + bs], padding=True, truncation=True, max_length=256, return_tensors="pt").to(self.dev)
+                h = self.mod(**x).last_hidden_state; m = x["attention_mask"][:, :, None].float(); out.append(t.nn.functional.normalize((h * m).sum(1) / m.sum(1), dim=1).cpu().numpy())
+        return np.concatenate(out) if out else np.zeros((0, 768), np.float32)
+
+    def free(self):
+        del self.mod; self.t.cuda.empty_cache() if self.t.cuda.is_available() else None
 
 
 def get(url, tries=5, data=None):
@@ -196,7 +241,8 @@ class Web:
             fam = "consensus" if s["lib"].startswith("L1000") else (family(s["cell_text"]) if s["cell_text"] else "unknown")
             if fam in ("unknown", "other", "mixed") and text.strip():
                 f2 = family(text); fam = f2 if f2 not in ("unknown",) else fam
-            rows.append((key, e, fam, s["lib"], s["acc"], v)); bylib[s["lib"]] = bylib.get(s["lib"], 0) + 1
+            rtext = (r.get("title", "") + ". " + r.get("summary", "")[:600] + " Samples: " + r.get("samples", "")[:300]) if r.get("title") else ""
+            rows.append((key, e, fam, s["lib"], s["acc"], v, rtext)); bylib[s["lib"]] = bylib.get(s["lib"], 0) + 1
         fams = {}
         for r in rows:
             fams[r[2]] = fams.get(r[2], 0) + 1
@@ -204,7 +250,7 @@ class Web:
                         genes_with_any=len({r[1] for r in rows}), geo_records_found=int(sum(bool(v) for v in rec.values())), geo_records_asked=len(rec))
         log("eyes: read", json.dumps(self.log))
         return dict(key=[r[0] for r in rows], gene=np.array([r[1] for r in rows]), fam=np.array([r[2] for r in rows]), lib=np.array([r[3] for r in rows]),
-                    acc=np.array([r[4] for r in rows]), V=np.stack([r[5] for r in rows]) if rows else np.zeros((0, G), np.int8))
+                    acc=np.array([r[4] for r in rows]), V=np.stack([r[5] for r in rows]) if rows else np.zeros((0, G), np.int8), text=[r[6] for r in rows])
 
 
 # ---------------------------------------------------------------- 2. the eyes inside the model
@@ -236,6 +282,24 @@ class EyesEngine(A.Engine):
         self.wgene_code = t.tensor(self._gcodes(W["gene"]), device=dev); self.rgene_code = t.tensor(self._gcodes([tg[0] if len(tg) else "" for tg in r["tg"]]), device=dev)
         self.eyes_mode, self.wrong = "open", fi[WRONG_FAM]; self.fi = fi
 
+    def attach_reader(self, reader):
+        """the reading neurons judge how alike each published experiment's cells are to each of our cell types (from the descriptions);
+        weight = how far the likeness stands out (z - 1, floored at 0), one vote per study"""
+        t = self.t; D = self.D; r = D.r; W = self.W; dev = self.dev; has = np.array([bool(x) for x in W["text"]]); idx = np.nonzero(has)[0]
+        uniq = sorted(set(W["text"][j] for j in idx)); emb = dict(zip(uniq, reader.read(uniq))); E = np.stack([emb[W["text"][j]] for j in idx]) if len(idx) else np.zeros((0, 768), np.float32)
+        self.rcells = list(CELL_TEXT); Q = reader.read([CELL_TEXT[c] for c in self.rcells]); sim = Q @ E.T
+        z = (sim - sim.mean(1, keepdims=True)) / (sim.std(1, keepdims=True) + 1e-9); per = {}
+        for j in idx:
+            per[W["acc"][j]] = per.get(W["acc"][j], 0) + 1
+        vote = np.array([1.0 / per[W["acc"][j]] for j in idx]); Wt = np.zeros((len(self.rcells), len(W["V"])), np.float32); Wt[:, idx] = np.maximum(z - 1.0, 0.0) * vote[None, :]
+        perm = idx.copy(); np.random.default_rng(A.SEED + 5).shuffle(perm); Ws = np.zeros_like(Wt); Ws[:, perm] = Wt[:, idx]
+        self.Wt = {"open": t.tensor(Wt, device=dev), "shuffled_text": t.tensor(Ws, device=dev)}
+        self.St = {k: v @ self.WV.float() for k, v in self.Wt.items()}; self.Ct = {k: v.sum(1) for k, v in self.Wt.items()}
+        ci = {c: i for i, c in enumerate(self.rcells)}; self.rcell = t.tensor([ci.get(c, -1) if k == 0 else -1 for c, k in zip(r["cellname"], r["kind"])], device=dev)
+        top = {c: [(round(float(z[i, k]), 1), W["text"][idx[k]][:90]) for k in np.argsort(-z[i])[:5]] for i, c in enumerate(self.rcells)}
+        return dict(reader=READER, weights=reader.weights, experiments_with_text=int(len(idx)), studies_read=len(uniq),
+                    experiments_like_each_cell={c: int((z[i] > 1).sum()) for i, c in enumerate(self.rcells)}, most_alike=top)
+
     def _gcodes(self, names):
         if not hasattr(self, "_gc"):
             self._gc = {}
@@ -248,6 +312,12 @@ class EyesEngine(A.Engine):
         t = self.t; Q = self.WQ[b]; ok = Q >= 0; Qz = Q.clamp(min=0); fam = self.rfam[b]
         if self.eyes_mode == "wrong_cell":
             fam = t.where(fam >= 0, t.full_like(fam, self.wrong), fam)
+        if A.NS >= 12 and self.eyes_mode != "reading_off":                                      # what the reading neurons add
+            k = "shuffled_text" if self.eyes_mode == "shuffled_text" else "open"; c = self.rcell[b]; cz = c.clamp(min=0); live = (c >= 0).float()
+            wq = self.Wt[k][cz].gather(1, Qz) * ok.float() * live[:, None]; Vw = (self.WV[Qz].float() * wq[:, :, None]).sum(1); sw = wq.sum(1)
+            rest = (self.Ct[k][cz] - sw) * live
+            src[:, 10] = t.where(rest[:, None] > 1e-6, (self.St[k][cz] - Vw) / rest.clamp(min=1e-6)[:, None], t.zeros_like(Vw)); fl[:, 10] = (rest > 1e-6).float()
+            src[:, 11] = t.where(sw[:, None] > 1e-6, Vw / sw.clamp(min=1e-6)[:, None], t.zeros_like(Vw)); fl[:, 11] = (sw > 1e-6).float()
         same = ok & (self.wfam[Qz] == fam[:, None]) & (fam[:, None] >= 0); other = ok & ~same
         Vq = self.WV[Qz].float()                                                               # B x m x G
 
@@ -344,40 +414,68 @@ def run(a):
             m = S.load_or_fit(D, X, f"NEW-{cell}", cell, a.models, steps, ev); S.pool(m); Sx, _ = S.src(m, rows, zs=True); car = A.carry_np(m, rows)
             base[cell] = dict(ai=shares(m, rows, zs=True), carry=S.share(D, np.where(np.isfinite(car), car, Sx[:, 0]), rows), generic=S.share(D, Sx[:, 0], rows),
                               nearest=S.share(D, A.nearest_np(D, X, rows, cell, car), rows)); S.free(m)
-    # with eyes
-    res = dict(screens={}, gates={})
-    with ns(10):
-        M = A.Model(D, X, "EYES-MAIN", None).fit(steps, ev); torch.save(dict(state=M.net.state_dict(), hist=M.hist, best=M.best, code=a.code), os.path.join(a.out, "webeyes_MAIN.pt"))
-        if len(gp):
-            S.pool(M); Wl = A.fit_linear(M, rng); Sx, _ = S.src(M, gp)
-            lin = np.stack([Sx[k, 0] + Wl.get(int(r["ds"][i]), np.zeros(A.NS - 1)) @ Sx[k, 1:] for k, i in enumerate(gp)]); del Sx
-            wrong = np.full(len(gp), np.nan)
-            for k, sub in S.by_ds(D, gp):
-                wrong[k] = S.share(D, M.predict(sub, pert_from=np.roll(sub, 1)), sub)
-            sh = dict(ai=shares(M, gp), no_eyes=base["pert"]["ai"], learner_with_eyes=S.share(D, lin, gp), usual=base["pert"]["usual"], wrong=wrong)
-            X.eyes_mode = "closed"; sh["eyes_closed"] = shares(M, gp); X.eyes_mode = "open"
-            res["screens"]["practice switch-offs (HCT116, H1)"] = dict(n=int(len(gp)), share={k: A.med(v) for k, v in sh.items()})
-            res["gates"]["E-PERT"] = A.gate([(gp, sh)], ["no_eyes", "learner_with_eyes", "usual"], ["wrong"])
-            res["linear_weights_with_eyes"] = {D.dsn[d]: [round(float(x), 3) for x in w] for d, w in Wl.items()}
-        S.free(M); parts = []
-        for cell in A.NEW:
-            rows = cellrows[cell]
-            if cell not in base:
-                continue
-            m = A.Model(D, X, f"EYES-NEW-{cell}", cell).fit(steps, ev); torch.save(dict(state=m.net.state_dict(), hist=m.hist, best=m.best, code=a.code), os.path.join(a.out, f"webeyes_NEW-{cell}.pt"))
-            S.pool(m); sh = dict(ai=shares(m, rows, zs=True), no_eyes=base[cell]["ai"], carry=base[cell]["carry"], generic=base[cell]["generic"], nearest=base[cell]["nearest"])
-            X.eyes_mode = "closed"; sh["eyes_closed"] = shares(m, rows, zs=True); X.eyes_mode = "wrong_cell"; sh["wrong_cell_eyes"] = shares(m, rows, zs=True); X.eyes_mode = "open"
-            res["screens"][f"never-seen {cell}"] = dict(n=int(len(rows)), share={k: A.med(v) for k, v in sh.items()}, fit=dict(best_val=round(m.best, 4)))
-            res["gates"][f"info-E-CELL-{cell}"] = A.gate([(rows, sh)], ["no_eyes", "carry", "generic", "nearest"], ["eyes_closed", "wrong_cell_eyes"]); parts.append((rows, sh)); S.free(m)
-            log(cell, json.dumps(res["screens"][f"never-seen {cell}"]))
-        res["gates"]["E-CELL"] = A.gate(parts, ["no_eyes", "carry", "generic", "nearest"], ["eyes_closed", "wrong_cell_eyes"])
-    R.update(res); R["seconds"] = round(time.time() - t0); R["report"] = report(R)
+    # with eyes (10 sources), then with eyes + reading neurons (12 sources)
+    names = {"closed": "eyes_closed", "wrong_cell": "wrong_cell_eyes", "reading_off": "reading_off", "shuffled_text": "shuffled_text"}
+
+    def arm(n, tag, cell_modes):
+        """MAIN and the two never-seen models with n sources, scored on the practice rows"""
+        out = {}
+        with ns(n):
+            M = A.Model(D, X, f"{tag}-MAIN", None).fit(steps, ev); torch.save(dict(state=M.net.state_dict(), hist=M.hist, best=M.best, code=a.code), os.path.join(a.out, f"web{tag.lower()}_MAIN.pt"))
+            if len(gp):
+                S.pool(M); Wl = A.fit_linear(M, rng); Sx, _ = S.src(M, gp)
+                lin = np.stack([Sx[k, 0] + Wl.get(int(r["ds"][i]), np.zeros(A.NS - 1)) @ Sx[k, 1:] for k, i in enumerate(gp)]); del Sx
+                wrong = np.full(len(gp), np.nan)
+                for k, sub in S.by_ds(D, gp):
+                    wrong[k] = S.share(D, M.predict(sub, pert_from=np.roll(sub, 1)), sub)
+                sh = dict(ai=shares(M, gp), no_eyes=base["pert"]["ai"], learner_same_inputs=S.share(D, lin, gp), usual=base["pert"]["usual"], wrong=wrong)
+                X.eyes_mode = "closed"; sh["eyes_closed"] = shares(M, gp); X.eyes_mode = "open"; out["pert"] = sh
+            S.free(M)
+            for cell in A.NEW:
+                rows = cellrows[cell]
+                if cell not in base:
+                    continue
+                m = A.Model(D, X, f"{tag}-NEW-{cell}", cell).fit(steps, ev)
+                torch.save(dict(state=m.net.state_dict(), hist=m.hist, best=m.best, code=a.code), os.path.join(a.out, f"web{tag.lower()}_NEW-{cell}.pt"))
+                S.pool(m); sh = dict(ai=shares(m, rows, zs=True), no_eyes=base[cell]["ai"], carry=base[cell]["carry"], generic=base[cell]["generic"], nearest=base[cell]["nearest"])
+                for mode in cell_modes:
+                    X.eyes_mode = mode; sh[names[mode]] = shares(m, rows, zs=True)
+                X.eyes_mode = "open"; out[cell] = sh; S.free(m); log(tag, cell, json.dumps({k: A.med(v) for k, v in sh.items()}))
+        return out
+
+    def table(sh, label):
+        for k, v in sh.items():
+            rows = gp if k == "pert" else cellrows[k]; nm = "practice switch-offs (HCT116, H1)" if k == "pert" else f"never-seen {k}"
+            R["screens"][f"{label}: {nm}"] = dict(n=int(len(rows)), share={x: A.med(y) for x, y in v.items()})
+
+    R["screens"], R["gates"] = {}, {}
+    e10 = arm(10, "EYES", ["closed", "wrong_cell"]); table(e10, "eyes")
+    if "pert" in e10:
+        R["gates"]["E-PERT"] = A.gate([(gp, e10["pert"])], ["no_eyes", "learner_same_inputs", "usual"], ["wrong"])
+    cells = [c for c in A.NEW if c in e10]
+    R["gates"]["E-CELL"] = A.gate([(cellrows[c], e10[c]) for c in cells], ["no_eyes", "carry", "generic", "nearest"], ["eyes_closed", "wrong_cell_eyes"])
+    for c in cells:
+        R["gates"][f"info-E-CELL-{c}"] = A.gate([(cellrows[c], e10[c])], ["no_eyes", "carry", "generic", "nearest"], ["eyes_closed", "wrong_cell_eyes"])
+    if not a.no_reader:
+        rd = Reader(dev); R["reading_neurons"] = X.attach_reader(rd); rd.free(); log("reader", json.dumps(R["reading_neurons"])[:900])
+        e12 = arm(12, "READ", ["closed", "reading_off", "shuffled_text"])
+        for k in e12:
+            e12[k]["eyes_only"] = e10[k]["ai"]
+        table(e12, "eyes + reading neurons")
+        if "pert" in e12:
+            R["gates"]["R-PERT"] = A.gate([(gp, e12["pert"])], ["no_eyes", "learner_same_inputs", "usual"], ["wrong"])
+            R["gates"]["info-R-PERT-over-eyes"] = A.gate([(gp, e12["pert"])], ["eyes_only"], [])
+        R["gates"]["R-CELL"] = A.gate([(cellrows[c], e12[c]) for c in cells], ["no_eyes", "carry", "generic", "nearest"], ["reading_off", "shuffled_text"])
+        R["gates"]["info-R-CELL-over-eyes"] = A.gate([(cellrows[c], e12[c]) for c in cells], ["eyes_only"], [])
+        for c in cells:
+            R["gates"][f"info-R-CELL-{c}"] = A.gate([(cellrows[c], e12[c])], ["no_eyes", "carry", "generic", "nearest"], ["reading_off", "shuffled_text"])
+    R["seconds"] = round(time.time() - t0); R["report"] = report(R)
     f = os.path.join(a.out, "webeyes.json" if not trial else "webeyes_trial.json"); json.dump(R, open(f, "w"), indent=1, default=float)
     print("\n" + "\n".join(R["report"])); print("\nsaved:", f); return R
 
 
 def report(R):
-    e = R["eyes"]; L = ["THE AI WITH ITS OWN EYES (practice data; no language model; share of a repeat; the gates ask for +0.05)",
+    e = R["eyes"]; L = ["THE AI WITH ITS OWN EYES AND READING NEURONS (practice data; no Claude, no chat model; share of a repeat; the gates ask for +0.05)",
                         f"What the eyes found on the web: {e.get('experiments')} published switch-off experiments for {e.get('genes_with_any')} genes "
                         f"(GEO records read: {e.get('geo_records_found')} of {e.get('geo_records_asked')}; dropped as possible test data: {e.get('dropped', {}).get('blocked')})",
                         "  by cell type: " + ", ".join(f"{k} {v}" for k, v in e.get("by_cell_type", {}).items())]
@@ -393,8 +491,15 @@ def report(R):
                  + ", ".join(f"{k} {x['ai']}" for k, x in q.get("by_target_essential", {}).items()))
     for name, s in R.get("screens", {}).items():
         L.append(f"{name} ({s['n']}): " + ", ".join(f"{k} {v}" for k, v in s["share"].items()))
+    rn = R.get("reading_neurons")
+    if rn:
+        L.append(f"Reading neurons ({rn['weights'] // 1000000} million trained weights, copied in): read {rn['studies_read']} study descriptions; experiments in cells like ours: "
+                 + ", ".join(f"{c} {n}" for c, n in rn["experiments_like_each_cell"].items()))
     for k, g in R.get("gates", {}).items():
-        if k.startswith("E-"):
+        if k.startswith("info-R") and k.endswith("over-eyes") and g.get("n"):
+            L.append(f"{k}: reading neurons on top of the eyes: paired gain {g.get('median_gain')} (p {g.get('sign_p')})")
+    for k, g in R.get("gates", {}).items():
+        if k.startswith("E-") or k in ("R-PERT", "R-CELL"):
             L.append(f"{k}: {g.get('verdict')} -- AI with eyes {g.get('share', {}).get('ai')}, best other ({g.get('best_baseline')}) {g.get('share', {}).get(g.get('best_baseline'))}, "
                      f"paired gain {g.get('median_gain')} (p {g.get('sign_p')}); controls " + json.dumps({c: (v['median_gain'], v['sign_p']) for c, v in g.get('controls', {}).items()}))
     return L
@@ -403,7 +508,7 @@ def report(R):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("step", choices=["run", "trial", "look"]); ap.add_argument("--data"); ap.add_argument("--models"); ap.add_argument("--out", required=True)
     ap.add_argument("--bundle", required=True); ap.add_argument("--mc"); ap.add_argument("--work", default="/content/ai1x_work"); ap.add_argument("--code", default="")
-    ap.add_argument("--no-depmap", action="store_true"); ap.add_argument("--refresh", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--no-depmap", action="store_true"); ap.add_argument("--refresh", action="store_true"); ap.add_argument("--no-reader", action="store_true"); a = ap.parse_args()
     if a.step == "look":                                                        # only search, look up and read; print what the eyes found
         B = np.load(a.bundle); sym = dict(zip(B["hgnc_sym_k"].astype(str), B["hgnc_sym_v"].astype(str))); ali = dict(zip(B["hgnc_ali_k"].astype(str), B["hgnc_ali_v"].astype(str)))
         web = Web(os.path.join(a.out, "web_cache"), sym, ali, a.refresh); W = web.build({e: i for i, e in enumerate(B["measured"].astype(str))}); print(json.dumps(web.log, indent=1)); return W
