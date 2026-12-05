@@ -244,6 +244,79 @@ def record_sdx(path):
     r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "selfdx.json"), "w"), indent=1)
     print("\n".join(r.get("report", [])))
 
+
+# ---------------------------------------------------------------- eyes (colab/xdata/eyes.py, colab/cellbrain_eyes.ipynb)
+FILES_EYES = (("colab/xdata", "ai1x.py"), ("colab/xdata", "selfdx.py"), ("colab/xdata", "eyes.py"), ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha_eyes():
+    h = hashlib.sha256()
+    for d, f in FILES_EYES:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+EYES = ("Eyes test planned (asked by the user: 'i want to give ai the eyes'). For switch-offs in the two practice cell types the AI never saw "
+        "(Jurkat, HCT116; up to 40 each, chosen by sha256('eyes1:' + gene) order among training-chromosome switch-offs with signal), Claude "
+        "(claude-opus-5-5, Claude API, server-side web search and web fetch) reads the literature and public data for measured effects of that "
+        "switch-off, in that cell type or others; a second call turns the answer into genes up / down with sources. The practice and sealed "
+        "screens are blocked (figshare, Hugging Face, the screens' DOIs / pages on the search tool) and any evidence citing them is dropped. "
+        "Evidence -> a vector over the 8,248 read-out genes (+1 / -1; 0.5 weight outside the cell type). Measured on practice: coverage; "
+        "direction agreement with the lab on clearly changed genes (sign test vs 0.5); AI (phase 4 never-seen model) vs AI + eyes "
+        "(prediction + w x sd x evidence, w chosen on the other practice cell type), share of a repeat, paired sign test; the gate margin "
+        "+0.05 for comparison. Practice only; no claims; the sealed data stay closed. Budget cap set in the notebook (default $40).")
+
+
+def eyes_note():
+    committed4(); sha = code_sha_eyes()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="EYES-1", op="note", note=EYES, code_sha=sha, commit=head(),
+             runs_on="Colab (colab/cellbrain_eyes.ipynb) with the user's Anthropic API key")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("EYES-1", sha, e["commit"])
+
+
+def notebook_eyes():
+    committed4(); sha, c = code_sha_eyes(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# Give the AI eyes\n\n"
+           "For a gene switch-off in a cell type the AI has never seen, **Claude reads the literature and public data** (web search + web fetch) and "
+           "reports which genes went up or down in published experiments. That evidence is handed to the AI, and we measure on practice data whether "
+           "it helps.\n\n"
+           "* Practice cell types only: Jurkat and HCT116 (their own screens are blocked from the search, so the eyes cannot copy the answer). The locked final test stays closed.\n"
+           "* It measures: how often the eyes find something, whether what they read matches the lab, and whether the AI gets better with it.\n\n"
+           "**Before you run (one time):** this uses the Claude API and costs money. Get an API key in the Claude Console "
+           "(console.anthropic.com -> API keys). In Colab, click the **key icon** on the left (Secrets), add a secret named `ANTHROPIC_API_KEY` with "
+           "your key, and switch on notebook access. Never paste the key into a cell.\n\n"
+           "**Cost:** about $0.2-0.5 per switch-off looked up. The defaults (40 per cell type, budget $40) stop new lookups when $40 is spent. "
+           "Answers are saved on your Drive, so running again never pays twice.\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all** (about 30-60 minutes). When it says **tell Claude it is ready**, tell Claude."),
+        code("PER_CELL = 40      # switch-offs looked up per cell type\nBUDGET_USD = 40    # stop new lookups after this much is spent"),
+        code("!pip install -q -U anthropic\nimport os\nfrom google.colab import userdata\n"
+             "try:\n    os.environ['ANTHROPIC_API_KEY'] = userdata.get('ANTHROPIC_API_KEY')\n"
+             "except Exception as e:\n    raise SystemExit('Add your key: key icon on the left -> Secrets -> ANTHROPIC_API_KEY, and allow notebook access. (' + str(e) + ')')\n"
+             "import anthropic\nprint('anthropic', anthropic.__version__, '- key found')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_EYES) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_EYES)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (EYES-1)')"),
+        code("if not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{ai}/ai1x_NEW-Jurkat.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'"),
+        code(f"!python3 /content/ai/eyes.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz "
+             f"--work /content/ai1x_work --code {sha} --per-cell $PER_CELL --budget $BUDGET_USD"),
+        code(f"assert os.path.exists('{ai}/eyes.json'), 'not written -- paste the error to Claude'\nprint('saved to Google Drive: cellbrain_ai/eyes.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_eyes.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_eyes.ipynb")
+
+
+def record_eyes(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "eyes.json"), "w"), indent=1)
+    print("\n".join(r.get("report", [])))
+
 if __name__ == "__main__":
     {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2]),
-     "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2])}[sys.argv[1]]()
+     "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2]),
+     "eyes_note": eyes_note, "notebook_eyes": notebook_eyes, "record_eyes": lambda: record_eyes(sys.argv[2])}[sys.argv[1]]()
