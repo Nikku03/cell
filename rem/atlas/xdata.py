@@ -3,6 +3,7 @@
   python3 -I rem/atlas/xdata.py seal       append the sealing rules (ledger SEAL-1) with the code hash; run after the code is committed
   python3 -I rem/atlas/xdata.py notebook   write colab/cellbrain_data.ipynb pinned to the committed code
   python3 -I rem/atlas/xdata.py record <data_card.json>   copy the card (counts and ceilings only) to outputs/xdata/ and print it
+  python3 -I rem/atlas/xdata.py gate4 | notebook4 | record4 <ai1x_practice.json>   phase 4: declare the practice gate, notebook, record
 """
 from __future__ import annotations
 
@@ -97,5 +98,87 @@ def record(card):
     print(json.dumps(C.get("by_cell_type"), indent=1)); print(json.dumps(C.get("tahoe"), indent=1)[:3000])
 
 
+
+
+# ---------------------------------------------------------------- phase 4: train + practice gate (colab/xdata/ai1x.py, colab/cellbrain_ai.ipynb)
+FILES4 = (("colab/xdata", "ai1x.py"), ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha4():
+    h = hashlib.sha256()
+    for d, f in FILES4:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+GATE = ("Plan phase 4 practice gate, written down before the run (colab/xdata/ai1x.py). The AI1 design retrained on the open data of phase 2 "
+        "(8 screens in 6 cell types, valid switch-offs; Tahoe units with >= 20 cells), sources from training rows only, loss 1 - Pearson r "
+        "weighted by reliability, a quarter of knockdown batches zero-shot; DepMap 24Q4 RNA level and dependency plus each screen's control "
+        "level as the atlas; drug targets, mechanism and SMILES pieces as tokens. Splits: practice = switch-offs on chromosomes 3/11/19 in "
+        "HCT116 and H1, 5/13/21 in K562, RPE1, Jurkat, HepG2; validation (early stopping) = chromosomes 7/17; drugs by (drug, line) pair, "
+        "sha256('cellbrain-p4:' + drug key + '|' + line) mod 8 = 0 practice, 1 validation. Models: MAIN, NEW-HCT116, NEW-JURKAT (cell type "
+        "left out entirely). Gate (share = r / ceiling, rows with ceiling >= 0.45; PASS = median gain >= +0.05 over the best baseline, "
+        "one-sided sign test p < 0.05, and the controls p < 0.05): G-PERT (decides the sealed new-switch-off test) -- practice switch-offs "
+        "of HCT116 and H1, MAIN vs the best of usual response / hand-built learner (per-dataset least-squares weights on the same sources); "
+        "control: another practice switch-off of the same screen. G-CELL (decides the sealed new-cell-type test) -- NEW-HCT116 on HCT116 and "
+        "NEW-JURKAT on Jurkat (training-chromosome switch-offs, pooled) vs the best of carry-over / generic knockdown response / nearest "
+        "cell type's response; controls: the right cell's atlas beats K562's (HCT116) and RPE1's (Jurkat), each. G-DRUG (decides the "
+        "sealed drug test) -- practice (drug, line, dose) units measured on two plates, y = mean, ceiling from the two plates; MAIN vs the "
+        "best of usual / line's average / same drug in other lines / hand-built learner; control: another practice drug in the same line. "
+        "A family that fails gets no final-test look; diagnosis then on practice data only.")
+
+
+def gate4():
+    committed4(); sha = code_sha4()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="P4-GATE-1", op="note", note=GATE, code_sha=sha, commit=head(),
+             runs_on="Colab L4 GPU (colab/cellbrain_ai.ipynb); data from the user's Drive (cellbrain_data/, open files only)")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("P4-GATE-1", sha, e["commit"])
+
+
+def committed4():
+    st = subprocess.check_output(["git", "-C", R(), "status", "--porcelain", "--", "colab/xdata", "colab/markov"], text=True).strip()
+    assert not st, "commit first:\n" + st
+
+
+def notebook4():
+    committed4(); sha, c = code_sha4(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, out = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# Cellbrain AI on the full data -- training and practice check (plan phase 4)\n\n"
+           "The same AI design as before (AI1), now trained on the data collected in phase 2 (on your Drive in `cellbrain_data/`): about 20,000 "
+           "valid switch-offs in 6 cell types and about 50,000 drug units. Three models are trained: the main one, and two that never see one cell "
+           "type (HCT116, Jurkat) to practise predicting a new cell type.\n\n"
+           "Then the **practice check**: on data held out from training, the AI must beat the best simple method by at least 0.05 of what a repeat "
+           "of the experiment reaches, and the controls must pass. The rules were written down before this run (ledger P4-GATE-1). The sealed "
+           "final-test data are **not** opened here.\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then Runtime -> **Run all**. About 1 hour. Results go to your Drive in "
+           "`cellbrain_ai/` (the models and a small `ai1x_practice.json`). When it says **tell Claude it is ready**, tell Claude."),
+        code("import torch\nprint('torch', torch.__version__)\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES4) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES4)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches the declaration (P4-GATE-1)')"),
+        code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{data}/data_card.json'), 'phase 2 data not found on Drive (cellbrain_data/)'\n!nvidia-smi --query-gpu=name,memory.total --format=csv\n!free -g | head -2"),
+        code(f"!python3 /content/ai/ai1x.py run --data {data} --out {out} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
+        code(f"import json, os\nf = '{out}/ai1x_practice.json'\nassert os.path.exists(f), 'practice results not written -- paste the error to Claude'\n"
+             "r = json.load(open(f))\nfor k, g in r['gates'].items():\n    if k.startswith('G-'):\n        print(k, g.get('verdict'), {x: g.get(x) for x in ('n', 'best_baseline', 'median_gain', 'sign_p')})\n"
+             "print('\\nsaved to Google Drive: cellbrain_ai/ai1x_practice.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_ai.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_ai.ipynb")
+
+
+def record4(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "ai1x_practice.json"), "w"), indent=1)
+    for k, v in r.get("screens", {}).items():
+        print(k, v)
+    for k, g in r["gates"].items():
+        print(k, g.get("verdict"), {x: g.get(x) for x in ("n", "best_baseline", "share", "median_gain", "sign_p", "controls")})
+
+
 if __name__ == "__main__":
-    {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2])}[sys.argv[1]]()
+    {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2])}[sys.argv[1]]()
