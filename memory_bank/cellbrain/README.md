@@ -415,3 +415,8 @@ In total, 44,082 facts and 16 layers were added.
 
 - **What:** every gene its own on/off chain, re-drawn each step from its controllers' current state (each step starts where the whole cell got to); the cell starts from its own RNA state; the switched-off gene is held; 8 steps. Rules learnt on DEV (known links + measured influences). Main model + three never-seen-cell models. `rem/atlas/markov1.py notebook2 | declare2 | record2`.
 - **Result:** 0 of 13 claims pass. About half as good as the single-walker chain MC1 (e.g. K562 0.09 vs 0.19), no gain on top of the hand-built learner, and for a never-seen cell its own starting state does no better than a wrong cell's (both far below copying the other cells). `outputs/markov/mc2_results.json`; ledger note `MC2-NOTE`.
+
+## Yardstick: share of a repeat (rem/atlas/yardstick.py; 2026-12-05; plan phase 1, DEV only)
+
+- **What:** each perturbation gets a ceiling (how well a repeat of the experiment agrees: standard errors calibrated on the switch-offs measured twice; K562 genome-wide via the other K562 screen). Only perturbations with ceiling >= 0.45 are scored, as r / ceiling. `python3 -I rem/atlas/yardstick.py ceilings | rescore`.
+- **Result:** the yardstick separates good from bad (other K562 screen > usual > wrong perturbation everywhere). AI1 reaches 0.61 of a repeat in K562, 0.68 HepG2, 0.53 Jurkat, 0.74 RPE1 (usual response 0.33 / 0.61 / 0.41 / 0.71). Biggest gaps: Jurkat, K562, stem cells (VCC 0.22 vs repeat 0.83), cell lines x compounds (EmeraldBay 0.40 vs 0.72). Only 6% of K562 genome-wide switch-offs show signal with the current ceiling. `outputs/yardstick/`; ledger note `YARDSTICK-1`.

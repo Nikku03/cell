@@ -7689,3 +7689,32 @@ MC2: THE WHOLE CELL AS COUPLED MARKOV CHAINS  (colab/markov/mc2.py; 2026-12-03; 
     The cell's RNA levels as a starting point carry no usable information about how its switch-offs differ -- the same finding as the
     atlas tests (CL11, AI1) by a mechanistic route.
   Outputs: outputs/markov/ (mc2_dev.json, mc2_results.json); notebook colab/cellbrain_markov2.ipynb.
+
+YARDSTICK (PLAN PHASE 1): SHARE OF A REPEAT, ON PERTURBATIONS WITH SIGNAL  (rem/atlas/yardstick.py; 2026-12-05; DEV only)
+  Asked by the user: "make a plan of action" ... "follow the plan and build it".
+  WHY: the median r over all perturbations is mostly noise -- where a repeat of the experiment agrees at r 0.05, no model can do
+    better. New score = r / ceiling, where the ceiling is how well a repeat agrees, counted only where the ceiling is at least 0.45.
+  CEILINGS (DEV switch-offs): from the standard errors, calibrated on the switch-offs measured twice (rank agreement 0.92-0.98);
+    K562 genome-wide calibrated against the K562 essential screen as the repeat (0.78).
+                          median ceiling   with signal
+    K562 (1,129)          0.61             56%
+    HepG2 (1,299)         0.48             51%
+    Jurkat (1,298)        0.46             50%
+    RPE1 (1,300)          0.73             75%
+    K562 genome-wide      0.23             6% (318 of 5,357; underestimated -- the split halves of Phase 2 will measure it directly)
+  SHARE OF A REPEAT (DEV validation rows with signal; AI1 never trained on them):
+                          usual   base (CL10-style)   AI1    wrong perturbation   old median r (AI1)
+    K562 (221)            0.33    0.50                0.61   0.18                 0.28
+    HepG2 (245)           0.61    0.65                0.68   0.47                 0.29
+    Jurkat (221)          0.41    0.47                0.53   0.26                 0.24
+    RPE1 (326)            0.71    0.72                0.74   0.63                 0.49
+    K562 genome-wide (113) 0.49   0.58                0.90   0.30                 0.19   (inflated by the low ceiling)
+    small sets, AI1 (repeat):  Norman 0.86 (0.89), Tahoe 0.67 (0.74), Parse 0.73 (0.78), EmeraldBay 0.40 (0.72), VCC 0.22 (0.83),
+                               sci-Plex 0.43 (5 units), L1000 2 units with signal
+  STOP RULE (does the yardstick separate known-good from known-bad?): PASS. The other K562 screen beats the usual response
+    (K562 +0.059, p 3e-5; genome-wide +0.315, p 4e-9); the usual response beats the wrong perturbation everywhere (p < 1e-13).
+    Below the threshold the share means nothing (the wrong perturbation reaches 0.36-0.81 of a low ceiling).
+  WHERE THE GAPS ARE: Jurkat (0.53) and K562 (0.61) switch-offs; stem cells (VCC 0.22) and cell lines x compounds (EmeraldBay 0.40),
+    both trained on few examples. HepG2 and RPE1 are close to what the usual response already gives.
+  PASS RULE for the sealed test (written now, used once): median gain >= +0.05 share of a repeat, one-sided sign test p < 0.05, BH.
+  Outputs: outputs/yardstick/ (ceilings_dev.json, rescore_dev.json); ledger note YARDSTICK-1.
