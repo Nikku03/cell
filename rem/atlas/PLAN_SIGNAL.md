@@ -59,6 +59,9 @@ has touched.
 
 ### Phase 3 -- the sealed test set (written down before any training)
 
+Done early (2026-12-05): the rules were written down before any of the new data were read (ledger SEAL-1) and are applied while
+pulling (colab/xdata/pull.py writes sealed units to separate files). Sealed cell types: iPSC and HEK293T (HCT116 open).
+
 - New cell types: two whole cell types never used for training or practice (chosen by a written rule; every screen of that cell type sealed).
 - New perturbations: even-chromosome switch-offs in the newly added screens.
 - Drugs: test drugs x test cell lines by the hash split already declared, outside the 150 exported units.
