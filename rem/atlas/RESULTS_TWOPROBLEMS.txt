@@ -7746,3 +7746,24 @@ DATA AT FULL SIZE (PLAN PHASE 2)  (colab/xdata/pull.py, colab/cellbrain_data.ipy
     genome-wide has signal in 35% of switch-offs (phase 1's cross-screen estimate of 6% was too low, as noted then); HCT116 is shallow (24%);
     drug ceilings rest on a weak calibration, so drug practice scores use measured repeats where they exist.
   Fix on the way: the card step first stopped on a naming clash (ledger DATA-FIX-1); rerun with the fixed card code only.
+
+PLAN PHASE 4: THE AI RETRAINED ON THE FULL DATA -- PRACTICE GATE  (colab/xdata/ai1x.py, colab/cellbrain_ai.ipynb; 2026-12-05; run by the
+  user on a Colab L4, 17 min, code 72e1b0ec1d9d4315; gate written down before the run: ledger P4-GATE-1)
+  TRAINED ON: 70,416 rows (52,202 training) -- valid switch-offs in K562 x2, RPE1, Jurkat, HepG2, HCT116, H1 x2 and Tahoe drug units; atlas =
+    each screen's control level + DepMap 24Q4 RNA and dependency. Three models: MAIN, NEW-HCT116, NEW-JURKAT (that cell type never seen).
+  SHARE OF A REPEAT ON PRACTICE DATA (units with ceiling >= 0.45):
+                                       AI     hand-built learner   usual   wrong perturbation   median paired gain   gate
+    G-PERT  HCT116 + H1 (648)          0.53   0.42                 0.34    0.21                 +0.033 (p 1e-9)      FAIL (< +0.05)
+    G-CELL  never-seen HCT116 + Jurkat 0.51   carry-over 0.48      generic 0.35, nearest 0.36   +0.019 (p 1e-14)     FAIL
+            (1,716)                    wrong atlas: HCT116 0.41 vs 0.40 (no help from the atlas), Jurkat 0.56 vs 0.47
+    G-DRUG  drug x line x dose (332)   0.975  0.960                 0.58    0.57                 +0.014 (p 5e-47)     FAIL (headroom 0.04)
+    known cells (information): K562 0.60 vs 0.50 (passes the margin), RPE1 0.85 vs 0.83, Jurkat 0.76 vs 0.72, HepG2 0.80 vs 0.78,
+    HCT116 0.60 vs 0.46, H1 Pan 0.50 vs 0.42, VCC 0.18 vs 0.22 (43 units)
+  RESULT: no family passes, so no final-test look is spent; the sealed data stay sealed. The AI is better than every simple method
+    everywhere, and every control passes, but on a typical unit by 0.01-0.03 of what a repeat reaches, not the 0.05 asked for.
+  WHAT IT SAYS: (1) drug x cell line responses with real signal are already predicted at 96% of a repeat by "this line's average +
+    this drug in other lines": there is little left to learn there (the gate did not allow for headroom); (2) for a cell type never
+    seen, its atlas barely helps (HCT116: a wrong atlas does as well) -- the plan's phase 6 reading: the missing piece is a measurement
+    of cell state we do not have, not another model; (3) for new switch-offs the AI's lead is real but small per switch-off; stem
+    cells (H1 0.46-0.50) and the shallow HCT116 screen are where most room is left.
+  Outputs: outputs/xdata/ai1x_practice.json; models on the user's Drive (cellbrain_ai/); ledger P4-RESULT-1.

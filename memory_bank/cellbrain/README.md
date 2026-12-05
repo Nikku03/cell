@@ -425,3 +425,8 @@ In total, 44,082 facts and 16 layers were added.
 
 - **What:** 12 CRISPRi screens in 8 cell types (figshare 34002315, one pipeline, split halves for real repeat ceilings) and all of Tahoe-100M's pseudobulk drug responses, reduced to the brain's 8,248 genes. Final-test parts sealed before reading (ledger `SEAL-1`): iPSC and HEK293T whole, even-chromosome switch-offs in HCT116 / H1, half the drugs on half the cell lines.
 - **Result:** about 10,000 open switch-offs with signal in 6 cell types (K562 3,701, RPE1 1,616, Jurkat 1,454, HepG2 1,208, HCT116 1,102, H1 990); sealed: 20,212 switch-offs in two new cell types + 4,671 new switch-offs. Drugs: 51,897 open units, 2,549 with signal (most drug responses are near noise: repeat r 0.10). Card: `outputs/xdata/data_card.json`; ledger `DATA-1`.
+
+## Phase 4: the AI retrained on the full data, practice gate (colab/xdata/ai1x.py; 2026-12-05; Colab L4)
+
+- **What:** AI1's design trained on 52,202 rows (6 cell types of switch-offs, Tahoe drug units, DepMap atlas, drug targets / mechanism / SMILES); MAIN + two models that never see HCT116 / Jurkat. Gate declared first (`P4-GATE-1`): beat the best simple method by >= 0.05 share of a repeat with controls passing.
+- **Result:** all three gates FAIL, so the final test stays sealed. The AI beats every baseline everywhere (p 1e-9 to 1e-47) but by +0.033 (new switch-offs, 0.53 vs 0.42), +0.019 (never-seen cell types, 0.51 vs 0.48) and +0.014 (drugs, 0.975 vs 0.960 -- the simple learner is already at 96% of a repeat). A never-seen cell's atlas barely helps (HCT116). `outputs/xdata/ai1x_practice.json`; ledger `P4-RESULT-1`.

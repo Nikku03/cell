@@ -97,3 +97,8 @@ Claims in share-of-repeat units for the three goals; ledger, RESULTS, README, pa
 ## What is needed from the user
 
 Colab L4 runs (three or four: data, practice check, final test), about 10 GB free on Google Drive, and a yes / no on running KIN1.
+
+## Status (2026-12-05)
+
+- Phase 1 done (YARDSTICK-1). Phase 2 done (DATA-1). Phase 3 done early (SEAL-1).
+- Phase 4: practice gate FAILED for all three families (P4-RESULT-1): AI ahead of every baseline by +0.01 to +0.03 share of a repeat, not +0.05. No final-test look spent; sealed data untouched. Drugs: the simple learner already reaches 96% of a repeat (no headroom for +0.05). New cell types: the atlas barely helps (phase 6 reading: missing cell-state measurement).
