@@ -426,8 +426,85 @@ def record_web(path):
     r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "webeyes.json"), "w"), indent=1)
     print("\n".join(r.get("report", [])))
 
+
+# ---------------------------------------------------------------- the eyes identify and learn (colab/xdata/weblearn.py, colab/cellbrain_weblearn.ipynb)
+FILES_LIT = (("colab/xdata", "ai1x.py"), ("colab/xdata", "selfdx.py"), ("colab/xdata", "weblearn.py"), ("colab/xdata", "remote.py"), ("colab/xdata", "xdata_bundle.npz"),
+             ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha_lit():
+    h = hashlib.sha256()
+    for d, f in FILES_LIT:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+LIT_NOTE = ("The eyes identify what we have and learn what we don't (colab/xdata/weblearn.py), asked by the user ('the eyes are for identifying what we already have and "
+            "learning what we don't' ... 'go ahead, build it'). FIND: PerturbAtlas (public API): 8,453 curated human switch-off experiments in about 1,900 named cells / "
+            "tissues, with the switched-off and control samples of each. FETCH: every sample's full gene counts from ARCHS4 (human_matrix_v11.h5, 441,356 GEO samples), "
+            "matched by SRA experiment id; 2,515 single-gene knockdowns / knockouts have all their samples there. CHECK: the switched-off gene must be measured and go down "
+            ">= 10%; >= 2 + 2 samples; no single-cell samples; blocked accessions of the graded screens. Found on a 700-experiment trial here: experiments sharing one "
+            "control set resemble each other whatever the gene (r 0.41 vs 0.04 for unrelated experiments), so where >= 3 different genes share a control set the others' "
+            "common part is removed (after that: different genes, same controls -0.09; the same gene in independent experiments 0.18 -- real gene-specific signal). "
+            "Reliability within an experiment (odd vs even samples) stays about 0.97 because it includes that experiment's own batch; therefore literature rows are "
+            "weighted as ceiling 0.42 (= sqrt of 0.18, what an independent repeat reaches), kept if their own ceiling >= 0.3. READ: effect = mean log1p(counts per 10,000) "
+            "switched-off minus control over the 8,248 genes, scaled to the screens' typical size; the control samples' levels are that experiment's cell atlas (plus DepMap "
+            "where the cell line is named). IDENTIFY: per experiment, whether our open screens hold the same gene in the same cell type; on the overlaps, agreement of the "
+            "literature with our screen of the same cell type vs other cell types. LEARN: a new training dataset 'LIT' for the AI1 design (vocabularies extended after the "
+            "old ones, so the phase 4 models load unchanged as the reference: reproduced exactly on the trial). Models: LIT-MAIN, LIT-NEW-HCT116, LIT-NEW-JURKAT (screen of "
+            "that cell left out, literature of that cell kind kept) and the same two without their own cell kind's literature. GATES (share = r / ceiling, ceiling >= 0.45; "
+            "PASS = median paired gain >= +0.05, sign p < 0.05, controls p < 0.05): L-CELL -- never-seen HCT116 + Jurkat vs the best of {AI without literature (phase 4), "
+            "carry-over, carry-over with literature, generic, nearest}; control: right vs wrong atlas. L-PERT -- practice switch-offs of HCT116 + H1 vs the best of {AI "
+            "without literature, hand-built learner with literature, usual}; control: wrong switch-off. Practice data only; sealed data closed. Literature experiments in "
+            "HEK293 / iPSC cells are literature, not the sealed screens, and may be learnt from.")
+
+
+def lit_note():
+    committed4(); sha = code_sha_lit()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="LIT-1", op="note", note=LIT_NOTE, code_sha=sha, commit=head(),
+             runs_on="Colab L4 GPU (colab/cellbrain_weblearn.ipynb); no API key, no cost")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("LIT-1", sha, head())
+
+
+def notebook_lit():
+    committed4(); sha, c = code_sha_lit(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# The eyes: identify what we have, learn what we don't\n\n"
+           "The AI's eyes now work like a student in a library (no Claude, no chat model, no key, no cost):\n\n"
+           "1. **Find** -- a public atlas lists 8,453 published human gene switch-off experiments, in about 1,900 kinds of cells.\n"
+           "2. **Fetch** -- the *full* data of each experiment (all genes, not short lists) from a public archive of 441,356 samples.\n"
+           "3. **Check** -- each experiment must prove itself: the switched-off gene must really go down. Lab-batch effects shared between experiments are removed.\n"
+           "4. **Identify** -- for each experiment: do we already have this gene in this cell type? Where we do, does the literature agree with our own data?\n"
+           "5. **Learn** -- the experiments become new study material: thousands of switch-offs in hundreds of cell types (the AI knew six).\n"
+           "6. **Test** -- on practice data only: does the AI that studied the literature beat the AI that did not? The rules were written first (ledger LIT-1); the locked final test stays closed.\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all**. About 1 to 1.5 hours (the first 20-30 minutes are the eyes fetching data; "
+           "progress and minutes left are shown). If it stops with *PerturbAtlas is not answering*, wait a few minutes and **Run all** again -- everything already "
+           "fetched is kept on your Drive. When it says **tell Claude it is ready**, tell Claude."),
+        code("import torch\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_LIT) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_LIT)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (LIT-1)')"),
+        code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{ai}/ai1x_MAIN.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'"),
+        code(f"!python3 /content/ai/weblearn.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
+        code(f"assert os.path.exists('{ai}/weblearn.json'), 'not written -- paste the last lines above to Claude'\nprint('saved to Google Drive: cellbrain_ai/weblearn.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_weblearn.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_weblearn.ipynb")
+
+
+def record_lit(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "weblearn.json"), "w"), indent=1)
+    print("\n".join(r.get("report", [])))
+
 if __name__ == "__main__":
     {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2]),
      "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2]),
      "eyes_note": eyes_note, "notebook_eyes": notebook_eyes, "record_eyes": lambda: record_eyes(sys.argv[2]),
+     "lit_note": lit_note, "notebook_lit": notebook_lit, "record_lit": lambda: record_lit(sys.argv[2]),
      "web_note": web_note, "read_note": read_note, "notebook_web": notebook_web, "record_web": lambda: record_web(sys.argv[2])}[sys.argv[1]]()

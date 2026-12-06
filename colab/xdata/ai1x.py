@@ -65,6 +65,8 @@ DEPMAP_NAMES = {"K562": ["K562"], "HepG2": ["HEPG2"], "Jurkat": ["JURKAT", "JURK
                 "HEK293T": ["HEK293T", "HEKTE", "HEK293"]}
 DEPMAP = {"expr": "https://ndownloader.figshare.com/files/51065489", "dep": "https://ndownloader.figshare.com/files/51064667", "model": "https://ndownloader.figshare.com/files/51065297"}
 MIN_CEIL, GAIN = 0.45, 0.05
+LIT_CEIL = 0.42   # a literature experiment weighs as ceiling 0.42: what an independent repeat of the same gene reaches (r 0.18 across experiments on a trial),
+                  # not its own within-experiment ceiling (about 0.97), which includes that experiment's batch
 NPC, NGL, K, HG, HP, NS, NF = 64, 32, 32, 64, 128, 6, 6
 SRC_NAMES = ["usual", "context", "elsewhere", "related", "related_here", "k562_target"]
 MAX_STEPS, EVAL_EVERY, PATIENCE, BATCH, LR, ZS_SHARE, SEED = 12000, 500, 6, 48, 2e-3, 0.25, 20261205
@@ -109,7 +111,7 @@ def fetch(url, path):
 
 # ---------------------------------------------------------------- data
 class Data:
-    def __init__(self, data, bundle, mc, work, max_rows=None, depmap=True):
+    def __init__(self, data, bundle, mc, work, max_rows=None, depmap=True, lit=None):
         t0 = time.time(); B = np.load(bundle); self.meas = B["measured"].astype(str); G = len(self.meas); self.G = G; self.mi = {e: i for i, e in enumerate(self.meas)}
         self.sym = dict(zip(B["hgnc_sym_k"].astype(str), B["hgnc_sym_v"].astype(str))); self.ali = dict(zip(B["hgnc_ali_k"].astype(str), B["hgnc_ali_v"].astype(str)))
         ens = lambda s: self.sym.get(s) or self.sym.get(str(s).upper()) or self.ali.get(s) or self.ali.get(str(s).upper()) or ""
@@ -118,8 +120,8 @@ class Data:
             for g, s in zip(Z[f"{key}_gene"].astype(str), Z[f"{key}_set"]):
                 sets.setdefault(g, []).append(f"{key[:3]}:{int(s)}")
         self.sets = sets
-        rows = dict(ds=[], cf=[], ctx=[], kind=[], split=[], R=[], ceil=[], pert=[], grp=[], cellname=[], tg=[], kd=[], dose=[], ltok=[], itok=[], line=[], drug=[], conc=[], plate=[], chrom=[])
-        Ys = []; self.dsn = [d for d, _ in SCREENS] + [TAHOE]; self.cellof = dict(SCREENS)
+        rows = dict(ds=[], cf=[], ctx=[], kind=[], split=[], R=[], ceil=[], pert=[], grp=[], cellname=[], tg=[], kd=[], dose=[], ltok=[], itok=[], line=[], drug=[], conc=[], plate=[], chrom=[], fam=[])
+        Ys = []; self.dsn = [d for d, _ in SCREENS] + [TAHOE] + (["LIT"] if lit is not None else []); self.cellof = dict(SCREENS); self.lit_cell = {}
         for ds, cell in SCREENS:
             f = os.path.join(data, "screens", f"{ds}.npz")
             if not os.path.exists(f):
@@ -134,7 +136,7 @@ class Data:
                 lt = sets.get(e, []); rows["ds"].append(self.dsn.index(ds)); rows["cf"].append("cell:" + cell); rows["ctx"].append(""); rows["kind"].append(0); rows["split"].append(sp)
                 cc = float(ce[k]) if np.isfinite(ce[k]) else 0.0; rows["R"].append(cc * cc); rows["ceil"].append(cc); rows["pert"].append("ko:" + e); rows["grp"].append(f"ko:{e}|{ds}")
                 rows["cellname"].append(cell); rows["tg"].append([e]); rows["kd"].append(float(z["kd_frac"][i])); rows["dose"].append(0.0); rows["ltok"].append(lt); rows["itok"].append(lt + ["gene:" + e])
-                rows["line"].append(""); rows["drug"].append(""); rows["conc"].append(0.0); rows["plate"].append(""); rows["chrom"].append(c)
+                rows["line"].append(""); rows["drug"].append(""); rows["conc"].append(0.0); rows["plate"].append(""); rows["chrom"].append(c); rows["fam"].append(cell)
             Ys.append(E); log(f"{ds}: {len(ix)} valid switch-offs")
         self.ctrl = {}
         for ds, cell in SCREENS:
@@ -157,9 +159,22 @@ class Data:
                 rows["ds"].append(self.dsn.index(TAHOE)); rows["cf"].append("line:" + line); rows["ctx"].append(line); rows["kind"].append(1); rows["split"].append(sp); rows["R"].append(cc * cc)
                 rows["ceil"].append(cc); rows["pert"].append(f"drug:{key}@{conc:g}"); rows["grp"].append(f"pair:{key}|{line}"); rows["cellname"].append(line); rows["tg"].append(tg); rows["kd"].append(0.0)
                 rows["dose"].append(float(np.log10(max(conc, 1e-3)) / 2)); rows["ltok"].append(lt); rows["itok"].append(lt + st); rows["line"].append(line); rows["drug"].append(key)
-                rows["conc"].append(conc); rows["plate"].append(str(z["plate"][i])); rows["chrom"].append("")
+                rows["conc"].append(conc); rows["plate"].append(str(z["plate"][i])); rows["chrom"].append(""); rows["fam"].append("")
             Ys.append(L)
         log(f"Tahoe: {sum(r == self.dsn.index(TAHOE) for r in rows['ds'])} units with >= 20 cells")
+        if lit is not None and len(lit["E"]):                                 # what the eyes learnt from the literature (colab/xdata/weblearn.py): one more dataset
+            chromd = dict(zip(B["chrom_gene"].astype(str), B["chrom"].astype(str))); nl = len(lit["E"]) if max_rows is None else min(len(lit["E"]), 10 * max_rows)
+            sd_s = np.median([np.nanstd(y.astype(np.float32)) for Y_ in Ys[:len(SCREENS)] for y in Y_[::25]]); E = np.asarray(lit["E"][:nl], np.float32)
+            sd_l = np.median(np.nanstd(E, 1)); self.lit_scale = float(sd_s / max(sd_l, 1e-9)); E = (E * self.lit_scale).astype(np.float16)
+            for k in range(nl):
+                e = str(lit["gene"][k]); key = f"LIT{int(lit['ctx'][k])}"; c = chromd.get(e, ""); cell = str(lit["cell"][k]); fam = str(lit["fam"][k]); lt = sets.get(e, [])
+                if key not in self.ctrl:
+                    self.ctrl[key] = np.asarray(lit["C"][int(lit["ctx"][k])], np.float32); self.lit_cell[key] = cell
+                cc = LIT_CEIL; rows["ds"].append(self.dsn.index("LIT")); rows["cf"].append("lit:" + key); rows["ctx"].append(""); rows["kind"].append(0)
+                rows["split"].append(1 if c in VAL_CH else 0); rows["R"].append(cc * cc); rows["ceil"].append(cc); rows["pert"].append("ko:" + e); rows["grp"].append(f"ko:{e}|{key}")
+                rows["cellname"].append("lit:" + (fam or cell)); rows["tg"].append([e]); rows["kd"].append(float(lit["kd"][k])); rows["dose"].append(0.0); rows["ltok"].append(lt)
+                rows["itok"].append(lt + ["gene:" + e]); rows["line"].append(""); rows["drug"].append(""); rows["conc"].append(0.0); rows["plate"].append(""); rows["chrom"].append(c); rows["fam"].append(fam)
+            Ys.append(E); log(f"literature: {nl} experiments, scaled by {self.lit_scale:.3f}")
         self.Y = np.concatenate(Ys); self.N = len(self.Y); self.r = {k: (objarr(v) if k in ("tg", "ltok", "itok") else np.array(v)) for k, v in rows.items()}
         r = self.r; r["R"] = r["R"].astype(np.float32); r["ceil"] = r["ceil"].astype(np.float32)
         self.cfn = sorted(set(r["cf"])); r["cfi"] = np.array([self.cfn.index(c) for c in r["cf"]])
@@ -169,10 +184,19 @@ class Data:
         sp = {}; [sp.setdefault((p, c), []).append(i) for i, (p, c) in enumerate(zip(r["pert"], r["cellname"]))]; self.same_cell = [sp[(p, c)] for p, c in zip(r["pert"], r["cellname"])]
         samep = {}; [samep.setdefault((p, g), []).append(i) for i, (p, g) in enumerate(zip(r["pert"], r["grp"]))]; self.same_pert_own = [samep[(p, g)] for p, g in zip(r["pert"], r["grp"])]
         gwi = self.dsn.index(GW); gw = {r["tg"][i][0]: i for i in range(self.N) if r["ds"][i] == gwi}; self.gw_rows = [[gw[t] for t in r["tg"][i] if t in gw and gw[t] != i] for i in range(self.N)]
-        lt = {}; [lt.__setitem__(t, lt.get(t, 0) + 1) for i in range(self.N) if r["split"][i] == 0 for t in r["ltok"][i]]
-        self.lvocab = {t: k for k, t in enumerate(sorted(t for t, n in lt.items() if n >= 2))}
-        it = {}; [it.__setitem__(t, it.get(t, 0) + 1) for i in range(self.N) if r["split"][i] == 0 for t in r["itok"][i]]
-        self.ivocab = {t: k for k, t in enumerate(sorted(t for t, n in it.items() if n >= 2))}
+        nolit = np.array([self.dsn[d] != "LIT" for d in r["ds"]])               # vocabularies: the tokens of the data without literature first (same order as before), new ones after
+
+        def vocab(key):
+            base, full = {}, {}
+            for i in range(self.N):
+                if r["split"][i] == 0:
+                    for t in r[key][i]:
+                        full[t] = full.get(t, 0) + 1
+                        if nolit[i]:
+                            base[t] = base.get(t, 0) + 1
+            first = sorted(t for t, n in base.items() if n >= 2); more = sorted(t for t, n in full.items() if n >= 2 and base.get(t, 0) < 2)
+            return {t: k for k, t in enumerate(first + more)}, len(first)
+        self.lvocab, self.lv_base = vocab("ltok"); self.ivocab, self.iv_base = vocab("itok")
         self.depmap = depmap; self.cells = self._cellfeats(work); self.secs = round(time.time() - t0)
         log(f"data: {self.N} rows, {len(self.lvocab)} link tokens, {len(self.ivocab)} input tokens, {len(self.cfn)} cells / lines, {self.secs}s")
 
@@ -197,7 +221,10 @@ class Data:
         want = {}
         for c in self.cfn:
             kind, name = c.split(":", 1)
-            if kind == "line":
+            if kind == "lit":                                                    # a literature experiment: its cell line by name, where DepMap has it
+                cand = [strip(self.lit_cell.get(name, ""))] + [strip(x) for x in re.split(r"[\s(),/]+", self.lit_cell.get(name, ""))]
+                want[c] = next((byname[n] for n in cand if len(n) >= 4 and n in byname), None)
+            elif kind == "line":
                 want[c] = self.line_depmap.get(name)
             else:
                 want[c] = next((byname[n] for n in DEPMAP_NAMES.get(name, []) if n in byname), None)
@@ -311,7 +338,7 @@ class Engine:
             Q = self.Q[b]
         p = self.perti[b]; src[:, 2], fl[:, 2] = mean(self.Sp[p] - self._gsum(self.Yc0, Q), self.Cp[p] - self._gsum(self.M, Q))
         if not zs:
-            link = self.TL[b] @ self.TLp.T; link = link * (self.ds == d)[None, :].to(link.dtype)
+            lm = getattr(self, "lmax", None); link = (self.TL[b] @ self.TLp.T) if lm is None else (self.TL[b][:, :lm] @ self.TLp[:, :lm].T); link = link * (self.ds == d)[None, :].to(link.dtype)
             pz = P.clamp(min=0); link.scatter_(1, pz, t.where(P >= 0, t.zeros_like(pz, dtype=link.dtype), link.gather(1, pz)))
             if bool((self.ctxi[b] >= 0).all()):
                 lh = link * (self.ctxi[None, :] == self.ctxi[b][:, None]).to(link.dtype); lh = lh / lh.sum(1, keepdim=True).clamp(min=1)
@@ -392,7 +419,7 @@ class Model:
         uc, gi = t.unique(cf, return_inverse=True); e = self.generic_e if zs else int(X.ds[b[0]])
         TG = X.TG[bp]; okg = (TG >= 0).float(); Fb = X.CF[cf]
         tgtf = (Fb[t.arange(len(b), device=X.dev)[:, None], TG.clamp(min=0)] * okg[:, :, None]).sum(1) / okg.sum(1, keepdim=True).clamp(min=1)
-        toks = [[D.ivocab[x] for x in D.r["itok"][int(i)] if x in D.ivocab] for i in bp.tolist()]
+        vm = getattr(self, "vmax", None) or len(D.ivocab) + 1; toks = [[D.ivocab[x] for x in D.r["itok"][int(i)] if x in D.ivocab and D.ivocab[x] < vm] for i in bp.tolist()]
         flat = [x for tk in toks for x in tk]; off = np.cumsum([0] + [len(tk) for tk in toks[:-1]])
         if not flat:
             flat = [0]
@@ -574,7 +601,7 @@ def carry_np(m, rows, bs=64):
 def nearest_np(D, X, rows, cell, carry):
     """the same switch-off in the single most similar other cell type (by the atlas: RNA level ranks), else carry-over"""
     r = D.r; inpool = X.inpool.cpu().numpy(); me = D.cells[D.cfn.index("cell:" + cell)]; sims = {}
-    for c in sorted({x for x in r["cellname"][r["kind"] == 0] if x != cell}):
+    for c in sorted({x for x in r["cellname"][r["kind"] == 0] if x != cell and "cell:" + x in D.cfn}):
         o = D.cells[D.cfn.index("cell:" + c)]; ok = (me[:, 4] > 0) & (o[:, 4] > 0)
         if ok.sum() < 100:
             ok = (me[:, 3] > 0) & (o[:, 3] > 0); j = 0
