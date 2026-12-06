@@ -1,0 +1,927 @@
+{
+ "code": "3b0e90e4a7fb86ee",
+ "device": "cuda",
+ "trial": false,
+ "eyes": {
+  "libraries": {
+   "PerturbAtlas": 5110,
+   "RummaGEO": 374,
+   "CREEDS": 509,
+   "TF_Perturbations": 158,
+   "TF-LOF": 37,
+   "L1000_KO_consensus": 5158
+  },
+  "never_read": [
+   "PerturbSeq_ReplogleK562",
+   "PerturbSeq_ReplogleRPE1",
+   "Sciplex_Drug_Perturbation_Signatures_2025"
+  ],
+  "dropped": {
+   "blocked": 36,
+   "no_gene": 639,
+   "empty": 15,
+   "record_mismatch": 499
+  },
+  "experiments": 11346,
+  "by_cell_type": {
+   "consensus": 5158,
+   "other": 4160,
+   "unknown": 1497,
+   "HEK293": 205,
+   "HCT116": 108,
+   "hESC": 70,
+   "HepG2": 57,
+   "K562": 45,
+   "Jurkat": 18,
+   "mixed": 16,
+   "RPE1": 6,
+   "iPSC": 6
+  },
+  "genes_with_any": 6370,
+  "geo_records_found": 2236,
+  "geo_records_asked": 2827
+ },
+ "coverage": {
+  "practice switch-offs (HCT116, H1)": {
+   "n": 648,
+   "seen_gene_this_cell": 0.014,
+   "seen_gene_other_cells": 0.414,
+   "seen_this_cell_other_genes": 1.0,
+   "seen_related_genes": 0.765
+  },
+  "never-seen HCT116": {
+   "n": 533,
+   "seen_gene_this_cell": 0.004,
+   "seen_gene_other_cells": 0.402,
+   "seen_this_cell_other_genes": 1.0,
+   "seen_related_genes": 0.692
+  },
+  "never-seen Jurkat": {
+   "n": 1183,
+   "seen_gene_this_cell": 0.002,
+   "seen_gene_other_cells": 0.424,
+   "seen_this_cell_other_genes": 1.0,
+   "seen_related_genes": 0.803
+  }
+ },
+ "agreement_with_lab": {
+  "practice switch-offs (HCT116, H1)": {
+   "seen_gene_this_cell": {
+    "rows": 9,
+    "genes": 319,
+    "agree": 202,
+    "share_agree": 0.633
+   },
+   "seen_gene_other_cells": {
+    "rows": 225,
+    "genes": 4103,
+    "agree": 2366,
+    "share_agree": 0.577
+   },
+   "seen_this_cell_other_genes": {
+    "rows": 648,
+    "genes": 198247,
+    "agree": 103170,
+    "share_agree": 0.52
+   },
+   "seen_related_genes": {
+    "rows": 496,
+    "genes": 88693,
+    "agree": 50774,
+    "share_agree": 0.572
+   }
+  },
+  "never-seen HCT116": {
+   "seen_gene_this_cell": {
+    "rows": 2,
+    "genes": 2,
+    "agree": 0,
+    "share_agree": 0.0
+   },
+   "seen_gene_other_cells": {
+    "rows": 184,
+    "genes": 3528,
+    "agree": 2050,
+    "share_agree": 0.581
+   },
+   "seen_this_cell_other_genes": {
+    "rows": 533,
+    "genes": 156027,
+    "agree": 76479,
+    "share_agree": 0.49
+   },
+   "seen_related_genes": {
+    "rows": 369,
+    "genes": 71538,
+    "agree": 41614,
+    "share_agree": 0.582
+   }
+  },
+  "never-seen Jurkat": {
+   "seen_gene_this_cell": {
+    "rows": 2,
+    "genes": 162,
+    "agree": 111,
+    "share_agree": 0.685
+   },
+   "seen_gene_other_cells": {
+    "rows": 430,
+    "genes": 6483,
+    "agree": 3910,
+    "share_agree": 0.603
+   },
+   "seen_this_cell_other_genes": {
+    "rows": 1183,
+    "genes": 411785,
+    "agree": 235369,
+    "share_agree": 0.572
+   },
+   "seen_related_genes": {
+    "rows": 950,
+    "genes": 153049,
+    "agree": 90208,
+    "share_agree": 0.589
+   }
+  }
+ },
+ "where_I_fail_corrected": {
+  "n": 1273,
+  "ai": 0.6299,
+  "failing_share": 0.217,
+  "by_cell": {
+   "H1": {
+    "n": 294,
+    "ai": 0.464
+   },
+   "HCT116": {
+    "n": 354,
+    "ai": 0.6018
+   },
+   "HepG2": {
+    "n": 93,
+    "ai": 0.8046
+   },
+   "Jurkat": {
+    "n": 113,
+    "ai": 0.7645
+   },
+   "K562": {
+    "n": 306,
+    "ai": 0.6009
+   },
+   "RPE1": {
+    "n": 113,
+    "ai": 0.8541
+   }
+  },
+  "by_strength": {
+   "ceiling 0.45-0.6": {
+    "n": 382,
+    "ai": 0.3974,
+    "failing": 0.421
+   },
+   "0.6-0.75": {
+    "n": 329,
+    "ai": 0.6275,
+    "failing": 0.176
+   },
+   "0.75-0.9": {
+    "n": 367,
+    "ai": 0.7394,
+    "failing": 0.087
+   },
+   "0.9+": {
+    "n": 195,
+    "ai": 0.7886,
+    "failing": 0.128
+   }
+  },
+  "by_knockdown": {
+   "kd 10-50%": {
+    "n": 105,
+    "ai": 0.5231,
+    "failing": 0.333
+   },
+   "50-75%": {
+    "n": 338,
+    "ai": 0.5991,
+    "failing": 0.21
+   },
+   "75-90%": {
+    "n": 490,
+    "ai": 0.657,
+    "failing": 0.2
+   },
+   "90%+": {
+    "n": 340,
+    "ai": 0.6843,
+    "failing": 0.212
+   }
+  },
+  "by_target_level": {
+   "target low": {
+    "n": 351,
+    "ai": 0.5428,
+    "failing": 0.251
+   },
+   "mid": {
+    "n": 438,
+    "ai": 0.642,
+    "failing": 0.217
+   },
+   "high": {
+    "n": 306,
+    "ai": 0.6867,
+    "failing": 0.154
+   },
+   "top 5%": {
+    "n": 130,
+    "ai": 0.7705,
+    "failing": 0.154
+   }
+  },
+  "by_target_essential": {
+   "essential (< -1)": {
+    "n": 280,
+    "ai": 0.7691,
+    "failing": 0.064
+   },
+   "partly (-1..-0.5)": {
+    "n": 226,
+    "ai": 0.7296,
+    "failing": 0.093
+   },
+   "not essential": {
+    "n": 300,
+    "ai": 0.4065,
+    "failing": 0.373
+   }
+  },
+  "by_other_cells_measured": {
+   "0 other cell types": {
+    "n": 93,
+    "ai": 0.3988,
+    "failing": 0.441
+   },
+   "1": {
+    "n": 378,
+    "ai": 0.3786,
+    "failing": 0.397
+   },
+   "2": {
+    "n": 475,
+    "ai": 0.7664,
+    "failing": 0.084
+   },
+   "3+": {
+    "n": 327,
+    "ai": 0.6605,
+    "failing": 0.138
+   }
+  },
+  "by_agreement_with_other_cells": {
+   "response unlike other cells (r < 0.1)": {
+    "n": 403,
+    "ai": 0.4368,
+    "failing": 0.387
+   },
+   "0.1-0.3": {
+    "n": 490,
+    "ai": 0.6323,
+    "failing": 0.157
+   },
+   "0.3-0.5": {
+    "n": 224,
+    "ai": 0.7743,
+    "failing": 0.009
+   },
+   "like other cells (> 0.5)": {
+    "n": 63,
+    "ai": 0.8432,
+    "failing": 0.0
+   }
+  },
+  "readout_genes_by_level": {
+   "low": 0.2102,
+   "mid": 0.3391,
+   "high": 0.4511,
+   "top 5%": 0.5447
+  },
+  "worst_readout_genes": [
+   {
+    "gene": "TPM1",
+    "r": 0.302
+   },
+   {
+    "gene": "COTL1",
+    "r": 0.347
+   },
+   {
+    "gene": "TMSB4X",
+    "r": 0.37
+   },
+   {
+    "gene": "BNIP3",
+    "r": 0.376
+   },
+   {
+    "gene": "KRT18",
+    "r": 0.388
+   },
+   {
+    "gene": "S100A11",
+    "r": 0.391
+   },
+   {
+    "gene": "S100A10",
+    "r": 0.392
+   },
+   {
+    "gene": "KRT8",
+    "r": 0.4
+   },
+   {
+    "gene": "S100A4",
+    "r": 0.405
+   },
+   {
+    "gene": "MYL12A",
+    "r": 0.41
+   },
+   {
+    "gene": "PTMS",
+    "r": 0.411
+   },
+   {
+    "gene": "GP1BB",
+    "r": 0.414
+   },
+   {
+    "gene": "GSTO1",
+    "r": 0.419
+   },
+   {
+    "gene": "HBZ",
+    "r": 0.426
+   },
+   {
+    "gene": "PGK1",
+    "r": 0.428
+   }
+  ]
+ },
+ "screens": {
+  "eyes: practice switch-offs (HCT116, H1)": {
+   "n": 648,
+   "share": {
+    "ai": 0.494,
+    "no_eyes": 0.5305,
+    "learner_same_inputs": 0.4262,
+    "usual": 0.3415,
+    "wrong": 0.2248,
+    "eyes_closed": 0.491
+   }
+  },
+  "eyes: never-seen HCT116": {
+   "n": 533,
+   "share": {
+    "ai": 0.3894,
+    "no_eyes": 0.4048,
+    "carry": 0.2905,
+    "generic": 0.32,
+    "nearest": 0.2196,
+    "eyes_closed": 0.3903,
+    "wrong_cell_eyes": 0.3923
+   }
+  },
+  "eyes: never-seen Jurkat": {
+   "n": 1183,
+   "share": {
+    "ai": 0.5627,
+    "no_eyes": 0.5618,
+    "carry": 0.521,
+    "generic": 0.3638,
+    "nearest": 0.3942,
+    "eyes_closed": 0.5558,
+    "wrong_cell_eyes": 0.561
+   }
+  },
+  "eyes + reading neurons: practice switch-offs (HCT116, H1)": {
+   "n": 648,
+   "share": {
+    "ai": 0.488,
+    "no_eyes": 0.5305,
+    "learner_same_inputs": 0.4206,
+    "usual": 0.3415,
+    "wrong": 0.2416,
+    "eyes_closed": 0.4972,
+    "eyes_only": 0.494
+   }
+  },
+  "eyes + reading neurons: never-seen HCT116": {
+   "n": 533,
+   "share": {
+    "ai": 0.3923,
+    "no_eyes": 0.4048,
+    "carry": 0.2905,
+    "generic": 0.32,
+    "nearest": 0.2196,
+    "eyes_closed": 0.3847,
+    "reading_off": 0.3899,
+    "shuffled_text": 0.3928,
+    "eyes_only": 0.3894
+   }
+  },
+  "eyes + reading neurons: never-seen Jurkat": {
+   "n": 1183,
+   "share": {
+    "ai": 0.5731,
+    "no_eyes": 0.5618,
+    "carry": 0.521,
+    "generic": 0.3638,
+    "nearest": 0.3942,
+    "eyes_closed": 0.5639,
+    "reading_off": 0.5736,
+    "shuffled_text": 0.573,
+    "eyes_only": 0.5627
+   }
+  }
+ },
+ "gates": {
+  "E-PERT": {
+   "n": 648,
+   "best_baseline": "no_eyes",
+   "share": {
+    "ai": 0.494,
+    "no_eyes": 0.5305,
+    "learner_same_inputs": 0.4262,
+    "usual": 0.3415,
+    "wrong": 0.2248,
+    "eyes_closed": 0.491
+   },
+   "median_gain": -0.0123,
+   "sign_p": 0.999999815136047,
+   "controls": {
+    "wrong": {
+     "median_gain": 0.1408,
+     "sign_p": 1.2129497896108452e-53,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "E-CELL": {
+   "n": 1716,
+   "best_baseline": "no_eyes",
+   "share": {
+    "ai": 0.5129,
+    "no_eyes": 0.5132,
+    "carry": 0.4802,
+    "generic": 0.3549,
+    "nearest": 0.3593,
+    "eyes_closed": 0.5081,
+    "wrong_cell_eyes": 0.5128
+   },
+   "median_gain": 0.0026,
+   "sign_p": 0.05288280530282317,
+   "controls": {
+    "eyes_closed": {
+     "median_gain": 0.0028,
+     "sign_p": 3.0523411385668894e-51,
+     "pass": true
+    },
+    "wrong_cell_eyes": {
+     "median_gain": 0.0001,
+     "sign_p": 0.020073197807228656,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "info-E-CELL-HCT116": {
+   "n": 533,
+   "best_baseline": "no_eyes",
+   "share": {
+    "ai": 0.3894,
+    "no_eyes": 0.4048,
+    "carry": 0.2905,
+    "generic": 0.32,
+    "nearest": 0.2196,
+    "eyes_closed": 0.3903,
+    "wrong_cell_eyes": 0.3923
+   },
+   "median_gain": 0.0042,
+   "sign_p": 0.07037922495935438,
+   "controls": {
+    "eyes_closed": {
+     "median_gain": 0.0008,
+     "sign_p": 6.676748568399223e-05,
+     "pass": true
+    },
+    "wrong_cell_eyes": {
+     "median_gain": -0.0,
+     "sign_p": 0.7278578587000016,
+     "pass": false
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "info-E-CELL-Jurkat": {
+   "n": 1183,
+   "best_baseline": "no_eyes",
+   "share": {
+    "ai": 0.5627,
+    "no_eyes": 0.5618,
+    "carry": 0.521,
+    "generic": 0.3638,
+    "nearest": 0.3942,
+    "eyes_closed": 0.5558,
+    "wrong_cell_eyes": 0.561
+   },
+   "median_gain": 0.002,
+   "sign_p": 0.17609101419984352,
+   "controls": {
+    "eyes_closed": {
+     "median_gain": 0.0042,
+     "sign_p": 6.416835835059622e-55,
+     "pass": true
+    },
+    "wrong_cell_eyes": {
+     "median_gain": 0.0002,
+     "sign_p": 0.002181135998019707,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "R-PERT": {
+   "n": 648,
+   "best_baseline": "no_eyes",
+   "share": {
+    "ai": 0.488,
+    "no_eyes": 0.5305,
+    "learner_same_inputs": 0.4206,
+    "usual": 0.3415,
+    "wrong": 0.2416,
+    "eyes_closed": 0.4972,
+    "eyes_only": 0.494
+   },
+   "median_gain": -0.0088,
+   "sign_p": 0.9999648463739711,
+   "controls": {
+    "wrong": {
+     "median_gain": 0.1462,
+     "sign_p": 6.575457316527335e-52,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "info-R-PERT-over-eyes": {
+   "n": 648,
+   "best_baseline": "eyes_only",
+   "share": {
+    "ai": 0.488,
+    "no_eyes": 0.5305,
+    "learner_same_inputs": 0.4206,
+    "usual": 0.3415,
+    "wrong": 0.2416,
+    "eyes_closed": 0.4972,
+    "eyes_only": 0.494
+   },
+   "median_gain": 0.0039,
+   "sign_p": 0.0026225262794291964,
+   "controls": {},
+   "verdict": "FAIL"
+  },
+  "R-CELL": {
+   "n": 1716,
+   "best_baseline": "no_eyes",
+   "share": {
+    "ai": 0.5223,
+    "no_eyes": 0.5132,
+    "carry": 0.4802,
+    "generic": 0.3549,
+    "nearest": 0.3593,
+    "eyes_closed": 0.5081,
+    "reading_off": 0.518,
+    "shuffled_text": 0.5216,
+    "eyes_only": 0.5129
+   },
+   "median_gain": 0.0041,
+   "sign_p": 0.0064400034110933336,
+   "controls": {
+    "reading_off": {
+     "median_gain": -0.0005,
+     "sign_p": 0.999531534468608,
+     "pass": false
+    },
+    "shuffled_text": {
+     "median_gain": 0.0003,
+     "sign_p": 3.9097347912452115e-06,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "info-R-CELL-over-eyes": {
+   "n": 1716,
+   "best_baseline": "eyes_only",
+   "share": {
+    "ai": 0.5223,
+    "no_eyes": 0.5132,
+    "carry": 0.4802,
+    "generic": 0.3549,
+    "nearest": 0.3593,
+    "eyes_closed": 0.5081,
+    "reading_off": 0.518,
+    "shuffled_text": 0.5216,
+    "eyes_only": 0.5129
+   },
+   "median_gain": 0.0008,
+   "sign_p": 0.24194827935381077,
+   "controls": {},
+   "verdict": "FAIL"
+  },
+  "info-R-CELL-HCT116": {
+   "n": 533,
+   "best_baseline": "no_eyes",
+   "share": {
+    "ai": 0.3923,
+    "no_eyes": 0.4048,
+    "carry": 0.2905,
+    "generic": 0.32,
+    "nearest": 0.2196,
+    "eyes_closed": 0.3847,
+    "reading_off": 0.3899,
+    "shuffled_text": 0.3928,
+    "eyes_only": 0.3894
+   },
+   "median_gain": -0.0,
+   "sign_p": 0.5345116808583177,
+   "controls": {
+    "reading_off": {
+     "median_gain": -0.0001,
+     "sign_p": 0.8068267529368891,
+     "pass": false
+    },
+    "shuffled_text": {
+     "median_gain": -0.0014,
+     "sign_p": 1.0,
+     "pass": false
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "info-R-CELL-Jurkat": {
+   "n": 1183,
+   "best_baseline": "no_eyes",
+   "share": {
+    "ai": 0.5731,
+    "no_eyes": 0.5618,
+    "carry": 0.521,
+    "generic": 0.3638,
+    "nearest": 0.3942,
+    "eyes_closed": 0.5639,
+    "reading_off": 0.5736,
+    "shuffled_text": 0.573,
+    "eyes_only": 0.5627
+   },
+   "median_gain": 0.005,
+   "sign_p": 0.0012412968664067448,
+   "controls": {
+    "reading_off": {
+     "median_gain": -0.0007,
+     "sign_p": 0.9997019322562365,
+     "pass": false
+    },
+    "shuffled_text": {
+     "median_gain": 0.0007,
+     "sign_p": 1.2448401440705786e-30,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  }
+ },
+ "reading_neurons": {
+  "reader": "NeuML/pubmedbert-base-embeddings",
+  "weights": 109482240,
+  "experiments_with_text": 4642,
+  "studies_read": 1949,
+  "experiments_like_each_cell": {
+   "K562": 656,
+   "RPE1": 609,
+   "Jurkat": 636,
+   "HepG2": 817,
+   "HCT116": 604,
+   "H1": 450,
+   "HEK293T": 759,
+   "iPSC": 436
+  },
+  "most_alike": {
+   "K562": [
+    [
+     4.8,
+     "Overexpression of UGT2B17 in MEC1 and JVM2 leukemia cell lines. UGT2B17 is a recently iden"
+    ],
+    [
+     4.4,
+     "Polycomb factor Phf19 controls cell growth and differentiation towards erythroid pathway i"
+    ],
+    [
+     4.2,
+     "RNA-seq identifies differential expressed genes upon YTHDC1 knockdown in MOLM13 human acut"
+    ],
+    [
+     4.2,
+     "RNA-seq identifies differential expressed genes upon YTHDC1 knockdown in MOLM13 human acut"
+    ],
+    [
+     4.1,
+     "Effect of ZFX shRNA mediated knockdown in the human AML cell line NOMO-1. Acute myeloid le"
+    ]
+   ],
+   "RPE1": [
+    [
+     4.8,
+     "Human embryonic stem cell-derived organoidal retinoblastoma reveals cancerous origin and t"
+    ],
+    [
+     4.8,
+     "Human embryonic stem cell-derived organoidal retinoblastoma reveals cancerous origin and t"
+    ],
+    [
+     4.8,
+     "Human embryonic stem cell-derived organoidal retinoblastoma reveals cancerous origin and t"
+    ],
+    [
+     4.8,
+     "Human embryonic stem cell-derived organoidal retinoblastoma reveals cancerous origin and t"
+    ],
+    [
+     4.8,
+     "Effect of POLDIP2 knockout in ARPE-19 cells. To study the function of AMD-associated gene "
+    ]
+   ],
+   "Jurkat": [
+    [
+     5.0,
+     "Gene expression profile of the human T-ALL cell line JURKAT after TYK2 and STAT1 knockdown"
+    ],
+    [
+     5.0,
+     "Gene expression profile of the human T-ALL cell line JURKAT after TYK2 and STAT1 knockdown"
+    ],
+    [
+     4.7,
+     "The Notch/Hes1 pathway sustains NF-\u03baB activation through CYLD repression in T cell leukemi"
+    ],
+    [
+     4.7,
+     "The Notch/Hes1 pathway sustains NF-\u03baB activation through CYLD repression in T cell leukemi"
+    ],
+    [
+     4.7,
+     "The Notch/Hes1 pathway sustains NF-\u03baB activation through CYLD repression in T cell leukemi"
+    ]
+   ],
+   "HepG2": [
+    [
+     4.8,
+     "Loss of histone macroH2A1 in hepatocellular carcinoma cells promotes paracrine-mediated ch"
+    ],
+    [
+     4.7,
+     "p53-inducible long non-coding RNAs encode functional peptides in hepatocellular carcinoma "
+    ],
+    [
+     4.4,
+     "Effect of HDAC2 siRNA on HCC. Determine the effect and specificity of HDAC2 siRNA compared"
+    ],
+    [
+     4.4,
+     "Effects of ARHGEF2 knockdown on gene expression in Hepatocellular Carcinoma HepG2 cells. T"
+    ],
+    [
+     4.2,
+     "ZCCHC4 Interacts with AL133467.2 and gamma H2AX to Promote Chemoresistance in Hepatocellul"
+    ]
+   ],
+   "HCT116": [
+    [
+     5.0,
+     "Transcriptomic analysis of APC knock down HCEC 1CT cells compared to the wild type HCEC 1C"
+    ],
+    [
+     4.7,
+     "NCOR1 sustains CRC growth and protects from cellular senescence. The nuclear corepressor N"
+    ],
+    [
+     4.7,
+     "NCOR1 sustains CRC growth and protects from cellular senescence. The nuclear corepressor N"
+    ],
+    [
+     4.3,
+     "Deciphering the Wnt-dependent gene signature in colorectal cancer cells. Microarray-based "
+    ],
+    [
+     4.3,
+     "Deciphering the Wnt-dependent gene signature in colorectal cancer cells. Microarray-based "
+    ]
+   ],
+   "H1": [
+    [
+     5.6,
+     "Lineage specific differentiation is influenced by state of human pluripotency [RNA-seq]. H"
+    ],
+    [
+     5.6,
+     "Lineage specific differentiation is influenced by state of human pluripotency [RNA-seq]. H"
+    ],
+    [
+     5.6,
+     "Lineage specific differentiation is influenced by state of human pluripotency [RNA-seq]. H"
+    ],
+    [
+     5.6,
+     "Lineage specific differentiation is influenced by state of human pluripotency [RNA-seq]. H"
+    ],
+    [
+     5.2,
+     "NANOG-OCT4-SOX2 Regulatory Module in Human Embryonic Stem Cells (dataset 1). The transcrip"
+    ]
+   ],
+   "HEK293T": [
+    [
+     4.2,
+     "Gene expression data from SOX2 knock-out 2102Ep and NTera-2 human embryonal carcinoma cell"
+    ],
+    [
+     4.2,
+     "Gene expression data from SOX2 knock-out 2102Ep and NTera-2 human embryonal carcinoma cell"
+    ],
+    [
+     3.9,
+     "Identification of transcripts altered upon LIN-41 knockdown in human embryonic stem cells."
+    ],
+    [
+     3.9,
+     "Identification of transcripts altered upon LIN-41 knockdown in human embryonic stem cells."
+    ],
+    [
+     3.9,
+     "Identification of transcripts altered upon LIN-41 knockdown in human embryonic stem cells."
+    ]
+   ],
+   "iPSC": [
+    [
+     5.9,
+     "Lineage specific differentiation is influenced by state of human pluripotency [RNA-seq]. H"
+    ],
+    [
+     5.9,
+     "Lineage specific differentiation is influenced by state of human pluripotency [RNA-seq]. H"
+    ],
+    [
+     5.9,
+     "Lineage specific differentiation is influenced by state of human pluripotency [RNA-seq]. H"
+    ],
+    [
+     5.9,
+     "Lineage specific differentiation is influenced by state of human pluripotency [RNA-seq]. H"
+    ],
+    [
+     4.7,
+     "NANOG-OCT4-SOX2 Regulatory Module in Human Embryonic Stem Cells (dataset 1). The transcrip"
+    ]
+   ]
+  }
+ },
+ "seconds": 1899,
+ "report": [
+  "THE AI WITH ITS OWN EYES AND READING NEURONS (practice data; no Claude, no chat model; share of a repeat; the gates ask for +0.05)",
+  "What the eyes found on the web: 11346 published switch-off experiments for 6370 genes (GEO records read: 2236 of 2827; dropped as possible test data: 36)",
+  "  by cell type: consensus 5158, other 4160, unknown 1497, HEK293 205, HCT116 108, hESC 70, HepG2 57, K562 45, Jurkat 18, mixed 16, RPE1 6, iPSC 6",
+  "Coverage, practice switch-offs (HCT116, H1) (648): seen_gene_this_cell 1%, seen_gene_other_cells 41%, seen_this_cell_other_genes 100%, seen_related_genes 76%",
+  "Coverage, never-seen HCT116 (533): seen_gene_this_cell 0%, seen_gene_other_cells 40%, seen_this_cell_other_genes 100%, seen_related_genes 69%",
+  "Coverage, never-seen Jurkat (1183): seen_gene_this_cell 0%, seen_gene_other_cells 42%, seen_this_cell_other_genes 100%, seen_related_genes 80%",
+  "Do the eyes agree with the lab, practice switch-offs (HCT116, H1): seen_gene_this_cell 0.633 (319 genes), seen_gene_other_cells 0.577 (4103 genes), seen_this_cell_other_genes 0.52 (198247 genes), seen_related_genes 0.572 (88693 genes)  (0.5 = coin flip)",
+  "Do the eyes agree with the lab, never-seen HCT116: seen_gene_this_cell 0.0 (2 genes), seen_gene_other_cells 0.581 (3528 genes), seen_this_cell_other_genes 0.49 (156027 genes), seen_related_genes 0.582 (71538 genes)  (0.5 = coin flip)",
+  "Do the eyes agree with the lab, never-seen Jurkat: seen_gene_this_cell 0.685 (162 genes), seen_gene_other_cells 0.603 (6483 genes), seen_this_cell_other_genes 0.572 (411785 genes), seen_related_genes 0.589 (153049 genes)  (0.5 = coin flip)",
+  "Where the AI without eyes fails (self-diagnosis table, corrected): median 0.6299 on 1273 practice switch-offs; by cell type: H1 0.464, HCT116 0.6018, HepG2 0.8046, Jurkat 0.7645, K562 0.6009, RPE1 0.8541; by agreement with other cells: response unlike other cells (r < 0.1) 0.4368, 0.1-0.3 0.6323, 0.3-0.5 0.7743, like other cells (> 0.5) 0.8432; by essentiality: essential (< -1) 0.7691, partly (-1..-0.5) 0.7296, not essential 0.4065",
+  "eyes: practice switch-offs (HCT116, H1) (648): ai 0.494, no_eyes 0.5305, learner_same_inputs 0.4262, usual 0.3415, wrong 0.2248, eyes_closed 0.491",
+  "eyes: never-seen HCT116 (533): ai 0.3894, no_eyes 0.4048, carry 0.2905, generic 0.32, nearest 0.2196, eyes_closed 0.3903, wrong_cell_eyes 0.3923",
+  "eyes: never-seen Jurkat (1183): ai 0.5627, no_eyes 0.5618, carry 0.521, generic 0.3638, nearest 0.3942, eyes_closed 0.5558, wrong_cell_eyes 0.561",
+  "eyes + reading neurons: practice switch-offs (HCT116, H1) (648): ai 0.488, no_eyes 0.5305, learner_same_inputs 0.4206, usual 0.3415, wrong 0.2416, eyes_closed 0.4972, eyes_only 0.494",
+  "eyes + reading neurons: never-seen HCT116 (533): ai 0.3923, no_eyes 0.4048, carry 0.2905, generic 0.32, nearest 0.2196, eyes_closed 0.3847, reading_off 0.3899, shuffled_text 0.3928, eyes_only 0.3894",
+  "eyes + reading neurons: never-seen Jurkat (1183): ai 0.5731, no_eyes 0.5618, carry 0.521, generic 0.3638, nearest 0.3942, eyes_closed 0.5639, reading_off 0.5736, shuffled_text 0.573, eyes_only 0.5627",
+  "Reading neurons (109 million trained weights, copied in): read 1949 study descriptions; experiments in cells like ours: K562 656, RPE1 609, Jurkat 636, HepG2 817, HCT116 604, H1 450, HEK293T 759, iPSC 436",
+  "info-R-PERT-over-eyes: reading neurons on top of the eyes: paired gain 0.0039 (p 0.0026225262794291964)",
+  "info-R-CELL-over-eyes: reading neurons on top of the eyes: paired gain 0.0008 (p 0.24194827935381077)",
+  "E-PERT: FAIL -- AI with eyes 0.494, best other (no_eyes) 0.5305, paired gain -0.0123 (p 0.999999815136047); controls {\"wrong\": [0.1408, 1.2129497896108452e-53]}",
+  "E-CELL: FAIL -- AI with eyes 0.5129, best other (no_eyes) 0.5132, paired gain 0.0026 (p 0.05288280530282317); controls {\"eyes_closed\": [0.0028, 3.0523411385668894e-51], \"wrong_cell_eyes\": [0.0001, 0.020073197807228656]}",
+  "R-PERT: FAIL -- AI with eyes 0.488, best other (no_eyes) 0.5305, paired gain -0.0088 (p 0.9999648463739711); controls {\"wrong\": [0.1462, 6.575457316527335e-52]}",
+  "R-CELL: FAIL -- AI with eyes 0.5223, best other (no_eyes) 0.5132, paired gain 0.0041 (p 0.0064400034110933336); controls {\"reading_off\": [-0.0005, 0.999531534468608], \"shuffled_text\": [0.0003, 3.9097347912452115e-06]}"
+ ]
+}

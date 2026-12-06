@@ -102,3 +102,5 @@ Colab L4 runs (three or four: data, practice check, final test), about 10 GB fre
 
 - Phase 1 done (YARDSTICK-1). Phase 2 done (DATA-1). Phase 3 done early (SEAL-1).
 - Phase 4: practice gate FAILED for all three families (P4-RESULT-1): AI ahead of every baseline by +0.01 to +0.03 share of a repeat, not +0.05. No final-test look spent; sealed data untouched. Drugs: the simple learner already reaches 96% of a repeat (no headroom for +0.05). New cell types: the atlas barely helps (phase 6 reading: missing cell-state measurement).
+- Self-diagnosis (SELFDX-RESULT-1, corrected by SELFDX-FIX-1 / EYES-RESULT-1): the AI fails on cell-specific responses; 50-200 measured switch-offs of a new cell type give +0.09 to +0.11; network size and more cell types of the same kinds do not help.
+- The AI's own eyes and reading neurons (EYES-RESULT-1): published evidence is true but thin; no gain (all four practice gates fail). Sealed data still untouched.

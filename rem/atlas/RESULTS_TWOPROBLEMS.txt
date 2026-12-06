@@ -7806,3 +7806,24 @@ THE AI'S OWN EYES -- PLANNED (colab/xdata/webeyes.py, colab/cellbrain_webeyes.ip
   experiment's NCBI GEO record for its cell type -> +1 / -1 vectors -> four new sources with learnt gates. First look from this machine:
   11,346 experiments for 6,370 genes (6,188 published + 5,158 L1000 knockout consensus); HEK293 205, HCT116 108, hESC 70, HepG2 57,
   K562 45, Jurkat 18, RPE1 6, iPSC 6, other / unknown 5,657. The graded screens' own libraries are never read.
+
+THE AI'S OWN EYES AND READING NEURONS -- RESULT  (colab/xdata/webeyes.py; 2026-12-05; user's Colab L4, 32 min, code 3b0e90e4a7fb86ee;
+  gates written first: ledger EYES-2, READ-1; practice data only)
+  WHAT THE EYES FOUND: 11,346 published switch-off experiments for 6,370 genes (Enrichr libraries + NCBI GEO records). For the practice
+    switch-offs: the same gene in the same cell type 0-1%; the same gene in other cells about 41%; related genes 69-80%.
+  IS WHAT THEY READ TRUE? Yes: the direction of clearly changed genes matches the lab 63-69% of the time for the same gene in the same
+    cell type, 58-60% for the same gene elsewhere, 57-59% for related genes (a coin flip is 50%).
+  DOES IT HELP THE AI? No (share of a repeat):
+                                          no eyes   eyes    eyes + reading neurons   best simple method   paired gain (asked: +0.05)
+    never-seen HCT116 + Jurkat (1,716)    0.513     0.513   0.522                    carry-over 0.480     +0.003 / +0.004   FAIL, FAIL
+    new switch-offs, HCT116 + H1 (648)    0.531     0.494   0.488                    learner 0.42-0.43    -0.012 / -0.009   FAIL, FAIL
+    controls: eyes open vs closed +0.003; right vs wrong cell type's published behaviour +0.0001; reading on vs off -0.0005;
+    right vs shuffled descriptions +0.0003. Reading neurons on top of the eyes: +0.0008 (cells), +0.004 (switch-offs).
+  RESULT: all four gates fail; the sealed data stay sealed. The literature's record is true but thin -- a few hundred genes with a
+    direction per experiment, almost never the same gene in the same cell type -- and what it says about a gene the AI already knows,
+    genome-wide, from the other screens. The reading neurons understand which cells are alike (they find other T-cell leukemia lines for
+    Jurkat) but that knowledge does not change the prediction.
+  CORRECTED "WHERE THE AI FAILS" TABLE (replaces the one in the self-diagnosis above): median 0.63 of a repeat, 22% below 0.3;
+    H1 stem cells 0.46 | HCT116 0.60 | K562 0.60 | Jurkat 0.76 | HepG2 0.80 | RPE1 0.85;   response unlike other cells 0.44 | alike 0.84;
+    measured in 0-1 other cell types 0.38-0.40 | 2 or more 0.66-0.77;   not essential 0.41 | essential 0.77. Same conclusions as before.
+  Outputs: outputs/xdata/webeyes.json; ledger EYES-RESULT-1.
