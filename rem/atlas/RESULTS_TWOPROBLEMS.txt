@@ -7827,3 +7827,26 @@ THE AI'S OWN EYES AND READING NEURONS -- RESULT  (colab/xdata/webeyes.py; 2026-1
     H1 stem cells 0.46 | HCT116 0.60 | K562 0.60 | Jurkat 0.76 | HepG2 0.80 | RPE1 0.85;   response unlike other cells 0.44 | alike 0.84;
     measured in 0-1 other cell types 0.38-0.40 | 2 or more 0.66-0.77;   not essential 0.41 | essential 0.77. Same conclusions as before.
   Outputs: outputs/xdata/webeyes.json; ledger EYES-RESULT-1.
+
+THE EYES IDENTIFY WHAT WE HAVE AND LEARN WHAT WE DON'T -- RESULT  (colab/xdata/weblearn.py; 2026-12-06/07; user's Colab L4, 94 min, code
+  10bbbe8bd2558415; gates written first: ledger LIT-1; practice data only)
+  Asked by the user: "the eyes are for identifying what we already have and learning what we don't".
+  FOUND     8,453 published human switch-off experiments (PerturbAtlas); 2,515 single-gene knockdowns / knockouts with full data (ARCHS4)
+  CHECKED   1,583 kept: the switched-off gene really goes down, reliable in their own repeats; 680 genes, 372 cell lines / tissues,
+            536 studies. (Dropped: target not among our read-out genes 727, gene did not go down 143, unreliable 62.) The part shared by
+            experiments using the same control samples was removed where possible (672).
+  IDENTIFIED  339 we already have (same gene, same cell type) | 141 a new gene for a cell type we have | 1,103 in 350 cells we do not
+              have | 44 genes in none of our screens
+  DOES THE LITERATURE AGREE WITH OUR OWN SCREENS?  Barely. On 301 overlaps: r 0.049 with our screen of the same cell type, 0.030 with
+    other cell types (difference +0.019, p 0.010). The AI predicts held-out literature experiments at r 0.08 (usual response 0.075).
+  DID LEARNING IT HELP? (share of a repeat)
+                                          without literature   with literature   paired gain (asked: +0.05)
+    never-seen HCT116 + Jurkat (1,716)    0.513                0.524             +0.0075 (p 9e-5)     L-CELL FAIL
+    new switch-offs, HCT116 + H1 (648)    0.531                0.511             -0.003               L-PERT FAIL
+    the literature of the cell's own kind (22 HCT116, 9 Jurkat experiments) adds +0.0145 (p 5e-16); right vs wrong atlas +0.021.
+  RESULT: both gates fail; the sealed data stay sealed. The literature's experiments are real among themselves (the same gene in two
+    independent experiments: r 0.18) but nearly unrelated to what our screens measure (bulk knockdown over days in another lab vs
+    single-cell CRISPRi), so studying them moves the AI by less than 0.01. Three uses of the literature are now tested -- hints,
+    reading neurons, full data as study material -- and none helps. The one thing measured to help a new cell type is real measurements
+    of that cell type in the same kind of experiment (+0.09 to +0.11 for 50-200 switch-offs; Jurkat only so far).
+  Outputs: outputs/xdata/weblearn.json; ledger LIT-RESULT-1.
