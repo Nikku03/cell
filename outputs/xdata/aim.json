@@ -1,0 +1,819 @@
+{
+ "code": "930f3b690012525d",
+ "device": "cuda",
+ "trial": false,
+ "aim": "predict what any gene switch-off does in any cell type as well as a repeat of the experiment would",
+ "obtained": {
+  "literature": {
+   "atlas_experiments": 8453,
+   "single_gene_KD_KO_with_all_samples_in_archive": 2515,
+   "shared_control_part_removed": 672,
+   "passed_knockdown_check": 1645,
+   "dropped": {
+    "target_not_measured": 727,
+    "target_not_down": 143,
+    "unreliable": 62
+   },
+   "kept": 1583,
+   "contexts": 809,
+   "cells": 372,
+   "genes": 680,
+   "studies": 536,
+   "by_cell_family": {
+    "other cells": 1024,
+    "HepG2": 235,
+    "K562": 211,
+    "HEK293T": 79,
+    "HCT116": 22,
+    "Jurkat": 9,
+    "RPE1": 2,
+    "H1": 1
+   },
+   "median_ceiling": 0.957
+  },
+  "same_kind": {
+   "sets": {
+    "PapalexiSatija2021_eccite_RNA": {
+     "cell": "THP-1 monocytes",
+     "cells": 20729,
+     "cells_used": 20729,
+     "switch_offs_seen": 25,
+     "conditions": [
+      ""
+     ],
+     "tested": 25,
+     "kept": 21,
+     "dropped": {
+      "too_few_cells": 0,
+      "target_not_down": 0,
+      "unreliable": 4
+     }
+    },
+    "TianKampmann2021_CRISPRi": {
+     "cell": "iPSC-derived neurons",
+     "cells": 32300,
+     "cells_used": 32300,
+     "switch_offs_seen": 184,
+     "conditions": [
+      ""
+     ],
+     "tested": 184,
+     "kept": 16,
+     "dropped": {
+      "too_few_cells": 0,
+      "target_not_down": 66,
+      "unreliable": 102
+     }
+    },
+    "TianKampmann2019_day7neuron": {
+     "cell": "iPSC-derived neurons (day 7)",
+     "cells": 182790,
+     "cells_used": 6113,
+     "switch_offs_seen": 26,
+     "conditions": [
+      ""
+     ],
+     "tested": 26,
+     "kept": 3,
+     "dropped": {
+      "too_few_cells": 5,
+      "target_not_down": 10,
+      "unreliable": 8
+     }
+    },
+    "ShifrutMarson2018": {
+     "cell": "primary T cells",
+     "cells": 52236,
+     "cells_used": 25094,
+     "switch_offs_seen": 20,
+     "conditions": [
+      "control",
+      "stim"
+     ],
+     "tested": 40,
+     "kept": 22,
+     "dropped": {
+      "too_few_cells": 0,
+      "target_not_down": 0,
+      "unreliable": 18
+     }
+    },
+    "FrangiehIzar2021_RNA": {
+     "cell": "melanoma cells",
+     "cells": 218331,
+     "cells_used": 218331,
+     "switch_offs_seen": 248,
+     "conditions": [
+      "Co-culture",
+      "Control",
+      "IFN\u03b3"
+     ],
+     "tested": 744,
+     "kept": 582,
+     "dropped": {
+      "too_few_cells": 40,
+      "target_not_down": 0,
+      "unreliable": 122
+     }
+    }
+   },
+   "kept": 644,
+   "genes": 277,
+   "cell_states": 8,
+   "median_ceiling": 0.459
+  }
+ },
+ "where_am_i": {
+  "practice_by_cell": {
+   "H1": 0.464,
+   "HCT116": 0.6018,
+   "HepG2": 0.8046,
+   "Jurkat": 0.7645,
+   "K562": 0.6009,
+   "RPE1": 0.8541
+  },
+  "practice_all": 0.6299,
+  "never_seen": {
+   "HCT116": 0.4048,
+   "Jurkat": 0.5618
+  }
+ },
+ "unknowns": {
+  "genes": 14788,
+  "cell_types_open": [
+   "H1",
+   "HCT116",
+   "HepG2",
+   "Jurkat",
+   "K562",
+   "RPE1"
+  ],
+  "cell_types_sealed": [
+   "HEK293T",
+   "iPSC"
+  ],
+  "questions": 118304,
+  "measured_clear_signal": 8878,
+  "measured_too_weak": 9588,
+  "tried_but_failed": 10130,
+  "kept_for_final_test": 37779,
+  "never_measured": 51929,
+  "never_measured_by_cell": {
+   "H1": 8894,
+   "HCT116": 311,
+   "HepG2": 12629,
+   "Jurkat": 12520,
+   "K562": 4989,
+   "RPE1": 12586
+  },
+  "knows_itself": 0.553,
+  "expected_now": {
+   "open_cell_types": {
+    "connected": 2999,
+    "partly": 12710,
+    "still_unknown": 54553
+   },
+   "sealed_cell_types": {
+    "connected": 398,
+    "partly": 4524,
+    "still_unknown": 24654
+   }
+  }
+ },
+ "search": {
+  "unknowns": 70262,
+  "in_literature_same_gene_same_cell": 119,
+  "in_literature_same_gene_other_cell": 1942,
+  "in_same_kind_data_same_gene": 911,
+  "found_nothing": 67369
+ },
+ "trust": {
+  "agreement_with_our_screens": {
+   "Replogle-GW-k562": 0.3571,
+   "Replogle-E-k562": 0.4163,
+   "Replogle-E-rpe1": 0.3285,
+   "Nadig-JURKAT": 0.3068,
+   "Nadig-HEPG2": 0.3618,
+   "Huang-HCT116": 0.1779,
+   "Pan-GW-hESC": 0.1483,
+   "VCC": 0.1044,
+   "LIT": 0.041,
+   "SC-FrangiehIzar2021": 0.0174,
+   "SC-PapalexiSatija2021": -0.0117,
+   "SC-ShifrutMarson2018": 0.0251,
+   "SC-TianKampmann2021": -0.0117
+  },
+  "our_screens_among_themselves": 0.3176,
+  "trust": {
+   "LIT": 0.0,
+   "SC-FrangiehIzar2021": 0.0,
+   "SC-PapalexiSatija2021": 0.0,
+   "SC-ShifrutMarson2018": 0.0,
+   "SC-TianKampmann2019": 0.0,
+   "SC-TianKampmann2021": 0.0
+  }
+ },
+ "fit": {
+  "MAIN": {
+   "best_val": 0.6418,
+   "steps": 4000
+  },
+  "NEW-HCT116": {
+   "best_val": 0.6826,
+   "steps": 4500
+  },
+  "NEW-Jurkat": {
+   "best_val": 0.643,
+   "steps": 5500
+  }
+ },
+ "connect_the_dots": {
+  "open_cell_types": {
+   "connected": 3346,
+   "partly": 11898,
+   "still_unknown": 55018
+  },
+  "sealed_cell_types": {
+   "connected": 442,
+   "partly": 4708,
+   "still_unknown": 24426
+  },
+  "knows_itself": 0.561,
+  "by_cell": {
+   "H1": {
+    "connected": 1219,
+    "partly": 3997,
+    "still_unknown": 8120
+   },
+   "HCT116": {
+    "connected": 657,
+    "partly": 1168,
+    "still_unknown": 8411
+   },
+   "HepG2": {
+    "connected": 292,
+    "partly": 1491,
+    "still_unknown": 11190
+   },
+   "Jurkat": {
+    "connected": 205,
+    "partly": 1605,
+    "still_unknown": 11018
+   },
+   "K562": {
+    "connected": 59,
+    "partly": 327,
+    "still_unknown": 7528
+   },
+   "RPE1": {
+    "connected": 914,
+    "partly": 3310,
+    "still_unknown": 8751
+   }
+  },
+  "by_kind": {
+   "never measured": {
+    "connected": 1757,
+    "partly": 8215,
+    "still_unknown": 41957
+   },
+   "tried, switch-off failed or gene not active in the cell": {
+    "connected": 322,
+    "partly": 751,
+    "still_unknown": 9057
+   },
+   "kept for the final test": {
+    "connected": 1267,
+    "partly": 2932,
+    "still_unknown": 4004
+   }
+  }
+ },
+ "ask_to_measure": {
+  "a cell type like HCT116": [
+   "SARS1",
+   "HSPA5",
+   "TRAPPC3",
+   "DNTTIP2",
+   "GPKOW",
+   "NUP133",
+   "EIF2B3",
+   "POLA1",
+   "NKAP",
+   "RPAP1",
+   "EXOSC3",
+   "MRPL37",
+   "SFPQ",
+   "SMG7",
+   "SRSF11",
+   "MRPS15",
+   "ATP6V0B",
+   "UTP25",
+   "SYF2",
+   "DHDDS",
+   "NSL1",
+   "HEATR1",
+   "ALG2",
+   "RCL1",
+   "PSMB2",
+   "EIF2S3",
+   "DKC1",
+   "PDHA1",
+   "YARS1",
+   "URB2",
+   "PRPF4",
+   "PSMB7",
+   "SEC11A",
+   "SF3B4",
+   "INTS7",
+   "SH3KBP1",
+   "TAF1",
+   "OGT",
+   "RPL10",
+   "SURF6",
+   "MED8",
+   "SSU72",
+   "MED27",
+   "ZNF281",
+   "CCT3",
+   "PMPCA",
+   "FUNDC2",
+   "LEO1",
+   "RAMAC",
+   "RBM8A"
+  ],
+  "a cell type like Jurkat": [
+   "MED17",
+   "RRP12",
+   "DNTTIP2",
+   "RPL31",
+   "POLRMT",
+   "GNPNAT1",
+   "PSMC1",
+   "UBE2I",
+   "CEP152",
+   "EIF3A",
+   "CNOT2",
+   "MCM3",
+   "RPF1",
+   "EBNA1BP2",
+   "CPSF3",
+   "ALG2",
+   "DYNLRB1",
+   "UXT",
+   "UBR4",
+   "MIS18BP1",
+   "TOMM40",
+   "CEP85",
+   "EXOSC2",
+   "POLR3F",
+   "ELP3",
+   "PRPF38B",
+   "CLOCK",
+   "PSMB7",
+   "BMP2K",
+   "SNRNP200",
+   "RPL10",
+   "POLR2K",
+   "RPP30",
+   "CWC15",
+   "MED27",
+   "CHCHD4",
+   "INTS8",
+   "UBAP1",
+   "TAF10",
+   "CDT1",
+   "FEN1",
+   "TRAPPC11",
+   "NDUFS5",
+   "RAMAC",
+   "RPS21",
+   "SNRPE",
+   "UBE2L3",
+   "SF3B3",
+   "VARS1",
+   "MRPL46"
+  ],
+  "a brand-new cell type": [
+   "FYN",
+   "AQR",
+   "METTL1",
+   "MCM10",
+   "ACTN1",
+   "NDC80",
+   "SEH1L",
+   "SF3B2",
+   "PDRG1",
+   "PSMC1",
+   "NKAP",
+   "HERC1",
+   "EIF3E",
+   "GRPEL1",
+   "CPSF6",
+   "SMG7",
+   "RPF1",
+   "UTP25",
+   "DHDDS",
+   "CPSF3",
+   "KDM3B",
+   "RPAP2",
+   "MPHOSPH10",
+   "DYNLRB1",
+   "MAU2",
+   "EXOSC2",
+   "PSMB7",
+   "CMTR1",
+   "PNPT1",
+   "USP8",
+   "INTS14",
+   "YARS2",
+   "RPL32",
+   "HAUS6",
+   "NDUFS2",
+   "PAXBP1",
+   "EEIG2",
+   "RPN1",
+   "SNAPC3",
+   "FUNDC2",
+   "POP5",
+   "RPSA",
+   "ATF5",
+   "DDX23",
+   "TRAPPC5",
+   "SNRPE",
+   "INTS5",
+   "UBE2L3",
+   "IARS1",
+   "VARS1"
+  ]
+ },
+ "most_wanted": {
+  "H1": [
+   "NIBAN1",
+   "MAPKBP1",
+   "RUNX3"
+  ],
+  "HCT116": [
+   "ARMC8",
+   "HOMER3",
+   "TFDP1",
+   "MAPKAPK2"
+  ],
+  "HepG2": [
+   "KCTD3",
+   "NSDHL",
+   "NIT1",
+   "TMOD1",
+   "KLF1",
+   "GPBP1L1",
+   "MIMS1",
+   "GAPVD1",
+   "RNF2",
+   "ANAPC7",
+   "PMVK",
+   "PRMT7",
+   "DNAJC11",
+   "COMMD8",
+   "PIKFYVE",
+   "SLC9B2",
+   "B4GALT5",
+   "FUBP3",
+   "PHF20",
+   "SCCPDH"
+  ],
+  "Jurkat": [
+   "NSDHL",
+   "EPC1",
+   "NIT1",
+   "PRR14",
+   "CTTN",
+   "SFXN4",
+   "PPHLN1",
+   "HMGN4",
+   "ANAPC7",
+   "PRMT7",
+   "ING5",
+   "UBE2Q1",
+   "ARHGAP22",
+   "FUBP3",
+   "SLC4A1AP",
+   "CCDC93",
+   "YWHAB",
+   "FBXO45",
+   "SCCPDH",
+   "SPNS1"
+  ],
+  "K562": [
+   "DMAC1",
+   "NIBAN1",
+   "MAPKBP1",
+   "PIK3R3",
+   "CAMSAP2",
+   "ATP1B1",
+   "CNN3"
+  ],
+  "RPE1": [
+   "POLR2L",
+   "NUP58",
+   "FGFR1",
+   "ARID1A",
+   "GNG12",
+   "TRIB2",
+   "NIBAN1",
+   "MICB",
+   "MATR3",
+   "MAPKBP1",
+   "CTSV",
+   "PYGO2",
+   "ZNF608",
+   "RUNX3",
+   "ZBTB7A",
+   "PLAGL2",
+   "ZNF32",
+   "STXBP1",
+   "CREG1",
+   "CAMSAP2"
+  ]
+ },
+ "screens": {
+  "practice switch-offs (HCT116, H1)": {
+   "n": 648,
+   "share": {
+    "ai": 0.4738,
+    "phase4": 0.5305,
+    "learner": 0.4222,
+    "usual": 0.3415,
+    "wrong": 0.2156
+   }
+  },
+  "never-seen HCT116, nothing measured": {
+   "n": 533,
+   "share": {
+    "ai": 0.4126,
+    "phase4": 0.4048,
+    "carry": 0.2905,
+    "generic": 0.32,
+    "nearest": 0.2196,
+    "wrong": 0.4139
+   }
+  },
+  "never-seen HCT116, the AI's 50 switch-offs measured": {
+   "n": 463,
+   "share": {
+    "ai": 0.435,
+    "nothing_measured": 0.3779,
+    "phase4_nothing_measured": 0.3745,
+    "carry": 0.2474,
+    "carry_our_screens_only": 0.2474,
+    "average_of_shots": 0.4329,
+    "average_plus_elsewhere": 0.4266,
+    "learner_given_shots": 0.4657,
+    "ai_given_random": 0.3868,
+    "phase4_given_shots": 0.4371
+   }
+  },
+  "never-seen Jurkat, nothing measured": {
+   "n": 1183,
+   "share": {
+    "ai": 0.5627,
+    "phase4": 0.5618,
+    "carry": 0.521,
+    "generic": 0.3638,
+    "nearest": 0.3942,
+    "wrong": 0.4479
+   }
+  },
+  "never-seen Jurkat, the AI's 50 switch-offs measured": {
+   "n": 800,
+   "share": {
+    "ai": 0.6523,
+    "nothing_measured": 0.5588,
+    "phase4_nothing_measured": 0.5558,
+    "carry": 0.5192,
+    "carry_our_screens_only": 0.5192,
+    "average_of_shots": 0.5292,
+    "average_plus_elsewhere": 0.632,
+    "learner_given_shots": 0.6132,
+    "ai_given_random": 0.6267,
+    "phase4_given_shots": 0.6537
+   }
+  }
+ },
+ "gates": {
+  "A-PERT": {
+   "n": 648,
+   "best_baseline": "phase4",
+   "share": {
+    "ai": 0.4738,
+    "phase4": 0.5305,
+    "learner": 0.4222,
+    "usual": 0.3415,
+    "wrong": 0.2156
+   },
+   "median_gain": -0.0078,
+   "sign_p": 0.999278067270437,
+   "controls": {
+    "wrong": {
+     "median_gain": 0.1604,
+     "sign_p": 5.184903841958303e-56,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "A-CELL": {
+   "n": 1716,
+   "best_baseline": "phase4",
+   "share": {
+    "ai": 0.5193,
+    "phase4": 0.5132,
+    "carry": 0.4802,
+    "generic": 0.3549,
+    "nearest": 0.3593,
+    "wrong": 0.4382
+   },
+   "median_gain": 0.0004,
+   "sign_p": 0.3407682733149534,
+   "controls": {
+    "wrong": {
+     "median_gain": 0.0586,
+     "sign_p": 4.6744356308404935e-204,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL",
+   "controls_by_cell": {
+    "HCT116": {
+     "median_gain": 0.0036,
+     "sign_p": 4.554641951352191e-09,
+     "pass": true
+    },
+    "Jurkat": {
+     "median_gain": 0.0974,
+     "sign_p": 7.260229726797668e-259,
+     "pass": true
+    }
+   }
+  },
+  "A-SHOT": {
+   "n": 1263,
+   "best_baseline": "average_plus_elsewhere",
+   "share": {
+    "ai": 0.5796,
+    "nothing_measured": 0.4931,
+    "phase4_nothing_measured": 0.4876,
+    "carry": 0.45,
+    "carry_our_screens_only": 0.45,
+    "average_of_shots": 0.5035,
+    "average_plus_elsewhere": 0.5702,
+    "learner_given_shots": 0.5617,
+    "ai_given_random": 0.5552,
+    "phase4_given_shots": 0.5812
+   },
+   "median_gain": 0.0162,
+   "sign_p": 4.706197816496712e-07,
+   "controls": {},
+   "verdict": "FAIL"
+  },
+  "info-choice-vs-random": {
+   "n": 1263,
+   "best_baseline": "ai_given_random",
+   "share": {
+    "ai": 0.5796,
+    "nothing_measured": 0.4931,
+    "phase4_nothing_measured": 0.4876,
+    "carry": 0.45,
+    "carry_our_screens_only": 0.45,
+    "average_of_shots": 0.5035,
+    "average_plus_elsewhere": 0.5702,
+    "learner_given_shots": 0.5617,
+    "ai_given_random": 0.5552,
+    "phase4_given_shots": 0.5812
+   },
+   "median_gain": 0.0105,
+   "sign_p": 3.1042088901507194e-08,
+   "controls": {},
+   "verdict": "FAIL"
+  },
+  "info-new-vs-phase4-given-shots": {
+   "n": 1263,
+   "best_baseline": "phase4_given_shots",
+   "share": {
+    "ai": 0.5796,
+    "nothing_measured": 0.4931,
+    "phase4_nothing_measured": 0.4876,
+    "carry": 0.45,
+    "carry_our_screens_only": 0.45,
+    "average_of_shots": 0.5035,
+    "average_plus_elsewhere": 0.5702,
+    "learner_given_shots": 0.5617,
+    "ai_given_random": 0.5552,
+    "phase4_given_shots": 0.5812
+   },
+   "median_gain": 0.004,
+   "sign_p": 0.004071871050231482,
+   "controls": {},
+   "verdict": "FAIL"
+  },
+  "info-A-SHOT-HCT116": {
+   "n": 463,
+   "best_baseline": "learner_given_shots",
+   "share": {
+    "ai": 0.435,
+    "nothing_measured": 0.3779,
+    "phase4_nothing_measured": 0.3745,
+    "carry": 0.2474,
+    "carry_our_screens_only": 0.2474,
+    "average_of_shots": 0.4329,
+    "average_plus_elsewhere": 0.4266,
+    "learner_given_shots": 0.4657,
+    "ai_given_random": 0.3868,
+    "phase4_given_shots": 0.4371
+   },
+   "median_gain": 0.0031,
+   "sign_p": 0.2576629298809072,
+   "controls": {},
+   "verdict": "FAIL"
+  },
+  "info-A-SHOT-Jurkat": {
+   "n": 800,
+   "best_baseline": "average_plus_elsewhere",
+   "share": {
+    "ai": 0.6523,
+    "nothing_measured": 0.5588,
+    "phase4_nothing_measured": 0.5558,
+    "carry": 0.5192,
+    "carry_our_screens_only": 0.5192,
+    "average_of_shots": 0.5292,
+    "average_plus_elsewhere": 0.632,
+    "learner_given_shots": 0.6132,
+    "ai_given_random": 0.6267,
+    "phase4_given_shots": 0.6537
+   },
+   "median_gain": 0.0123,
+   "sign_p": 0.002594525389636458,
+   "controls": {},
+   "verdict": "FAIL"
+  }
+ },
+ "progress_by_cell": {
+  "H1": {
+   "before": 0.464,
+   "after": 0.4161
+  },
+  "HCT116": {
+   "before": 0.6018,
+   "after": 0.5392
+  },
+  "HepG2": {
+   "before": 0.8046,
+   "after": 0.7986
+  },
+  "Jurkat": {
+   "before": 0.7645,
+   "after": 0.7386
+  },
+  "K562": {
+   "before": 0.6009,
+   "after": 0.5753
+  },
+  "RPE1": {
+   "before": 0.8541,
+   "after": 0.8645
+  }
+ },
+ "seconds": 1288,
+ "report": [
+  "AIM: predict what any gene switch-off does in any cell type as well as a repeat of the experiment would  (1.0 = as good as a repeat; practice data only)",
+  "1 WHERE AM I: 0.6299 of a repeat on practice switch-offs (H1 0.464, HCT116 0.6018, HepG2 0.8046, Jurkat 0.7645, K562 0.6009, RPE1 0.8541); never-seen cell types with nothing measured: HCT116 0.4048, Jurkat 0.5618",
+  "2 UNKNOWNS: 14788 genes x 8 cell types = 118304 questions. Measured with a clear signal 8878; measured but too weak to tell 9588; tried but the switch-off failed or the gene is not active there 10130; kept for the final test 37779; NEVER MEASURED 51929 (H1 8894, HCT116 311, HepG2 12629, Jurkat 12520, K562 4989, RPE1 12586)",
+  "  does the AI know what it does not know? its own estimate of its quality tracks the truth at 0.553 (rank correlation on genes held out of the estimate; 1 = perfectly)",
+  "  the unknowns in the open cell types, if predicted now: connected 2999, partly 12710, still_unknown 54553",
+  "3 SEARCH for the 70262 unknowns of the open cell types: published for the same gene in the same cell type 119; same gene in another cell 1942; same gene in a screen of our kind 911; nothing found anywhere 67369",
+  "4 OBTAINED: literature 1583 checked experiments in 372 cells; screens of our own kind 644 switch-offs for 277 genes in 8 new cell states (PapalexiSatija2021: 21 of 25; TianKampmann2021: 16 of 184; TianKampmann2019: 3 of 26; ShifrutMarson2018: 22 of 40; FrangiehIzar2021: 582 of 744), median ceiling 0.459",
+  "  CONNECT THE DOTS 1 -- does what was obtained agree with what we already hold? our screens among themselves 0.3176; obtained: LIT 0.041, SC-FrangiehIzar2021 0.0174, SC-PapalexiSatija2021 -0.0117, SC-ShifrutMarson2018 0.0251, SC-TianKampmann2019 too little to check, SC-TianKampmann2021 -0.0117; so one obtained row counts as evidence elsewhere like this many screen rows: LIT 0.0, SC-FrangiehIzar2021 0.0, SC-PapalexiSatija2021 0.0, SC-ShifrutMarson2018 0.0, SC-TianKampmann2019 0.0, SC-TianKampmann2021 0.0",
+  "5 LEARNT: practice score by cell type, before -> after: H1 0.464 -> 0.4161, HCT116 0.6018 -> 0.5392, HepG2 0.8046 -> 0.7986, Jurkat 0.7645 -> 0.7386, K562 0.6009 -> 0.5753, RPE1 0.8541 -> 0.8645",
+  "6 CONNECT THE DOTS 2 -- the 70262 unknowns with the new AI: connected (>= 0.6 of a repeat expected) 3346, partly 11898, still unknown 55018 (before: connected 2999, partly 12710, still_unknown 54553); by kind: never measured: connected 1757, partly 8215, still_unknown 41957; tried, switch-off failed or gene not active in the cell: connected 322, partly 751, still_unknown 9057; kept for the final test: connected 1267, partly 2932, still_unknown 4004; in the two sealed cell types: connected 442, partly 4708, still_unknown 24426",
+  "7 WHAT TO MEASURE FIRST in a cell type like HCT116 (50): SARS1, HSPA5, TRAPPC3, DNTTIP2, GPKOW, NUP133, EIF2B3, POLA1, NKAP, RPAP1, EXOSC3, MRPL37, SFPQ, SMG7, SRSF11, MRPS15, ATP6V0B, UTP25, SYF2, DHDDS, NSL1, HEATR1, ALG2, RCL1, PSMB2, EIF2S3, DKC1, PDHA1, YARS1, URB2, PRPF4, PSMB7, SEC11A, SF3B4, INTS7, SH3KBP1, TAF1, OGT, RPL10, SURF6, MED8, SSU72, MED27, ZNF281, CCT3, PMPCA, FUNDC2, LEO1, RAMAC, RBM8A",
+  "7 WHAT TO MEASURE FIRST in a cell type like Jurkat (50): MED17, RRP12, DNTTIP2, RPL31, POLRMT, GNPNAT1, PSMC1, UBE2I, CEP152, EIF3A, CNOT2, MCM3, RPF1, EBNA1BP2, CPSF3, ALG2, DYNLRB1, UXT, UBR4, MIS18BP1, TOMM40, CEP85, EXOSC2, POLR3F, ELP3, PRPF38B, CLOCK, PSMB7, BMP2K, SNRNP200, RPL10, POLR2K, RPP30, CWC15, MED27, CHCHD4, INTS8, UBAP1, TAF10, CDT1, FEN1, TRAPPC11, NDUFS5, RAMAC, RPS21, SNRPE, UBE2L3, SF3B3, VARS1, MRPL46",
+  "7 WHAT TO MEASURE FIRST in a brand-new cell type (50): FYN, AQR, METTL1, MCM10, ACTN1, NDC80, SEH1L, SF3B2, PDRG1, PSMC1, NKAP, HERC1, EIF3E, GRPEL1, CPSF6, SMG7, RPF1, UTP25, DHDDS, CPSF3, KDM3B, RPAP2, MPHOSPH10, DYNLRB1, MAU2, EXOSC2, PSMB7, CMTR1, PNPT1, USP8, INTS14, YARS2, RPL32, HAUS6, NDUFS2, PAXBP1, EEIG2, RPN1, SNAPC3, FUNDC2, POP5, RPSA, ATF5, DDX23, TRAPPC5, SNRPE, INTS5, UBE2L3, IARS1, VARS1",
+  "  most wanted in H1 (never measured there, strong elsewhere, the AI expects to do badly): NIBAN1, MAPKBP1, RUNX3",
+  "  most wanted in HCT116 (never measured there, strong elsewhere, the AI expects to do badly): ARMC8, HOMER3, TFDP1, MAPKAPK2",
+  "  most wanted in HepG2 (never measured there, strong elsewhere, the AI expects to do badly): KCTD3, NSDHL, NIT1, TMOD1, KLF1, GPBP1L1, MIMS1, GAPVD1, RNF2, ANAPC7, PMVK, PRMT7, DNAJC11, COMMD8, PIKFYVE, SLC9B2, B4GALT5, FUBP3, PHF20, SCCPDH",
+  "  most wanted in Jurkat (never measured there, strong elsewhere, the AI expects to do badly): NSDHL, EPC1, NIT1, PRR14, CTTN, SFXN4, PPHLN1, HMGN4, ANAPC7, PRMT7, ING5, UBE2Q1, ARHGAP22, FUBP3, SLC4A1AP, CCDC93, YWHAB, FBXO45, SCCPDH, SPNS1",
+  "  most wanted in K562 (never measured there, strong elsewhere, the AI expects to do badly): DMAC1, NIBAN1, MAPKBP1, PIK3R3, CAMSAP2, ATP1B1, CNN3",
+  "  most wanted in RPE1 (never measured there, strong elsewhere, the AI expects to do badly): POLR2L, NUP58, FGFR1, ARID1A, GNG12, TRIB2, NIBAN1, MICB, MATR3, MAPKBP1, CTSV, PYGO2, ZNF608, RUNX3, ZBTB7A, PLAGL2, ZNF32, STXBP1, CREG1, CAMSAP2",
+  "  practice switch-offs (HCT116, H1) (648): ai 0.4738, phase4 0.5305, learner 0.4222, usual 0.3415, wrong 0.2156",
+  "  never-seen HCT116, nothing measured (533): ai 0.4126, phase4 0.4048, carry 0.2905, generic 0.32, nearest 0.2196, wrong 0.4139",
+  "  never-seen HCT116, the AI's 50 switch-offs measured (463): ai 0.435, nothing_measured 0.3779, phase4_nothing_measured 0.3745, carry 0.2474, carry_our_screens_only 0.2474, average_of_shots 0.4329, average_plus_elsewhere 0.4266, learner_given_shots 0.4657, ai_given_random 0.3868, phase4_given_shots 0.4371",
+  "  never-seen Jurkat, nothing measured (1183): ai 0.5627, phase4 0.5618, carry 0.521, generic 0.3638, nearest 0.3942, wrong 0.4479",
+  "  never-seen Jurkat, the AI's 50 switch-offs measured (800): ai 0.6523, nothing_measured 0.5588, phase4_nothing_measured 0.5558, carry 0.5192, carry_our_screens_only 0.5192, average_of_shots 0.5292, average_plus_elsewhere 0.632, learner_given_shots 0.6132, ai_given_random 0.6267, phase4_given_shots 0.6537",
+  "8 A-PERT: FAIL -- AI 0.4738, best other (phase4) 0.5305, paired gain -0.0078 (p 0.999278067270437); controls {\"wrong\": [0.1604, 5.184903841958303e-56]}",
+  "8 A-CELL: FAIL -- AI 0.5193, best other (phase4) 0.5132, paired gain 0.0004 (p 0.3407682733149534); controls {\"wrong\": [0.0586, 4.6744356308404935e-204]}",
+  "8 A-SHOT: FAIL -- AI 0.5796, best other (average_plus_elsewhere) 0.5702, paired gain 0.0162 (p 4.706197816496712e-07)",
+  "  info-choice-vs-random: paired gain 0.0105 (p 3.1042088901507194e-08)",
+  "  info-new-vs-phase4-given-shots: paired gain 0.004 (p 0.004071871050231482)",
+  "  info-A-SHOT-HCT116: paired gain 0.0031 (p 0.2576629298809072)",
+  "  info-A-SHOT-Jurkat: paired gain 0.0123 (p 0.002594525389636458)"
+ ]
+}

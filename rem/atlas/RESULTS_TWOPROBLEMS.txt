@@ -7850,3 +7850,53 @@ THE EYES IDENTIFY WHAT WE HAVE AND LEARN WHAT WE DON'T -- RESULT  (colab/xdata/w
     reading neurons, full data as study material -- and none helps. The one thing measured to help a new cell type is real measurements
     of that cell type in the same kind of experiment (+0.09 to +0.11 for 50-200 switch-offs; Jurkat only so far).
   Outputs: outputs/xdata/weblearn.json; ledger LIT-RESULT-1.
+
+THE AI WITH AN AIM, CYCLE 1 -- RESULT  (colab/xdata/aim.py; 2026-12-08; user's Colab L4, code 930f3b690012525d; run twice, same scores;
+  gates written first: ledger AIM-1; practice data only)
+  Asked by the user: "give it aim, like listing all unknowns and searching and then working on obtaining those from the literature plus
+  any additional data and also connecting the dots and other things".
+  AIM       predict what any gene switch-off does in any cell type as well as a repeat of the experiment would (1.0)
+  WHERE     phase 4 AI on practice switch-offs 0.63 (H1 0.46 | HCT116 0.60 | K562 0.60 | Jurkat 0.76 | HepG2 0.80 | RPE1 0.85);
+            a never-seen cell type with nothing measured: HCT116 0.40, Jurkat 0.56
+  UNKNOWNS  14,788 genes x 8 cell types = 118,304 questions
+              measured, clear signal                           8,878   (7.5%)
+              measured, too weak to tell                       9,588
+              tried, switch-off failed / gene not active      10,130
+              kept for the final test                         37,779   (two sealed cell types 29,576; even autosomes of HCT116 + H1
+                                                                        8,203 by the rule -- the data card counts 4,671 valid ones)
+              never measured                                  51,929   (HepG2 12,629 | RPE1 12,586 | Jurkat 12,520 | H1 8,894 |
+                                                                        K562 4,989 | HCT116 311)
+            the AI's estimate of its own quality tracks the truth at rank correlation 0.55 (genes held out of the estimate)
+  SEARCH    for the 70,262 unknowns of the open cell types: published, same gene and cell type 119 | same gene, another cell 1,942 |
+            same gene in a screen of our kind 911 | nothing anywhere 67,369 (96%)
+  OBTAINED  literature 1,583 experiments (from LIT-1) + 644 switch-offs of our own kind in 8 new cell states (scPerturb: melanoma 582
+            of 744, T cells 22 of 40, THP-1 21 of 25, neurons 16 of 184 and 3 of 26; 277 genes; median ceiling 0.46)
+  TRUST     agreement with what our screens show for the same switch-off elsewhere: our screens among themselves 0.32; literature
+            0.04; melanoma 0.02; T cells 0.03; THP-1 -0.01; neurons -0.01  ->  trust 0 for every obtained source (rule: (ratio)^2,
+            nothing under 0.02). Nothing obtained counted as evidence about other cell types; all of it was still studied.
+  LEARNT    practice by cell type, before -> after: H1 0.46 -> 0.42 | HCT116 0.60 -> 0.54 | K562 0.60 -> 0.58 | Jurkat 0.76 -> 0.74 |
+            HepG2 0.80 -> 0.80 | RPE1 0.85 -> 0.86
+  GATES (share of a repeat; asked: paired gain >= +0.05)
+                                                    new AI   best other                     paired gain
+    A-PERT  new switch-offs, HCT116 + H1 (648)      0.474    phase 4 AI 0.531               -0.008             FAIL
+    A-CELL  never-seen HCT116 + Jurkat (1,716)      0.519    phase 4 AI 0.513               +0.0004 (p 0.34)   FAIL
+    A-SHOT  same, the AI's 50 measured (1,263)      0.580    average of the 50 + elsewhere  +0.016 (p 5e-7)    FAIL
+                                                             0.570
+    A-SHOT in detail            nothing measured   AI given its 50   AI given a random 50   best simple method given the 50
+      HCT116 (463)              0.378              0.435             0.387                  0.466 (hand-built learner)
+      Jurkat (800)              0.559              0.652             0.627                  0.632 (average + elsewhere)
+    the AI's 50 vs a random 50: paired +0.011 (p 3e-8). Phase 4 AI given the same 50: 0.581.
+  CONNECT THE DOTS (the AI's own estimate, not a measurement): of the 70,262 unknowns it expects to predict 3,346 well (>= 0.6 of a
+    repeat; 4.8%), 11,898 partly (17%), 55,018 not (78%). Before learning: 2,999 / 12,710 / 54,553. The cycle rates the unknowns; it does
+    not yet write out a prediction for each.
+  WHAT TO MEASURE FIRST in a brand-new cell type (the AI's 50): FYN, AQR, METTL1, MCM10, ACTN1, NDC80, SEH1L, SF3B2, PDRG1, PSMC1, NKAP,
+    HERC1, EIF3E, GRPEL1, CPSF6, SMG7, RPF1, UTP25, DHDDS, CPSF3, KDM3B, RPAP2, MPHOSPH10, DYNLRB1, MAU2, EXOSC2, PSMB7, CMTR1, PNPT1,
+    USP8, INTS14, YARS2, RPL32, HAUS6, NDUFS2, PAXBP1, EEIG2, RPN1, SNAPC3, FUNDC2, POP5, RPSA, ATF5, DDX23, TRAPPC5, SNRPE, INTS5,
+    UBE2L3, IARS1, VARS1
+  RESULT: all three gates fail; the sealed data stay sealed; the retrained models are not adopted (phase 4 AI stays). For 96% of the
+    unknowns nothing is published. What is public in other kinds of cells does not agree with our screens (trust 0) and studying it made
+    the AI slightly worse on new switch-offs. The one thing that moves the score is measuring: 50 switch-offs of the new cell type give
+    +0.06 (HCT116) and +0.09 (Jurkat) over nothing measured; which 50 matters a little (the AI's choice beats random); but a simple
+    method given the same 50 does about as well as the AI, because the AI only looks the 50 up and does not learn from them.
+  Outputs: outputs/xdata/aim.json, outputs/xdata/aim_logbook.json; on the user's Drive also cellbrain_ai/aim_unknowns.csv (the full
+    list of unknowns); ledger AIM-RESULT-1.

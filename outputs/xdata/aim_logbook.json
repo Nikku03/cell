@@ -1,0 +1,668 @@
+[
+ {
+  "cycle": 1,
+  "at": "2026-12-08T02:55:16Z",
+  "code": "930f3b690012525d",
+  "trial": false,
+  "where_am_i": {
+   "practice_by_cell": {
+    "H1": 0.464,
+    "HCT116": 0.6018,
+    "HepG2": 0.8046,
+    "Jurkat": 0.7645,
+    "K562": 0.6009,
+    "RPE1": 0.8541
+   },
+   "practice_all": 0.6299,
+   "never_seen": {
+    "HCT116": 0.4048,
+    "Jurkat": 0.5618
+   }
+  },
+  "unknowns": {
+   "genes": 14788,
+   "cell_types_open": [
+    "H1",
+    "HCT116",
+    "HepG2",
+    "Jurkat",
+    "K562",
+    "RPE1"
+   ],
+   "cell_types_sealed": [
+    "HEK293T",
+    "iPSC"
+   ],
+   "questions": 118304,
+   "measured_clear_signal": 8878,
+   "measured_too_weak": 9588,
+   "tried_but_failed": 10130,
+   "kept_for_final_test": 37779,
+   "never_measured": 51929,
+   "never_measured_by_cell": {
+    "H1": 8894,
+    "HCT116": 311,
+    "HepG2": 12629,
+    "Jurkat": 12520,
+    "K562": 4989,
+    "RPE1": 12586
+   },
+   "knows_itself": 0.553,
+   "expected_now": {
+    "open_cell_types": {
+     "connected": 3177,
+     "partly": 12536,
+     "still_unknown": 54549
+    },
+    "sealed_cell_types": {
+     "connected": 398,
+     "partly": 4524,
+     "still_unknown": 24654
+    }
+   }
+  },
+  "search": {
+   "unknowns": 70262,
+   "in_literature_same_gene_same_cell": 119,
+   "in_literature_same_gene_other_cell": 1942,
+   "in_same_kind_data_same_gene": 911,
+   "found_nothing": 67369
+  },
+  "obtained": {
+   "literature": 1583,
+   "same_kind": 644
+  },
+  "trust": {
+   "LIT": 0.0,
+   "SC-FrangiehIzar2021": 0.0,
+   "SC-PapalexiSatija2021": 0.0,
+   "SC-ShifrutMarson2018": 0.0,
+   "SC-TianKampmann2019": 0.0,
+   "SC-TianKampmann2021": 0.0
+  },
+  "connect_the_dots": {
+   "open_cell_types": {
+    "connected": 3307,
+    "partly": 11732,
+    "still_unknown": 55223
+   },
+   "sealed_cell_types": {
+    "connected": 464,
+    "partly": 4716,
+    "still_unknown": 24396
+   },
+   "knows_itself": 0.561,
+   "by_cell": {
+    "H1": {
+     "connected": 1190,
+     "partly": 4008,
+     "still_unknown": 8138
+    },
+    "HCT116": {
+     "connected": 666,
+     "partly": 1129,
+     "still_unknown": 8441
+    },
+    "HepG2": {
+     "connected": 293,
+     "partly": 1452,
+     "still_unknown": 11228
+    },
+    "Jurkat": {
+     "connected": 203,
+     "partly": 1535,
+     "still_unknown": 11090
+    },
+    "K562": {
+     "connected": 57,
+     "partly": 305,
+     "still_unknown": 7552
+    },
+    "RPE1": {
+     "connected": 898,
+     "partly": 3303,
+     "still_unknown": 8774
+    }
+   },
+   "by_kind": {
+    "never measured": {
+     "connected": 1726,
+     "partly": 8078,
+     "still_unknown": 42125
+    },
+    "tried, switch-off failed or gene not active in the cell": {
+     "connected": 322,
+     "partly": 728,
+     "still_unknown": 9080
+    },
+    "kept for the final test": {
+     "connected": 1259,
+     "partly": 2926,
+     "still_unknown": 4018
+    }
+   }
+  },
+  "gates": {
+   "A-PERT": "FAIL",
+   "A-CELL": "FAIL",
+   "A-SHOT": "FAIL"
+  },
+  "progress_by_cell": {
+   "H1": {
+    "before": 0.464,
+    "after": 0.4161
+   },
+   "HCT116": {
+    "before": 0.6018,
+    "after": 0.5392
+   },
+   "HepG2": {
+    "before": 0.8046,
+    "after": 0.7986
+   },
+   "Jurkat": {
+    "before": 0.7645,
+    "after": 0.7386
+   },
+   "K562": {
+    "before": 0.6009,
+    "after": 0.5753
+   },
+   "RPE1": {
+    "before": 0.8541,
+    "after": 0.8645
+   }
+  },
+  "ask_to_measure": {
+   "a cell type like HCT116": [
+    "SARS1",
+    "HSPA5",
+    "TRAPPC3",
+    "DNTTIP2",
+    "GPKOW",
+    "NUP133",
+    "EIF2B3",
+    "POLA1",
+    "NKAP",
+    "RPAP1",
+    "EXOSC3",
+    "MRPL37",
+    "SFPQ",
+    "SMG7",
+    "SRSF11",
+    "MRPS15",
+    "ATP6V0B",
+    "UTP25",
+    "SYF2",
+    "DHDDS",
+    "NSL1",
+    "HEATR1",
+    "ALG2",
+    "RCL1",
+    "PSMB2",
+    "EIF2S3",
+    "DKC1",
+    "PDHA1",
+    "YARS1",
+    "URB2",
+    "PRPF4",
+    "PSMB7",
+    "SEC11A",
+    "SF3B4",
+    "INTS7",
+    "SH3KBP1",
+    "TAF1",
+    "OGT",
+    "RPL10",
+    "SURF6",
+    "MED8",
+    "SSU72",
+    "MED27",
+    "ZNF281",
+    "CCT3",
+    "PMPCA",
+    "FUNDC2",
+    "LEO1",
+    "RAMAC",
+    "RBM8A"
+   ],
+   "a cell type like Jurkat": [
+    "MED17",
+    "RRP12",
+    "DNTTIP2",
+    "RPL31",
+    "POLRMT",
+    "GNPNAT1",
+    "PSMC1",
+    "UBE2I",
+    "CEP152",
+    "EIF3A",
+    "CNOT2",
+    "MCM3",
+    "RPF1",
+    "EBNA1BP2",
+    "CPSF3",
+    "ALG2",
+    "DYNLRB1",
+    "UXT",
+    "UBR4",
+    "MIS18BP1",
+    "TOMM40",
+    "CEP85",
+    "EXOSC2",
+    "POLR3F",
+    "ELP3",
+    "PRPF38B",
+    "CLOCK",
+    "PSMB7",
+    "BMP2K",
+    "SNRNP200",
+    "RPL10",
+    "POLR2K",
+    "RPP30",
+    "CWC15",
+    "MED27",
+    "CHCHD4",
+    "INTS8",
+    "UBAP1",
+    "TAF10",
+    "CDT1",
+    "FEN1",
+    "TRAPPC11",
+    "NDUFS5",
+    "RAMAC",
+    "RPS21",
+    "SNRPE",
+    "UBE2L3",
+    "SF3B3",
+    "VARS1",
+    "MRPL46"
+   ],
+   "a brand-new cell type": [
+    "FYN",
+    "AQR",
+    "METTL1",
+    "MCM10",
+    "ACTN1",
+    "NDC80",
+    "SEH1L",
+    "SF3B2",
+    "PDRG1",
+    "PSMC1",
+    "NKAP",
+    "HERC1",
+    "EIF3E",
+    "GRPEL1",
+    "CPSF6",
+    "SMG7",
+    "RPF1",
+    "UTP25",
+    "DHDDS",
+    "CPSF3",
+    "KDM3B",
+    "RPAP2",
+    "MPHOSPH10",
+    "DYNLRB1",
+    "MAU2",
+    "EXOSC2",
+    "PSMB7",
+    "CMTR1",
+    "PNPT1",
+    "USP8",
+    "INTS14",
+    "YARS2",
+    "RPL32",
+    "HAUS6",
+    "NDUFS2",
+    "PAXBP1",
+    "EEIG2",
+    "RPN1",
+    "SNAPC3",
+    "FUNDC2",
+    "POP5",
+    "RPSA",
+    "ATF5",
+    "DDX23",
+    "TRAPPC5",
+    "SNRPE",
+    "INTS5",
+    "UBE2L3",
+    "IARS1",
+    "VARS1"
+   ]
+  }
+ },
+ {
+  "cycle": 2,
+  "at": "2026-12-08T03:59:52Z",
+  "code": "930f3b690012525d",
+  "trial": false,
+  "where_am_i": {
+   "practice_by_cell": {
+    "H1": 0.464,
+    "HCT116": 0.6018,
+    "HepG2": 0.8046,
+    "Jurkat": 0.7645,
+    "K562": 0.6009,
+    "RPE1": 0.8541
+   },
+   "practice_all": 0.6299,
+   "never_seen": {
+    "HCT116": 0.4048,
+    "Jurkat": 0.5618
+   }
+  },
+  "unknowns": {
+   "genes": 14788,
+   "cell_types_open": [
+    "H1",
+    "HCT116",
+    "HepG2",
+    "Jurkat",
+    "K562",
+    "RPE1"
+   ],
+   "cell_types_sealed": [
+    "HEK293T",
+    "iPSC"
+   ],
+   "questions": 118304,
+   "measured_clear_signal": 8878,
+   "measured_too_weak": 9588,
+   "tried_but_failed": 10130,
+   "kept_for_final_test": 37779,
+   "never_measured": 51929,
+   "never_measured_by_cell": {
+    "H1": 8894,
+    "HCT116": 311,
+    "HepG2": 12629,
+    "Jurkat": 12520,
+    "K562": 4989,
+    "RPE1": 12586
+   },
+   "knows_itself": 0.553,
+   "expected_now": {
+    "open_cell_types": {
+     "connected": 2999,
+     "partly": 12710,
+     "still_unknown": 54553
+    },
+    "sealed_cell_types": {
+     "connected": 398,
+     "partly": 4524,
+     "still_unknown": 24654
+    }
+   }
+  },
+  "search": {
+   "unknowns": 70262,
+   "in_literature_same_gene_same_cell": 119,
+   "in_literature_same_gene_other_cell": 1942,
+   "in_same_kind_data_same_gene": 911,
+   "found_nothing": 67369
+  },
+  "obtained": {
+   "literature": 1583,
+   "same_kind": 644
+  },
+  "trust": {
+   "LIT": 0.0,
+   "SC-FrangiehIzar2021": 0.0,
+   "SC-PapalexiSatija2021": 0.0,
+   "SC-ShifrutMarson2018": 0.0,
+   "SC-TianKampmann2019": 0.0,
+   "SC-TianKampmann2021": 0.0
+  },
+  "connect_the_dots": {
+   "open_cell_types": {
+    "connected": 3346,
+    "partly": 11898,
+    "still_unknown": 55018
+   },
+   "sealed_cell_types": {
+    "connected": 442,
+    "partly": 4708,
+    "still_unknown": 24426
+   },
+   "knows_itself": 0.561,
+   "by_cell": {
+    "H1": {
+     "connected": 1219,
+     "partly": 3997,
+     "still_unknown": 8120
+    },
+    "HCT116": {
+     "connected": 657,
+     "partly": 1168,
+     "still_unknown": 8411
+    },
+    "HepG2": {
+     "connected": 292,
+     "partly": 1491,
+     "still_unknown": 11190
+    },
+    "Jurkat": {
+     "connected": 205,
+     "partly": 1605,
+     "still_unknown": 11018
+    },
+    "K562": {
+     "connected": 59,
+     "partly": 327,
+     "still_unknown": 7528
+    },
+    "RPE1": {
+     "connected": 914,
+     "partly": 3310,
+     "still_unknown": 8751
+    }
+   },
+   "by_kind": {
+    "never measured": {
+     "connected": 1757,
+     "partly": 8215,
+     "still_unknown": 41957
+    },
+    "tried, switch-off failed or gene not active in the cell": {
+     "connected": 322,
+     "partly": 751,
+     "still_unknown": 9057
+    },
+    "kept for the final test": {
+     "connected": 1267,
+     "partly": 2932,
+     "still_unknown": 4004
+    }
+   }
+  },
+  "gates": {
+   "A-PERT": "FAIL",
+   "A-CELL": "FAIL",
+   "A-SHOT": "FAIL"
+  },
+  "progress_by_cell": {
+   "H1": {
+    "before": 0.464,
+    "after": 0.4161
+   },
+   "HCT116": {
+    "before": 0.6018,
+    "after": 0.5392
+   },
+   "HepG2": {
+    "before": 0.8046,
+    "after": 0.7986
+   },
+   "Jurkat": {
+    "before": 0.7645,
+    "after": 0.7386
+   },
+   "K562": {
+    "before": 0.6009,
+    "after": 0.5753
+   },
+   "RPE1": {
+    "before": 0.8541,
+    "after": 0.8645
+   }
+  },
+  "ask_to_measure": {
+   "a cell type like HCT116": [
+    "SARS1",
+    "HSPA5",
+    "TRAPPC3",
+    "DNTTIP2",
+    "GPKOW",
+    "NUP133",
+    "EIF2B3",
+    "POLA1",
+    "NKAP",
+    "RPAP1",
+    "EXOSC3",
+    "MRPL37",
+    "SFPQ",
+    "SMG7",
+    "SRSF11",
+    "MRPS15",
+    "ATP6V0B",
+    "UTP25",
+    "SYF2",
+    "DHDDS",
+    "NSL1",
+    "HEATR1",
+    "ALG2",
+    "RCL1",
+    "PSMB2",
+    "EIF2S3",
+    "DKC1",
+    "PDHA1",
+    "YARS1",
+    "URB2",
+    "PRPF4",
+    "PSMB7",
+    "SEC11A",
+    "SF3B4",
+    "INTS7",
+    "SH3KBP1",
+    "TAF1",
+    "OGT",
+    "RPL10",
+    "SURF6",
+    "MED8",
+    "SSU72",
+    "MED27",
+    "ZNF281",
+    "CCT3",
+    "PMPCA",
+    "FUNDC2",
+    "LEO1",
+    "RAMAC",
+    "RBM8A"
+   ],
+   "a cell type like Jurkat": [
+    "MED17",
+    "RRP12",
+    "DNTTIP2",
+    "RPL31",
+    "POLRMT",
+    "GNPNAT1",
+    "PSMC1",
+    "UBE2I",
+    "CEP152",
+    "EIF3A",
+    "CNOT2",
+    "MCM3",
+    "RPF1",
+    "EBNA1BP2",
+    "CPSF3",
+    "ALG2",
+    "DYNLRB1",
+    "UXT",
+    "UBR4",
+    "MIS18BP1",
+    "TOMM40",
+    "CEP85",
+    "EXOSC2",
+    "POLR3F",
+    "ELP3",
+    "PRPF38B",
+    "CLOCK",
+    "PSMB7",
+    "BMP2K",
+    "SNRNP200",
+    "RPL10",
+    "POLR2K",
+    "RPP30",
+    "CWC15",
+    "MED27",
+    "CHCHD4",
+    "INTS8",
+    "UBAP1",
+    "TAF10",
+    "CDT1",
+    "FEN1",
+    "TRAPPC11",
+    "NDUFS5",
+    "RAMAC",
+    "RPS21",
+    "SNRPE",
+    "UBE2L3",
+    "SF3B3",
+    "VARS1",
+    "MRPL46"
+   ],
+   "a brand-new cell type": [
+    "FYN",
+    "AQR",
+    "METTL1",
+    "MCM10",
+    "ACTN1",
+    "NDC80",
+    "SEH1L",
+    "SF3B2",
+    "PDRG1",
+    "PSMC1",
+    "NKAP",
+    "HERC1",
+    "EIF3E",
+    "GRPEL1",
+    "CPSF6",
+    "SMG7",
+    "RPF1",
+    "UTP25",
+    "DHDDS",
+    "CPSF3",
+    "KDM3B",
+    "RPAP2",
+    "MPHOSPH10",
+    "DYNLRB1",
+    "MAU2",
+    "EXOSC2",
+    "PSMB7",
+    "CMTR1",
+    "PNPT1",
+    "USP8",
+    "INTS14",
+    "YARS2",
+    "RPL32",
+    "HAUS6",
+    "NDUFS2",
+    "PAXBP1",
+    "EEIG2",
+    "RPN1",
+    "SNAPC3",
+    "FUNDC2",
+    "POP5",
+    "RPSA",
+    "ATF5",
+    "DDX23",
+    "TRAPPC5",
+    "SNRPE",
+    "INTS5",
+    "UBE2L3",
+    "IARS1",
+    "VARS1"
+   ]
+  }
+ }
+]
