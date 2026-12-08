@@ -7900,3 +7900,17 @@ THE AI WITH AN AIM, CYCLE 1 -- RESULT  (colab/xdata/aim.py; 2026-12-08; user's C
     method given the same 50 does about as well as the AI, because the AI only looks the 50 up and does not learn from them.
   Outputs: outputs/xdata/aim.json, outputs/xdata/aim_logbook.json; on the user's Drive also cellbrain_ai/aim_unknowns.csv (the full
     list of unknowns); ledger AIM-RESULT-1.
+
+ESM ATLAS -- CHECKED, NOT ADDED  (rem/atlas/esmatlas_check.py; 2026-12-08; public data only, no screen data touched)
+  Asked by the user: "what about esmatlas?"
+  WHAT IT IS  ESM Atlas v1 (Biohub, public, CC BY 4.0): for about 6.8 billion proteins of all life, 16,384 learned "features" per
+              protein from a very large protein language model (ESMC 6B), plus predicted 3-D structures for 1.1 billion. Human proteins
+              are in it; a protein is looked up by the MD5 of its sequence (424 of 454 asked were found).
+  COST        53 requests and 4.5 MB per protein -> about 1 million requests and 40-90 GB for the 20,080 human proteins.
+  CHECK       424 proteins from known complexes: how well does each kind of knowledge tell same-complex pairs from other pairs (AUC)?
+                ESM Atlas features                 0.69 - 0.74 (four ways of comparing)
+                cycle 2 already has: sequence      0.76      annotation 0.95      partners 0.98      dependency 0.69      expression 0.68
+  RESULT: the atlas features are the same kind of knowledge as the sequence reader cycle 2 already has, and not better on this check.
+    Not added; cycle 2 (KNOW-1) stays as declared. If KNOW-1 shows the sequence kind matters, the atlas is the next upgrade to try.
+    Caveat: a proxy check (same complex, not same switch-off response) on 424 proteins.
+  Ledger ESMATLAS-CHECK-1.
