@@ -502,9 +502,106 @@ def record_lit(path):
     r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "weblearn.json"), "w"), indent=1)
     print("\n".join(r.get("report", [])))
 
+
+# ---------------------------------------------------------------- the AI works toward an aim (colab/xdata/aim.py, colab/cellbrain_aim.ipynb)
+FILES_AIM = (("colab/xdata", "ai1x.py"), ("colab/xdata", "selfdx.py"), ("colab/xdata", "weblearn.py"), ("colab/xdata", "aim.py"), ("colab/xdata", "remote.py"),
+             ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha_aim():
+    h = hashlib.sha256()
+    for d, f in FILES_AIM:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+AIM_NOTE = ("The AI is given an aim and works toward it in cycles (colab/xdata/aim.py), asked by the user ('give it aim, like listing all unknowns and searching and then "
+            "working on obtaining those from the literature plus any additional data and also connecting the dots and other things'). AIM: predict what any gene "
+            "switch-off does in any cell type as well as a repeat of the experiment would. ONE CYCLE: (1) WHERE AM I: the phase 4 AI, loaded unchanged and seeing nothing "
+            "new, on practice data. (2) LIST UNKNOWNS: every gene x every cell type is one question, each either measured with a clear signal (ceiling >= 0.45), measured "
+            "but too weak, tried but the switch-off failed / gene not active, kept for the final test (sealed cell types HEK293T and iPSC; even autosomes of HCT116 and "
+            "H1 -- sealed files are never opened, the rule alone tells which), or never measured; for each unknown the AI's expected quality from a model of its own "
+            "practice scores (gradient boosting on: number of other cell types with a clear signal, their mean ceiling, their agreement, strength, number of complexes / "
+            "pathways, cell seen or not, the gene's level / RNA rank / dependency in the cell), reported with its rank correlation on held-out genes. (3) SEARCH: per "
+            "unknown, is the gene published in the same cell type, another cell, or in a screen of our kind. (4) OBTAIN: the literature experiments of LIT-1 (lit.npz on "
+            "Drive) + five single-cell CRISPR screens in cell kinds we do not hold, from scPerturb v1.4 (Zenodo 13350497, CC BY 4.0): Papalexi 2021 (THP-1), Tian 2021 and "
+            "2019 (iPSC-derived neurons, CRISPRi), Shifrut 2018 (primary T cells, resting / stimulated), Frangieh 2021 (melanoma cells, control / IFN-gamma / co-culture). "
+            "Per switch-off and condition: mean log1p(counts per 10,000) over its cells (>= 500 counts, >= 200 genes, one guide) minus that condition's control cells; "
+            "ceiling from two random halves of the cells; kept if each half has >= 10 cells and ceiling >= 0.3 (CRISPRi sets also: gene down >= 10%; knockout sets: "
+            "knockdown input fixed at 0.9). Checked here on all five (644 switch-offs kept, 277 genes, 8 cell states, median ceiling 0.46; JAK1 / IFNGR1 knockout in "
+            "IFN-gamma-treated melanoma lowers STAT1, ICAM1, PSME2 as it should). A source that cannot be fetched is skipped, reported and tried again next run. Not used: "
+            "sets in the sealed cell types, in cell types we hold, mouse, over-expression, enhancer screens, drugs, several genes per cell. (5) CONNECT THE DOTS: (a) "
+            "TRUST -- per obtained dataset, on training rows only, the median correlation of a switch-off's response (minus its dataset's usual) with the same "
+            "switch-off's average in our screens elsewhere, divided by the same for our screens among themselves; an obtained row counts in the 'same switch-off "
+            "elsewhere' evidence and in carry-over by trust = ratio^2 (at most 1; below 0.02: not at all); it is still learnt from (loss weight ceiling^2; literature "
+            "ceiling 0.42 as in LIT-1). Each obtained screen is its own training dataset; the zero-shot 'generic' response and the early-stop rule use our own screens "
+            "only. Without obtained data the trainer gives the same numbers as before (trial: identical to the committed code). (b) LEARN: AIM-MAIN, AIM-NEW-HCT116, "
+            "AIM-NEW-Jurkat (AI1 design, screen of that cell left out). (c) every unknown's expected quality again: connected >= 0.6, partly 0.3-0.6, still unknown. "
+            "(6) WHAT TO MEASURE: for a cell type with nothing measured, 50 switch-offs chosen from the other cell types alone: genes with a clear signal in >= 2 "
+            "of them, k-means (50 groups, 32 principal components of their mean response elsewhere, each cell's usual response removed), the gene nearest each centre. "
+            "GATES (share = r / ceiling, ceiling >= 0.45; PASS = median paired gain >= +0.05, one-sided sign test p < 0.05, controls p < 0.05): A-PERT -- practice "
+            "switch-offs of HCT116 + H1: new AI vs the best of {phase 4 AI, hand-built learner, usual}; control: wrong switch-off. A-CELL -- never-seen HCT116 + Jurkat, "
+            "nothing measured: new AI vs the best of {phase 4 AI, carry-over, generic, nearest}; control: wrong atlas in each cell type. A-SHOT -- never-seen HCT116 + "
+            "Jurkat with the AI's 50 chosen switch-offs measured (rows of the held-out screen added to the pool; generic dataset vector): new AI vs the best of {new AI "
+            "with nothing measured, phase 4 AI with nothing measured, carry-over with and without the obtained data, the average of the 50, that average + the same "
+            "switch-off elsewhere, hand-built learner (weights averaged over the training screens) given the 50}; scored on up to 800 other switch-offs of that cell type "
+            "with ceiling >= 0.45 (the 50 and a random 50 excluded). Information only: the AI's 50 vs a random 50 of the same candidates; the phase 4 AI given the 50; "
+            "per-cell results. Every cycle is appended to aim_logbook.json on Drive. Practice data only; the sealed final-test data stay closed.")
+
+
+def aim_note():
+    committed4(); sha = code_sha_aim()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="AIM-1", op="note", note=AIM_NOTE, code_sha=sha, commit=head(),
+             runs_on="Colab L4 GPU (colab/cellbrain_aim.ipynb); no API key, no cost")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("AIM-1", sha, head())
+
+
+def notebook_aim():
+    committed4(); sha, c = code_sha_aim(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# The AI gets an aim\n\n"
+           "**The aim:** predict what switching off any gene does in any cell type, as well as repeating the experiment would.\n\n"
+           "One run is one working cycle (no Claude, no chat model, no key, no cost):\n\n"
+           "1. **Where am I?** -- the AI as it is today, scored on practice data.\n"
+           "2. **List the unknowns** -- every gene in every cell type is one question: measured, too weak to tell, tried but failed, locked for the final test, or never measured. "
+           "For each unknown the AI also says how well it thinks it could predict it.\n"
+           "3. **Search** -- for each unknown: is it published anywhere, or measured in an experiment like ours?\n"
+           "4. **Obtain** -- the published experiments it found last time, plus five more experiments of our own kind in new kinds of cells "
+           "(immune cells, neurons, T cells, skin-cancer cells), fetched from a public collection.\n"
+           "5. **Connect the dots** -- it first checks how far each new source agrees with what it already knows, and trusts it that much. Then it studies everything and looks at every unknown again.\n"
+           "6. **What to measure next** -- for a cell type nobody has measured, the 50 switch-offs it most wants measured first -- and a test of how much those 50 help.\n"
+           "7. **Progress** -- three practice tests with rules written down first (ledger AIM-1). The locked final test stays closed.\n\n"
+           "Each cycle is added to a logbook on your Drive (`cellbrain_ai/aim_logbook.json`), and the full list of unknowns is saved as a table (`cellbrain_ai/aim_unknowns.csv`).\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all**. About 1 to 1.5 hours. "
+           "If it stops, **Run all** again -- everything already fetched is kept on your Drive. When it says **tell Claude it is ready**, tell Claude."),
+        code("import torch\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_AIM) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_AIM)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (AIM-1)')"),
+        code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{ai}/ai1x_MAIN.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'\n"
+             f"print('published experiments from last time on Drive:', os.path.exists('{ai}/lit_cache/lit.npz'), '(if False they are fetched again: 20-30 minutes more)')"),
+        code(f"!python3 /content/ai/aim.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
+        code(f"assert os.path.exists('{ai}/aim.json'), 'not written -- paste the last lines above to Claude'\nprint('saved to Google Drive: cellbrain_ai/aim.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_aim.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_aim.ipynb")
+
+
+def record_aim(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "aim.json"), "w"), indent=1)
+    print("\n".join(r.get("report", [])))
+
+
 if __name__ == "__main__":
     {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2]),
      "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2]),
      "eyes_note": eyes_note, "notebook_eyes": notebook_eyes, "record_eyes": lambda: record_eyes(sys.argv[2]),
      "lit_note": lit_note, "notebook_lit": notebook_lit, "record_lit": lambda: record_lit(sys.argv[2]),
-     "web_note": web_note, "read_note": read_note, "notebook_web": notebook_web, "record_web": lambda: record_web(sys.argv[2])}[sys.argv[1]]()
+     "web_note": web_note, "read_note": read_note, "notebook_web": notebook_web, "record_web": lambda: record_web(sys.argv[2]),
+     "aim_note": aim_note, "notebook_aim": notebook_aim, "record_aim": lambda: record_aim(sys.argv[2])}[sys.argv[1]]()

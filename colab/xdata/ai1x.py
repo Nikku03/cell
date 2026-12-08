@@ -121,7 +121,8 @@ class Data:
                 sets.setdefault(g, []).append(f"{key[:3]}:{int(s)}")
         self.sets = sets
         rows = dict(ds=[], cf=[], ctx=[], kind=[], split=[], R=[], ceil=[], pert=[], grp=[], cellname=[], tg=[], kd=[], dose=[], ltok=[], itok=[], line=[], drug=[], conc=[], plate=[], chrom=[], fam=[])
-        Ys = []; self.dsn = [d for d, _ in SCREENS] + [TAHOE] + (["LIT"] if lit is not None else []); self.cellof = dict(SCREENS); self.lit_cell = {}
+        self.extras = {} if lit is None else ({"LIT": lit} if "E" in lit else dict(lit))      # lit: one literature dict, or {name: dict} for several obtained datasets
+        Ys = []; self.dsn = [d for d, _ in SCREENS] + [TAHOE] + list(self.extras); self.cellof = dict(SCREENS); self.lit_cell = {}
         for ds, cell in SCREENS:
             f = os.path.join(data, "screens", f"{ds}.npz")
             if not os.path.exists(f):
@@ -162,19 +163,21 @@ class Data:
                 rows["conc"].append(conc); rows["plate"].append(str(z["plate"][i])); rows["chrom"].append(""); rows["fam"].append("")
             Ys.append(L)
         log(f"Tahoe: {sum(r == self.dsn.index(TAHOE) for r in rows['ds'])} units with >= 20 cells")
-        if lit is not None and len(lit["E"]):                                 # what the eyes learnt from the literature (colab/xdata/weblearn.py): one more dataset
-            chromd = dict(zip(B["chrom_gene"].astype(str), B["chrom"].astype(str))); nl = len(lit["E"]) if max_rows is None else min(len(lit["E"]), 10 * max_rows)
-            sd_s = np.median([np.nanstd(y.astype(np.float32)) for Y_ in Ys[:len(SCREENS)] for y in Y_[::25]]); E = np.asarray(lit["E"][:nl], np.float32)
-            sd_l = np.median(np.nanstd(E, 1)); self.lit_scale = float(sd_s / max(sd_l, 1e-9)); E = (E * self.lit_scale).astype(np.float16)
+        for xname, xd in self.extras.items():                                # what the eyes obtained (weblearn.py / aim.py): one more dataset each
+            if not len(xd["E"]):
+                continue
+            chromd = dict(zip(B["chrom_gene"].astype(str), B["chrom"].astype(str))); nl = len(xd["E"]) if max_rows is None else min(len(xd["E"]), 10 * max_rows)
+            sd_s = np.median([np.nanstd(y.astype(np.float32)) for Y_ in Ys[:len(SCREENS)] for y in Y_[::25]]); E = np.asarray(xd["E"][:nl], np.float32)
+            sd_l = np.median(np.nanstd(E, 1)); sc_ = float(sd_s / max(sd_l, 1e-9)); self.lit_scale = sc_; E = (E * sc_).astype(np.float16)
             for k in range(nl):
-                e = str(lit["gene"][k]); key = f"LIT{int(lit['ctx'][k])}"; c = chromd.get(e, ""); cell = str(lit["cell"][k]); fam = str(lit["fam"][k]); lt = sets.get(e, [])
+                e = str(xd["gene"][k]); key = f"{xname}{int(xd['ctx'][k])}"; c = chromd.get(e, ""); cell = str(xd["cell"][k]); fam = str(xd["fam"][k]); lt = sets.get(e, [])
                 if key not in self.ctrl:
-                    self.ctrl[key] = np.asarray(lit["C"][int(lit["ctx"][k])], np.float32); self.lit_cell[key] = cell
-                cc = LIT_CEIL; rows["ds"].append(self.dsn.index("LIT")); rows["cf"].append("lit:" + key); rows["ctx"].append(""); rows["kind"].append(0)
+                    self.ctrl[key] = np.asarray(xd["C"][int(xd["ctx"][k])], np.float32); self.lit_cell[key] = cell
+                cc = LIT_CEIL if xname == "LIT" else float(xd["ceil"][k]); rows["ds"].append(self.dsn.index(xname)); rows["cf"].append("lit:" + key); rows["ctx"].append(""); rows["kind"].append(0)
                 rows["split"].append(1 if c in VAL_CH else 0); rows["R"].append(cc * cc); rows["ceil"].append(cc); rows["pert"].append("ko:" + e); rows["grp"].append(f"ko:{e}|{key}")
-                rows["cellname"].append("lit:" + (fam or cell)); rows["tg"].append([e]); rows["kd"].append(float(lit["kd"][k])); rows["dose"].append(0.0); rows["ltok"].append(lt)
+                rows["cellname"].append(xname.lower() + ":" + (fam or cell)); rows["tg"].append([e]); rows["kd"].append(float(xd["kd"][k])); rows["dose"].append(0.0); rows["ltok"].append(lt)
                 rows["itok"].append(lt + ["gene:" + e]); rows["line"].append(""); rows["drug"].append(""); rows["conc"].append(0.0); rows["plate"].append(""); rows["chrom"].append(c); rows["fam"].append(fam)
-            Ys.append(E); log(f"literature: {nl} experiments, scaled by {self.lit_scale:.3f}")
+            Ys.append(E); log(f"{xname}: {nl} experiments obtained by the eyes, scaled by {sc_:.3f}")
         self.Y = np.concatenate(Ys); self.N = len(self.Y); self.r = {k: (objarr(v) if k in ("tg", "ltok", "itok") else np.array(v)) for k, v in rows.items()}
         r = self.r; r["R"] = r["R"].astype(np.float32); r["ceil"] = r["ceil"].astype(np.float32)
         self.cfn = sorted(set(r["cf"])); r["cfi"] = np.array([self.cfn.index(c) for c in r["cf"]])
@@ -184,7 +187,7 @@ class Data:
         sp = {}; [sp.setdefault((p, c), []).append(i) for i, (p, c) in enumerate(zip(r["pert"], r["cellname"]))]; self.same_cell = [sp[(p, c)] for p, c in zip(r["pert"], r["cellname"])]
         samep = {}; [samep.setdefault((p, g), []).append(i) for i, (p, g) in enumerate(zip(r["pert"], r["grp"]))]; self.same_pert_own = [samep[(p, g)] for p, g in zip(r["pert"], r["grp"])]
         gwi = self.dsn.index(GW); gw = {r["tg"][i][0]: i for i in range(self.N) if r["ds"][i] == gwi}; self.gw_rows = [[gw[t] for t in r["tg"][i] if t in gw and gw[t] != i] for i in range(self.N)]
-        nolit = np.array([self.dsn[d] != "LIT" for d in r["ds"]])               # vocabularies: the tokens of the data without literature first (same order as before), new ones after
+        self.extra_ds = [self.dsn.index(x) for x in self.extras]; nolit = ~np.isin(r["ds"], self.extra_ds)               # vocabularies: the tokens of the data without literature first (same order as before), new ones after
 
         def vocab(key):
             base, full = {}, {}
@@ -275,7 +278,7 @@ class Engine:
         self.QC = self.pad(D.same_cell, max(1, max(len(p) for p in D.same_cell))); self.GWR = self.pad(D.gw_rows, max(1, max(len(p) for p in D.gw_rows)))
         tgf = [[D.mi[e] for e in tg if e in D.mi] for tg in r["tg"]]; self.TG = self.pad(tgf, max(1, max(len(x) for x in tgf)))
         self.CF = t.tensor(D.cells, dtype=t.float32, device=dev); self.nds = len(D.dsn)
-        self.gwi = D.dsn.index(GW)
+        self.gwi = D.dsn.index(GW); self.trust = t.ones(N, device=dev)       # how much a row counts as evidence about the same switch-off in OTHER datasets (aim.py sets it for obtained data)
 
     def _codes(self, names):
         if not hasattr(self, "_cn"):
@@ -301,9 +304,10 @@ class Engine:
             yc, m = self.Yc0[sl].float() * w, self.M[sl].float() * w
             if okc.any():
                 self.Sctx.index_add_(0, c[okc], yc[okc]); self.Cctx.index_add_(0, c[okc], m[okc])
-            self.Sp.index_add_(0, self.perti[sl], yc); self.Cp.index_add_(0, self.perti[sl], m); self.SpA.index_add_(0, self.perti[sl], self.Y0[sl].float() * w)
+            wt = w * self.trust[sl][:, None]
+            self.Sp.index_add_(0, self.perti[sl], self.Yc0[sl].float() * wt); self.Cp.index_add_(0, self.perti[sl], self.M[sl].float() * wt); self.SpA.index_add_(0, self.perti[sl], self.Y0[sl].float() * wt)
         self.TLp = self.TL * self.inpool[:, None].to(t.float16)
-        kd_ds = [d for d in range(self.nds) if self.D.dsn[d] != TAHOE and self.Cds[d].sum() > 0]
+        kd_ds = [d for d in range(self.nds) if self.D.dsn[d] != TAHOE and d not in self.D.extra_ds and self.Cds[d].sum() > 0]
         self.generic = {}
         for code in set(self.cellcode.tolist()):
             use = [d for d in kd_ds if self.D.cellof.get(self.D.dsn[d]) != self._name(code)]
@@ -312,18 +316,20 @@ class Engine:
     def _name(self, code):
         inv = {v: k for k, v in self._cn.items()}; return inv[code]
 
-    def _gsum(self, X, idx):
-        """sum over padded index lists (B x m, -1 pad) of rows of X that are in the pool"""
-        t = self.t; ok = (idx >= 0) & self.inpool[idx.clamp(min=0)]; w = ok.to(t.float32)[:, :, None]
-        return (X[idx.clamp(min=0)].float() * w).sum(1)
+    def _gsum(self, X, idx, trust=False):
+        """sum over padded index lists (B x m, -1 pad) of rows of X that are in the pool (trust: weighted as evidence for other datasets)"""
+        t = self.t; iz = idx.clamp(min=0); ok = (idx >= 0) & self.inpool[iz]; w = ok.to(t.float32)
+        if trust:
+            w = w * self.trust[iz]
+        return (X[iz].float() * w[:, :, None]).sum(1)
 
     def sources(self, b, zs=False):
         """b: LongTensor rows of ONE dataset -> src [B x NS x G], flags [B x NS]"""
         t = self.t; B = len(b); G = self.D.G; d = int(self.ds[b[0]]); src = t.zeros((B, NS, G), device=self.dev); fl = t.zeros((B, NS), device=self.dev)
         P = self.P[b]; own_y, own_m, own_c = self._gsum(self.Y0, P), self._gsum(self.M, P), self._gsum(self.Yc0, P)
 
-        def mean(S, C):
-            return t.where(C > 0.5, S / C.clamp(min=1), t.zeros_like(S)), (C > 0.5).any(1).float()
+        def mean(S, C):                                                # counts are whole numbers for our own data; obtained data count by their trust (< 1), shrunk toward 0
+            return t.where(C > 0.02, S / C.clamp(min=1), t.zeros_like(S)), (C > 0.02).any(1).float()
 
         def wmean(S, C):
             return t.where(C > 1e-4, S / C.clamp(min=1e-4), t.zeros_like(S)), (C > 1e-4).any(1).float()
@@ -336,7 +342,7 @@ class Engine:
             if bool((c >= 0).all()):
                 src[:, 1], fl[:, 1] = mean(self.Sctx[c] - own_c, self.Cctx[c] - own_m)
             Q = self.Q[b]
-        p = self.perti[b]; src[:, 2], fl[:, 2] = mean(self.Sp[p] - self._gsum(self.Yc0, Q), self.Cp[p] - self._gsum(self.M, Q))
+        p = self.perti[b]; src[:, 2], fl[:, 2] = mean(self.Sp[p] - self._gsum(self.Yc0, Q, True), self.Cp[p] - self._gsum(self.M, Q, True))
         if not zs:
             lm = getattr(self, "lmax", None); link = (self.TL[b] @ self.TLp.T) if lm is None else (self.TL[b][:, :lm] @ self.TLp[:, :lm].T); link = link * (self.ds == d)[None, :].to(link.dtype)
             pz = P.clamp(min=0); link.scatter_(1, pz, t.where(P >= 0, t.zeros_like(pz, dtype=link.dtype), link.gather(1, pz)))
@@ -352,7 +358,7 @@ class Engine:
 
     def carry(self, b):
         """absolute: the switch-off's average measured response in the other cell types (pool rows)"""
-        t = self.t; p = self.perti[b]; Q = self.QC[b]; S = self.SpA[p] - self._gsum(self.Y0, Q); C = self.Cp[p] - self._gsum(self.M, Q)
+        t = self.t; p = self.perti[b]; Q = self.QC[b]; S = self.SpA[p] - self._gsum(self.Y0, Q, True); C = self.Cp[p] - self._gsum(self.M, Q, True)
         return t.where(C > 0.5, S / C.clamp(min=1), t.full_like(S, float("nan")))
 
 
@@ -440,7 +446,7 @@ class Model:
         X.set_pool((r["split"] == 0) & self.use); opt = t.optim.AdamW(self.net.parameters(), lr=LR, weight_decay=1e-4)
         tr = {d: np.nonzero((r["ds"] == d) & (r["split"] == 0) & self.use & (r["R"] > 0))[0] for d in range(len(D.dsn))}; tr = {d: v for d, v in tr.items() if len(v) >= 8}
         pd_ = np.array([np.sqrt(len(v)) for v in tr.values()]); pd_ /= pd_.sum(); dss = list(tr)
-        va = np.nonzero((r["split"] == 1) & self.use & (r["ceil"] >= MIN_CEIL))[0]
+        va = np.nonzero((r["split"] == 1) & self.use & (r["ceil"] >= MIN_CEIL) & ~np.isin(r["ds"], D.extra_ds))[0]      # the stop rule looks at our own data only
         if len(va) > 3000:
             va = np.sort(rng.choice(va, 3000, replace=False))
         best, bad, hist, t0 = -9.0, 0, [], time.time(); state = None
@@ -499,10 +505,10 @@ def src_np(model, rows, zs=False, bs=64):
     return (np.concatenate(S), np.concatenate(F)) if S else (np.zeros((0, NS, model.D.G), np.float32), np.zeros((0, NS), np.float32))
 
 
-def fit_linear(model, rng, n=1500):
+def fit_linear(model, rng, n=1500, only=None):
     """the hand-built learner: per dataset, y - usual ~ sum_s w_s source_s (least squares over training rows and genes)"""
     D = model.D; r = D.r; W = {}
-    for d in range(len(D.dsn)):
+    for d in (range(len(D.dsn)) if only is None else only):
         rows = np.nonzero((r["ds"] == d) & (r["split"] == 0) & model.use)[0]
         if len(rows) < 8:
             continue
