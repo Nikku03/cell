@@ -598,10 +598,100 @@ def record_aim(path):
     print("\n".join(r.get("report", [])))
 
 
+# ---------------------------------------------------------------- aim, cycle 2: knowledge about the genes' proteins (colab/xdata/know.py, colab/cellbrain_know.ipynb)
+FILES_KNOW = (("colab/xdata", "ai1x.py"), ("colab/xdata", "selfdx.py"), ("colab/xdata", "know.py"), ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha_know():
+    h = hashlib.sha256()
+    for d, f in FILES_KNOW:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+KNOW_NOTE = ("Aim, cycle 2: the AI obtains knowledge about the genes themselves (colab/xdata/know.py), asked by the user ('what about the alpha genome database, and other "
+             "types of data bases that can tell the features of proteins and also potentially their function'). OBTAINED (public, no key): UniProt per-protein ProtT5 "
+             "embeddings of the human proteome (sequence); UniProtKB/Swiss-Prot reviewed human entries: keywords, GO terms, InterPro domains, families, subcellular location "
+             "(annotation; tf-idf of terms in 3 to 20% of proteins); the curated Function paragraph read by PubMedBERT (text); STRING v12 links with combined score >= 400 "
+             "(partners; spectral coordinates of the normalised network); DepMap 24Q4 CRISPR gene effect and RNA across cell lines (dependency, expression; z-scored per gene); "
+             "each kind reduced to 64 numbers per gene (PCA / SVD, unit length); plus AlphaMissense mean pathogenicity (CC BY-NC-SA: stays on Colab / Drive), length, amount of "
+             "annotation. Built and checked here: 20,080 human proteins; every kind separates genes of one CORUM complex from random pairs (AUC partners 0.99, annotation 0.97, "
+             "text 0.95 on a 1,500-protein subset, sequence 0.86, expression 0.76, dependency 0.64); 9,813 of the 9,861 genome-wide K562 targets covered. Not used: AlphaGenome "
+             "(a DNA-sequence model of gene regulation, weights behind accepted terms and a token; it does not describe proteins) and the AlphaFold structure files (5 GB; fold "
+             "family is carried by the sequence embedding). USE: per kind, each switched-off gene's 20 most alike switched-off genes (cosine). TRUST per kind, on training rows "
+             "with ceiling >= 0.45 (at most 300 per screen), the K-GENE test genes left out of rows and pool: median correlation of a switch-off's response (minus the screen's "
+             "usual) with the similarity-weighted average response of its look-alikes in the same screen by that kind alone; trust = (agreement / best kind's agreement)^2, "
+             "below 0.02 -> 0; look-alike weights summed over kinds by trust, the 30 heaviest kept. Two new sources for the AI1 design (8 instead of 6): similar_here (the "
+             "look-alikes' responses in the same screen) and similar_k562 (their responses in the genome-wide K562 screen; for a never-seen cell type only rows of other cell "
+             "types), weighted averages shrunk toward 0 when the weights sum to less than 1; and 105 direct inputs on the switch-off side (16 numbers per kind, known flags, the "
+             "3 numbers). With 6 sources and no inputs the trainer gives the same numbers as before (trial). MODELS: NEWGENE-0 (6 sources), NEWGENE-S (8 sources, no inputs), "
+             "NEWGENE-K (8 sources + inputs) -- all three trained with every knockdown row of genes on chromosomes 3, 11, 19 removed from every screen and their gene tokens "
+             "dropped; MAIN-K, NEW-HCT116-K, NEW-Jurkat-K (8 sources + inputs). Phase 4 models are the reference, loaded unchanged. Positive control on synthetic screens "
+             "(knowledge = the hidden gene coefficients + one junk kind): trust 1.0 / 0.0 and the AI with knowledge predicts never-measured genes, without it does not. GATES "
+             "(share = r / ceiling, ceiling >= 0.45; PASS = median paired gain >= +0.05, one-sided sign test p < 0.05, controls p < 0.05): K-GENE -- a gene nobody has measured "
+             "(practice rows of HCT116 + H1, chromosomes 3, 11, 19; nothing of the gene in training or evidence anywhere): NEWGENE-K vs the best of {NEWGENE-0, hand-built "
+             "learner without knowledge, hand-built learner with the two knowledge sources, usual}; the learners are fitted with 'same switch-off elsewhere' and 'the gene in "
+             "K562' set to nothing, as they must predict; control: the knowledge of a wrong gene (look-alikes and inputs of a permuted gene). K-PERT -- the same rows with "
+             "everything known (genes measured in other cell types): MAIN-K vs the best of {phase 4 AI, hand-built learner without and with the knowledge sources, usual}; "
+             "control: wrong switch-off. K-CELL -- never-seen HCT116 + Jurkat, nothing measured: NEW-<cell>-K vs the best of {phase 4 AI, carry-over, generic, nearest}; control: "
+             "wrong atlas in each cell type. Information only: the worth of the knowledge for a brand-new gene (the better of {NEWGENE-K, learner with knowledge} vs the best "
+             "without), HCT116 and H1 separately, the four older cell types (their rows on chromosomes 3, 11, 19, up to 2,000), NEWGENE-S, the learner with one kind of knowledge "
+             "at a time, right vs wrong knowledge in K-PERT and K-CELL. The cycle is appended to aim_logbook.json. Practice data only; the sealed final-test data stay closed.")
+
+
+def know_note():
+    committed4(); sha = code_sha_know()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="KNOW-1", op="note", note=KNOW_NOTE, code_sha=sha, commit=head(),
+             runs_on="Colab L4 GPU (colab/cellbrain_know.ipynb); no API key, no cost")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("KNOW-1", sha, head())
+
+
+def notebook_know():
+    committed4(); sha, c = code_sha_know(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# The AI learns what each gene's protein is and does\n\n"
+           "Cycle 2 of the aim. So far the AI only knew genes by what happened when they were switched off. Now it also gets what the big protein databases know about each of "
+           "about 20,000 human proteins (no Claude, no chat model, no key, no cost):\n\n"
+           "- **what it is made of** -- a protein-language model's description of each protein's sequence (UniProt)\n"
+           "- **what is recorded about it** -- function terms, building blocks (domains), family, where it sits in the cell (UniProt)\n"
+           "- **what curators wrote it does** -- read by the AI's reading neurons\n"
+           "- **who it works with** -- the protein partner network (STRING)\n"
+           "- **how cells depend on it** -- which genes about 1,100 cell lines need together, and switch on together (DepMap)\n"
+           "- **how fragile it is** -- AlphaMissense, from the AlphaFold team\n\n"
+           "With this the AI finds each gene's look-alikes and asks: *what happened when the look-alikes were switched off?* It first checks, on its own training data, how well "
+           "each kind of knowledge really tells which genes behave alike, and trusts each kind that much.\n\n"
+           "**The new test:** a gene **nobody has ever measured** -- every trace of it is removed -- predicted from knowledge alone. Plus the two earlier tests. "
+           "Rules written first (ledger KNOW-1); the locked final test stays closed.\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all**. About 1 hour. If it stops, **Run all** again -- what was fetched is kept on your "
+           "Drive. When it says **tell Claude it is ready**, tell Claude."),
+        code("import torch\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_KNOW) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_KNOW)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (KNOW-1)')"),
+        code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{ai}/ai1x_MAIN.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'"),
+        code(f"!python3 /content/ai/know.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
+        code(f"assert os.path.exists('{ai}/know.json'), 'not written -- paste the last lines above to Claude'\nprint('saved to Google Drive: cellbrain_ai/know.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_know.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_know.ipynb")
+
+
+def record_know(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "know.json"), "w"), indent=1)
+    print("\n".join(r.get("report", [])))
+
+
 if __name__ == "__main__":
     {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2]),
      "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2]),
      "eyes_note": eyes_note, "notebook_eyes": notebook_eyes, "record_eyes": lambda: record_eyes(sys.argv[2]),
      "lit_note": lit_note, "notebook_lit": notebook_lit, "record_lit": lambda: record_lit(sys.argv[2]),
      "web_note": web_note, "read_note": read_note, "notebook_web": notebook_web, "record_web": lambda: record_web(sys.argv[2]),
-     "aim_note": aim_note, "notebook_aim": notebook_aim, "record_aim": lambda: record_aim(sys.argv[2])}[sys.argv[1]]()
+     "aim_note": aim_note, "notebook_aim": notebook_aim, "record_aim": lambda: record_aim(sys.argv[2]),
+     "know_note": know_note, "notebook_know": notebook_know, "record_know": lambda: record_know(sys.argv[2])}[sys.argv[1]]()

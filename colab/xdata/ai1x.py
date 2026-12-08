@@ -68,6 +68,7 @@ MIN_CEIL, GAIN = 0.45, 0.05
 LIT_CEIL = 0.42   # a literature experiment weighs as ceiling 0.42: what an independent repeat of the same gene reaches (r 0.18 across experiments on a trial),
                   # not its own within-experiment ceiling (about 0.97), which includes that experiment's batch
 NPC, NGL, K, HG, HP, NS, NF = 64, 32, 32, 64, 128, 6, 6
+KD = 0            # width of the knowledge vector of the switched-off gene (know.py sets it; 0 = none, the model as it always was)
 SRC_NAMES = ["usual", "context", "elsewhere", "related", "related_here", "k562_target"]
 MAX_STEPS, EVAL_EVERY, PATIENCE, BATCH, LR, ZS_SHARE, SEED = 12000, 500, 6, 48, 2e-3, 0.25, 20261205
 
@@ -372,7 +373,7 @@ def torch_net():
             self.register_buffer("PC", torch.tensor(PC)); self.register_buffer("GL", torch.tensor(GL))
             self.gemb = nn.Embedding(G, 16); self.demb = nn.Embedding(nds + 1, 8); self.tok = nn.EmbeddingBag(max(V, 1), 32, mode="mean")
             self.g = nn.Sequential(nn.Linear(16 + NGL + NF + 8, HG), nn.GELU(), nn.Linear(HG, HG), nn.GELU()); self.gh = nn.Linear(HG, K + 1 + NS)
-            self.p = nn.Sequential(nn.Linear(32 + 2 * (NPC + 1) + NF + NS + 3 + 8, HP), nn.GELU(), nn.Dropout(0.1), nn.Linear(HP, HP), nn.GELU()); self.ph = nn.Linear(HP, K + NS)
+            self.p = nn.Sequential(nn.Linear(32 + 2 * (NPC + 1) + NF + NS + 3 + 8 + KD, HP), nn.GELU(), nn.Dropout(0.1), nn.Linear(HP, HP), nn.GELU()); self.ph = nn.Linear(HP, K + NS)
             with torch.no_grad():
                 for m in (self.gh, self.ph):
                     m.weight.mul_(0.1); m.bias.zero_()
@@ -385,7 +386,7 @@ def torch_net():
         def forward(self, x):
             s3, s6 = x["src"][:, 2], x["src"][:, 5]
             pin = torch.cat([self.tok(x["tok"], x["off"]), s3 @ self.PC, x["fl"][:, 2:3], s6 @ self.PC, x["fl"][:, 5:6], x["tgtf"], x["fl"], x["kd"][:, None], x["dose"][:, None],
-                             x["kind"][:, None], self.demb(x["e"])], 1)
+                             x["kind"][:, None], self.demb(x["e"])] + ([x["kv"]] if "kv" in x else []), 1)
             ph = self.ph(self.p(pin)); phi, alpha = ph[:, :K], ph[:, K:]
             gs = torch.stack([self.gene_side(F, int(e)) for F, e in zip(x["uF"], x["ue"])])[x["gi"]]
             psi, base, a = gs[..., :K], gs[..., K], gs[..., K + 1:]
@@ -425,12 +426,16 @@ class Model:
         uc, gi = t.unique(cf, return_inverse=True); e = self.generic_e if zs else int(X.ds[b[0]])
         TG = X.TG[bp]; okg = (TG >= 0).float(); Fb = X.CF[cf]
         tgtf = (Fb[t.arange(len(b), device=X.dev)[:, None], TG.clamp(min=0)] * okg[:, :, None]).sum(1) / okg.sum(1, keepdim=True).clamp(min=1)
-        vm = getattr(self, "vmax", None) or len(D.ivocab) + 1; toks = [[D.ivocab[x] for x in D.r["itok"][int(i)] if x in D.ivocab and D.ivocab[x] < vm] for i in bp.tolist()]
+        vm = getattr(self, "vmax", None) or len(D.ivocab) + 1; skip = getattr(self, "tok_skip", ())
+        toks = [[D.ivocab[x] for x in D.r["itok"][int(i)] if x in D.ivocab and D.ivocab[x] < vm and D.ivocab[x] not in skip] for i in bp.tolist()]
         flat = [x for tk in toks for x in tk]; off = np.cumsum([0] + [len(tk) for tk in toks[:-1]])
         if not flat:
             flat = [0]
-        return dict(src=src, fl=fl, tgtf=tgtf, kd=X.kd[bp], dose=X.dose[bp], kind=X.kind[bp].float(), e=t.full((len(b),), e, device=X.dev, dtype=t.long),
-                    tok=t.tensor(flat, device=X.dev), off=t.tensor(off, device=X.dev), uF=X.CF[uc], ue=[e] * len(uc), gi=gi)
+        x = dict(src=src, fl=fl, tgtf=tgtf, kd=X.kd[bp], dose=X.dose[bp], kind=X.kind[bp].float(), e=t.full((len(b),), e, device=X.dev, dtype=t.long),
+                 tok=t.tensor(flat, device=X.dev), off=t.tensor(off, device=X.dev), uF=X.CF[uc], ue=[e] * len(uc), gi=gi)
+        if KD:
+            x["kv"] = X.kvec(bp)
+        return x
 
     def predict(self, rows, zs=False, pert_from=None, cell_from=None, bs=64):
         t = self.torch; self.net.eval(); out = []
