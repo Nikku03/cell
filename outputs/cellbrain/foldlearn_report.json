@@ -1,0 +1,14 @@
+{
+ "added": "2026-11-30",
+ "facts_written": 2,
+ "layers": {
+  "LAYER-FOLDLEARN_RAW_WASHOUT": "LAYER-FOLDLEARN_RAW_WASHOUT/de59d4cfada139e00bd6",
+  "LAYER-FOLDLEARN_WASHOUT": "LAYER-FOLDLEARN_WASHOUT/f6d2713bc25a48328ed5"
+ },
+ "build": {
+  "maps_washout_20": 825887.0,
+  "maps_washout_40": 820909.0,
+  "maps_washout_60": 764054.5,
+  "maps_washout_180": 993361.5
+ }
+}

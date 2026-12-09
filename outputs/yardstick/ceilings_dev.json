@@ -1,0 +1,74 @@
+{
+ "code": "11eb7dadefab360c",
+ "at": "2026-12-05T00:10:34Z",
+ "min_ceiling": 0.45,
+ "sets": {
+  "NADIG_K562": {
+   "calibration_units": 89,
+   "spearman_rse_vs_two_runs": 0.9458746611333653,
+   "median_rpool_two_runs": 0.34266786819614603,
+   "dev_switch_offs": 1129,
+   "ceiling_pct10_50_90": [
+    0.29,
+    0.605,
+    0.914
+   ],
+   "share_with_signal": 0.5633303808680248,
+   "with_signal": 636
+  },
+  "NADIG_HEPG2": {
+   "calibration_units": 91,
+   "spearman_rse_vs_two_runs": 0.950174857275553,
+   "median_rpool_two_runs": 0.30938513833955145,
+   "dev_switch_offs": 1299,
+   "ceiling_pct10_50_90": [
+    0.257,
+    0.482,
+    0.913
+   ],
+   "share_with_signal": 0.5065434949961509,
+   "with_signal": 658
+  },
+  "NADIG_JURKAT": {
+   "calibration_units": 88,
+   "spearman_rse_vs_two_runs": 0.9244490810929868,
+   "median_rpool_two_runs": 0.2862107014266032,
+   "dev_switch_offs": 1298,
+   "ceiling_pct10_50_90": [
+    0.332,
+    0.461,
+    0.852
+   ],
+   "share_with_signal": 0.5030816640986132,
+   "with_signal": 653
+  },
+  "NADIG_RPE1": {
+   "calibration_units": 91,
+   "spearman_rse_vs_two_runs": 0.9828617714005493,
+   "median_rpool_two_runs": 0.6803442070988064,
+   "dev_switch_offs": 1300,
+   "ceiling_pct10_50_90": [
+    0.323,
+    0.73,
+    0.935
+   ],
+   "share_with_signal": 0.7538461538461538,
+   "with_signal": 980
+  },
+  "GW": {
+   "calibration_units": 1128,
+   "via": "K562 essential screen as the repeat",
+   "spearman_rse_vs_cross_screen": 0.7760273794325516,
+   "median_rpool_cross": 0.088775529924874,
+   "dev_switch_offs": 5357,
+   "ceiling_pct10_50_90": [
+    0.226,
+    0.226,
+    0.4
+   ],
+   "share_with_signal": 0.059361582975546015,
+   "with_signal": 318
+  }
+ },
+ "seconds": 9
+}

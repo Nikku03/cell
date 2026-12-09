@@ -1,0 +1,257 @@
+{
+ "entries": {
+  "NADIG_K562": {
+   "units": 70,
+   "eligible": 70,
+   "exam": 34,
+   "dev": 36,
+   "genes_scored": 1200,
+   "sep": true,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Gene knockdown: ADRA1B\nADRA1B functional GNAQ\nADRA1B functional ADRA1A\nADRA1B functional ADRA1D\nADRA1B functional GNA11\n",
+   "inputs_deleted_after_use": true
+  },
+  "NADIG_HEPG2": {
+   "units": 70,
+   "eligible": 70,
+   "exam": 34,
+   "dev": 36,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Gene knockdown: ADRA1B\nADRA1B functional GNAQ\nADRA1B functional ADRA1A\nADRA1B functional ADRA1D\nADRA1B functional GNA11\n",
+   "inputs_deleted_after_use": true
+  },
+  "NADIG_JURKAT": {
+   "units": 70,
+   "eligible": 70,
+   "exam": 34,
+   "dev": 36,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Gene knockdown: ADRA1B\nADRA1B functional GNAQ\nADRA1B functional ADRA1A\nADRA1B functional ADRA1D\nADRA1B functional GNA11\n",
+   "inputs_deleted_after_use": true
+  },
+  "NADIG_RPE1": {
+   "units": 70,
+   "eligible": 70,
+   "exam": 34,
+   "dev": 36,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Gene knockdown: ADRA1B\nADRA1B functional GNAQ\nADRA1B functional ADRA1A\nADRA1B functional ADRA1D\nADRA1B functional GNA11\n",
+   "inputs_deleted_after_use": true
+  },
+  "NORMAN": {
+   "units": 50,
+   "eligible": 42,
+   "exam": 22,
+   "dev": 20,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Gene activation: ANTKMT\nANTKMT functional METRN\nANTKMT functional TSR3\nANTKMT functional TMEM104\nANTKMT functional OXLD1",
+   "inputs_deleted_after_use": true
+  },
+  "VCC": {
+   "units": 60,
+   "eligible": 60,
+   "exam": 22,
+   "dev": 38,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Gene knockdown: AATK\nAATK functional CDK5\nAATK functional CDK5R1\nAATK functional CSF3\nAATK functional IL3\nAATK functiona",
+   "inputs_deleted_after_use": true
+  },
+  "SCIPLEX": {
+   "units": 120,
+   "eligible": 120,
+   "exam": 54,
+   "dev": 66,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Drug name: Drug0\nDrug SMILES: CCO\nConcentration: 0.1 uM",
+   "inputs_deleted_after_use": true
+  },
+  "L1000": {
+   "units": 60,
+   "eligible": 60,
+   "exam": 32,
+   "dev": 28,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Drug name: compound000\nDrug SMILES: CCO\nConcentration: 10 uM",
+   "inputs_deleted_after_use": true
+  },
+  "TAHOE": {
+   "units": 96,
+   "eligible": 96,
+   "exam": 42,
+   "dev": 54,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Drug name: Drug0\nDrug SMILES: CCO\nConcentration: 5 uM",
+   "inputs_deleted_after_use": true
+  },
+  "EMERALDBAY": {
+   "units": 90,
+   "eligible": 90,
+   "exam": 42,
+   "dev": 48,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "Drug name: Drug0\nDrug SMILES: CCO\nConcentration: 1 uM",
+   "inputs_deleted_after_use": true
+  },
+  "PARSE": {
+   "units": 45,
+   "eligible": 45,
+   "exam": 36,
+   "dev": 9,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "TNFSF9\nTNFSF9 functional TNFRSF9\nTNFSF9 functional TNFRSF4\nTNFSF9 functional CD28\nTNFSF9 functional CD27\nTNFSF9 function",
+   "inputs_deleted_after_use": true
+  },
+  "TISCH": {
+   "units": 20,
+   "eligible": 20,
+   "exam": 15,
+   "dev": 5,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "aPD1",
+   "inputs_deleted_after_use": true
+  },
+  "DONG": {
+   "units": 30,
+   "eligible": 30,
+   "exam": 18,
+   "dev": 12,
+   "genes_scored": 1200,
+   "sep": false,
+   "dtype": "float16",
+   "example_prompt_perturbation": "IFNB1\nIFNB1 functional IFNAR1\nIFNB1 functional IFNAR2\nIFNB1 functional TLR4\nIFNB1 functional TLR3\nIFNB1 functional IFNA1",
+   "inputs_deleted_after_use": true
+  }
+ },
+ "export": {
+  "NADIG_K562": {
+   "units": 70,
+   "dtype": "float16",
+   "r_own_runs": 0.674,
+   "r_other_unit": 0.066,
+   "r_truth": 0.759,
+   "sep": true
+  },
+  "NADIG_HEPG2": {
+   "units": 70,
+   "dtype": "float16",
+   "r_own_runs": 0.536,
+   "r_other_unit": 0.085,
+   "r_truth": 0.671,
+   "sep": false
+  },
+  "NADIG_JURKAT": {
+   "units": 70,
+   "dtype": "float16",
+   "r_own_runs": 0.554,
+   "r_other_unit": 0.074,
+   "r_truth": 0.704,
+   "sep": false
+  },
+  "NADIG_RPE1": {
+   "units": 70,
+   "dtype": "float16",
+   "r_own_runs": 0.674,
+   "r_other_unit": 0.066,
+   "r_truth": 0.759,
+   "sep": false
+  },
+  "NORMAN": {
+   "units": 42,
+   "dtype": "float16",
+   "r_own_runs": 0.625,
+   "r_other_unit": 0.074,
+   "r_truth": 0.734,
+   "sep": false
+  },
+  "VCC": {
+   "units": 60,
+   "dtype": "float16",
+   "r_own_runs": 0.558,
+   "r_other_unit": 0.045,
+   "r_truth": 0.712,
+   "sep": false
+  },
+  "SCIPLEX": {
+   "units": 120,
+   "dtype": "float16",
+   "r_own_runs": 0.814,
+   "r_other_unit": 0.104,
+   "r_truth": 0.731,
+   "sep": false
+  },
+  "L1000": {
+   "units": 60,
+   "dtype": "float16",
+   "r_own_runs": 0.632,
+   "r_other_unit": 0.063,
+   "r_truth": 0.788,
+   "sep": false
+  },
+  "TAHOE": {
+   "units": 96,
+   "dtype": "float16",
+   "r_own_runs": 0.862,
+   "r_other_unit": 0.075,
+   "r_truth": 0.757,
+   "sep": false
+  },
+  "EMERALDBAY": {
+   "units": 90,
+   "dtype": "float16",
+   "r_own_runs": 0.806,
+   "r_other_unit": 0.085,
+   "r_truth": 0.752,
+   "sep": false
+  },
+  "PARSE": {
+   "units": 45,
+   "dtype": "float16",
+   "r_own_runs": 0.629,
+   "r_other_unit": 0.074,
+   "r_truth": 0.767,
+   "sep": false
+  },
+  "TISCH": {
+   "units": 20,
+   "dtype": "float16",
+   "r_own_runs": 0.578,
+   "r_other_unit": 0.056,
+   "r_truth": 0.65,
+   "sep": false
+  },
+  "DONG": {
+   "units": 30,
+   "dtype": "float16",
+   "r_own_runs": 0.811,
+   "r_other_unit": 0.06,
+   "r_truth": 0.78,
+   "sep": false
+  }
+ },
+ "parts": 1,
+ "tar_mb": 4.59,
+ "rejoined_sha_ok": true,
+ "pipeline_ok": true
+}

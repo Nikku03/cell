@@ -1,0 +1,130 @@
+{
+ "fitted_on": "DEV (odd autosomes); two halves cross-check each other",
+ "seconds": 107,
+ "tasks": {
+  "SIDE": {
+   "learning_rate": 0.003,
+   "passes": {
+    "0": [
+     0,
+     0,
+     0
+    ],
+    "1": [
+     11,
+     0,
+     12
+    ]
+   },
+   "inside_1sd": {
+    "0": 0.6583275298655381,
+    "1": 0.6728656412455115
+   },
+   "dev_median": {
+    "accuracy_qubit": 0.2539636807544522,
+    "accuracy_current": 0.2486063837024946,
+    "gap_qubit": 0.01946998569696845,
+    "gap_stand_in": 0.04959840251286418
+   },
+   "claims": {
+    "NRN-QB-SIDE-A": {
+     "sign_p": 0.88671875,
+     "median_gain": -0.001574187068251659,
+     "gate": false
+    },
+    "NRN-QB-SIDE-C": {
+     "sign_p": 0.03271484375,
+     "median_gain": 0.01946998569696845,
+     "gate": true,
+     "trial": {
+      "controls": {
+       "negative_passed": false,
+       "planted_passed": false,
+       "ok": false
+      },
+      "control_detail": {
+       "negative": {
+        "median_gain": -0.008866251848974938,
+        "sign_p": 0.88671875
+       },
+       "planted": {
+        "median_gain": 0.06443161126893737,
+        "sign_p": 0.11328125
+       }
+      }
+     },
+     "closed": "a control failed in the trial"
+    },
+    "NRN-QB-SIDE-S": {
+     "sign_p": 1.0,
+     "median_gain": -0.050136220580067614,
+     "gate": false
+    }
+   }
+  },
+  "CELL": {
+   "learning_rate": 0.003,
+   "passes": {
+    "0": [
+     16,
+     15,
+     12
+    ],
+    "1": [
+     12,
+     14,
+     15
+    ]
+   },
+   "inside_1sd": {
+    "0": 0.932798353909465,
+    "1": 0.919392212725546
+   },
+   "sureness_gaps_dev": {
+    "noise": -0.07736801458152753,
+    "snr": 0.18251272210019037
+   },
+   "sureness": "snr",
+   "dev_median": {
+    "accuracy_qubit": 0.3841773220289224,
+    "accuracy_current": 0.39826461706064964,
+    "gap_qubit": 0.18251272210019037,
+    "gap_stand_in": 0.18865337431923934
+   },
+   "claims": {
+    "NRN-QB-CELL-A": {
+     "sign_p": 0.5,
+     "median_gain": 0.003882836956136171,
+     "gate": false
+    },
+    "NRN-QB-CELL-C": {
+     "sign_p": 0.00048828125,
+     "median_gain": 0.18251272210019037,
+     "gate": true,
+     "trial": {
+      "controls": {
+       "negative_passed": false,
+       "planted_passed": true,
+       "ok": true
+      },
+      "control_detail": {
+       "negative": {
+        "median_gain": 0.0016531372762686458,
+        "sign_p": 0.5
+       },
+       "planted": {
+        "median_gain": 0.1515104517208236,
+        "sign_p": 0.03271484375
+       }
+      }
+     }
+    },
+    "NRN-QB-CELL-S": {
+     "sign_p": 0.96728515625,
+     "median_gain": -0.018286862204660692,
+     "gate": false
+    }
+   }
+  }
+ }
+}

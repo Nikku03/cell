@@ -1,0 +1,251 @@
+{
+ "what": "description of the 23 locked folds of qubitbrain.py (not a claim): per switched-off gene, how many of 10 guesses about which processes move up or down (against their usual change) came true",
+ "genes": 3740,
+ "coin_flip": 5.0,
+ "overall": {
+  "surest": {
+   "average_right": 7.5,
+   "share_10_of_10": 0.404,
+   "share_9_or_more": 0.536,
+   "share_8_or_more": 0.626,
+   "share_5_or_less": 0.239,
+   "how_often": {
+    "0": 152,
+    "1": 103,
+    "2": 117,
+    "3": 145,
+    "4": 185,
+    "5": 192,
+    "6": 218,
+    "7": 286,
+    "8": 337,
+    "9": 495,
+    "10": 1510
+   }
+  },
+  "least_sure": {
+   "average_right": 5.07,
+   "share_10_of_10": 0.004,
+   "share_9_or_more": 0.024,
+   "share_8_or_more": 0.09,
+   "share_5_or_less": 0.591,
+   "how_often": {
+    "0": 12,
+    "1": 58,
+    "2": 202,
+    "3": 453,
+    "4": 691,
+    "5": 796,
+    "6": 751,
+    "7": 440,
+    "8": 247,
+    "9": 75,
+    "10": 15
+   }
+  },
+  "random": {
+   "average_right": 6.59,
+   "share_10_of_10": 0.155,
+   "share_9_or_more": 0.287,
+   "share_8_or_more": 0.426,
+   "share_5_or_less": 0.321,
+   "how_often": {
+    "0": 54,
+    "1": 103,
+    "2": 176,
+    "3": 211,
+    "4": 291,
+    "5": 365,
+    "6": 455,
+    "7": 493,
+    "8": 518,
+    "9": 494,
+    "10": 580
+   }
+  },
+  "current": {
+   "average_right": 7.48,
+   "share_10_of_10": 0.405,
+   "share_9_or_more": 0.537,
+   "share_8_or_more": 0.625,
+   "share_5_or_less": 0.236,
+   "how_often": {
+    "0": 141,
+    "1": 128,
+    "2": 130,
+    "3": 141,
+    "4": 159,
+    "5": 183,
+    "6": 244,
+    "7": 277,
+    "8": 327,
+    "9": 496,
+    "10": 1514
+   }
+  }
+ },
+ "surer_genes": {
+  "surest": {
+   "average_right": 8.03,
+   "share_10_of_10": 0.517,
+   "share_9_or_more": 0.638,
+   "share_8_or_more": 0.706,
+   "share_5_or_less": 0.181,
+   "how_often": {
+    "0": 64,
+    "1": 42,
+    "2": 43,
+    "3": 57,
+    "4": 54,
+    "5": 80,
+    "6": 88,
+    "7": 124,
+    "8": 127,
+    "9": 226,
+    "10": 970
+   }
+  },
+  "least_sure": {
+   "average_right": 5.13,
+   "share_10_of_10": 0.005,
+   "share_9_or_more": 0.027,
+   "share_8_or_more": 0.099,
+   "share_5_or_less": 0.577,
+   "how_often": {
+    "0": 6,
+    "1": 27,
+    "2": 94,
+    "3": 222,
+    "4": 344,
+    "5": 388,
+    "6": 390,
+    "7": 218,
+    "8": 136,
+    "9": 41,
+    "10": 9
+   }
+  },
+  "random": {
+   "average_right": 7.07,
+   "share_10_of_10": 0.233,
+   "share_9_or_more": 0.382,
+   "share_8_or_more": 0.515,
+   "share_5_or_less": 0.268,
+   "how_often": {
+    "0": 35,
+    "1": 37,
+    "2": 67,
+    "3": 87,
+    "4": 123,
+    "5": 153,
+    "6": 173,
+    "7": 234,
+    "8": 249,
+    "9": 280,
+    "10": 437
+   }
+  },
+  "current": {
+   "average_right": 8.0,
+   "share_10_of_10": 0.523,
+   "share_9_or_more": 0.63,
+   "share_8_or_more": 0.702,
+   "share_5_or_less": 0.183,
+   "how_often": {
+    "0": 48,
+    "1": 56,
+    "2": 61,
+    "3": 51,
+    "4": 56,
+    "5": 72,
+    "6": 100,
+    "7": 115,
+    "8": 135,
+    "9": 201,
+    "10": 980
+   }
+  }
+ },
+ "less_sure_genes": {
+  "surest": {
+   "average_right": 6.96,
+   "share_10_of_10": 0.29,
+   "share_9_or_more": 0.434,
+   "share_8_or_more": 0.546,
+   "share_5_or_less": 0.297,
+   "how_often": {
+    "0": 88,
+    "1": 61,
+    "2": 74,
+    "3": 88,
+    "4": 131,
+    "5": 112,
+    "6": 130,
+    "7": 162,
+    "8": 210,
+    "9": 269,
+    "10": 540
+   }
+  },
+  "least_sure": {
+   "average_right": 5.01,
+   "share_10_of_10": 0.003,
+   "share_9_or_more": 0.021,
+   "share_8_or_more": 0.081,
+   "share_5_or_less": 0.606,
+   "how_often": {
+    "0": 6,
+    "1": 31,
+    "2": 108,
+    "3": 231,
+    "4": 347,
+    "5": 408,
+    "6": 361,
+    "7": 222,
+    "8": 111,
+    "9": 34,
+    "10": 6
+   }
+  },
+  "random": {
+   "average_right": 6.11,
+   "share_10_of_10": 0.077,
+   "share_9_or_more": 0.191,
+   "share_8_or_more": 0.336,
+   "share_5_or_less": 0.374,
+   "how_often": {
+    "0": 19,
+    "1": 66,
+    "2": 109,
+    "3": 124,
+    "4": 168,
+    "5": 212,
+    "6": 282,
+    "7": 259,
+    "8": 269,
+    "9": 214,
+    "10": 143
+   }
+  },
+  "current": {
+   "average_right": 6.96,
+   "share_10_of_10": 0.286,
+   "share_9_or_more": 0.445,
+   "share_8_or_more": 0.547,
+   "share_5_or_less": 0.288,
+   "how_often": {
+    "0": 93,
+    "1": 72,
+    "2": 69,
+    "3": 90,
+    "4": 103,
+    "5": 111,
+    "6": 144,
+    "7": 162,
+    "8": 192,
+    "9": 295,
+    "10": 534
+   }
+  }
+ }
+}

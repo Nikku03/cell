@@ -1,0 +1,30 @@
+{
+ "what": "the whole-cell response blocks, trained on the DEV chromosomes and locked; the test only runs them",
+ "trained_on": [
+  "1",
+  "3",
+  "5",
+  "7",
+  "9",
+  "11",
+  "13",
+  "15",
+  "17",
+  "19",
+  "21"
+ ],
+ "knockdowns": 2025,
+ "alphas": {
+  "before": 100.0,
+  "whole": 1000.0
+ },
+ "shas": {
+  "before": "ce4c16f6d466dedf",
+  "whole": "3ec158ab6c3517e5",
+  "shuffled": "ab4188586c9d71de",
+  "planted_before": "1d2668484613bd77",
+  "planted_whole": "3a86eefb73ce0fdd",
+  "file": "beb9b31da7602939"
+ },
+ "at": "2026-11-30T21:26:07Z"
+}

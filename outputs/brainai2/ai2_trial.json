@@ -1,0 +1,47 @@
+{
+ "code": "fad0fa11fdcdf03f",
+ "at": "2026-12-03T06:32:12Z",
+ "note": "controls only",
+ "controls": {
+  "GW T: right vs wrong gene's neurons": {
+   "n": 1589,
+   "p": 5.726340708115615e-82
+  },
+  "GW N: brain's neurons vs ordinary units": {
+   "n": 1589,
+   "p": 0.997528250111346
+  },
+  "NADIG_K562 T: right vs wrong gene's neurons": {
+   "n": 644,
+   "p": 7.68508289535475e-53
+  },
+  "NADIG_K562 N: brain's neurons vs ordinary units": {
+   "n": 644,
+   "p": 0.22703044779869325
+  },
+  "NADIG_HEPG2 T: right vs wrong gene's neurons": {
+   "n": 787,
+   "p": 2.5277758681979533e-14
+  },
+  "NADIG_HEPG2 N: brain's neurons vs ordinary units": {
+   "n": 787,
+   "p": 0.21646631517740378
+  },
+  "NADIG_JURKAT T: right vs wrong gene's neurons": {
+   "n": 789,
+   "p": 2.822988873795795e-22
+  },
+  "NADIG_JURKAT N: brain's neurons vs ordinary units": {
+   "n": 789,
+   "p": 0.3091103929838747
+  },
+  "NADIG_RPE1 T: right vs wrong gene's neurons": {
+   "n": 793,
+   "p": 2.7611896182529597e-10
+  },
+  "NADIG_RPE1 N: brain's neurons vs ordinary units": {
+   "n": 793,
+   "p": 0.001782991458100507
+  }
+ }
+}
