@@ -7914,3 +7914,27 @@ ESM ATLAS -- CHECKED, NOT ADDED  (rem/atlas/esmatlas_check.py; 2026-12-08; publi
     Not added; cycle 2 (KNOW-1) stays as declared. If KNOW-1 shows the sequence kind matters, the atlas is the next upgrade to try.
     Caveat: a proxy check (same complex, not same switch-off response) on 424 proteins.
   Ledger ESMATLAS-CHECK-1.
+
+ALPHAFOLD KINOME -- CHECKED, NOT ADDED; IT POINTED TO A GAP ON THE DRUG SIDE  (rem/atlas/kinome_check.py; 2026-12-16; public data + our gene
+  and drug lists only, no screen responses touched)
+  Asked by the user: "take a look at alphafold kinome."
+  WHAT IT IS  AlphaFold2 models of all 437 human kinase domains in their active ("on") form (Dunbrack lab, KinCoRe, February 2026):
+              the shape of the part of each kinase that drugs bind. Nothing about what a cell does when the kinase is switched off.
+  HOW MUCH OF OUR PROBLEM IS KINASES   switch-off genes: 243 of 9,861 (2.5%)        drugs: 85 of 379 (22%)
+  TEST  the one use the shapes could have: telling which kinases the SAME DRUGS hit. Truth: two measured kinase-drug binding tables
+        (Davis 2011, 72 inhibitors; Klaeger 2017, 243 clinical kinase drugs). How well each kind of likeness finds the 5% most alike
+        kinase pairs (AUC; 0.5 = guessing):
+                                                        Davis    Klaeger
+          shape (AlphaFold kinome)                      0.74     0.74
+          plain sequence of the kinase part (control)   0.73     0.77
+          kinase family label                           0.65     0.70
+          cycle 2: sequence of the whole protein        0.63     0.63      annotation 0.62 / 0.63      partners 0.62 / 0.65
+          cycle 2: dependency, expression               0.52     0.53-0.55
+  OUR DRUGS  48 of our drugs are in the measured tables. Their labels name a median of 2 kinases; measured to bind (<= 1 uM): median
+             3, a quarter of them 9 or more (Ponatinib: label 6, measured 34; TAK-901: 1 vs 38; Dabrafenib: 2 vs 31). The labels name
+             48 of the 330 measured binders: 15%.
+  RESULT: the shapes say no more than the plain sequence of the kinase part, and kinases are 2.5% of the switch-off genes: not added.
+    The real find is on the drug side: the AI knows kinase drugs by labels that miss most of what they bind, and measured tables exist.
+    That cannot lift the present drug test (0.975 vs 0.960, no room); it would matter for a drug nobody has measured -- a test that
+    does not exist yet. Nothing built or declared. Cycle 2 (KNOW-1) is still waiting to be run.
+  Ledger KINOME-CHECK-1.

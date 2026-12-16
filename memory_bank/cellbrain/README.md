@@ -455,3 +455,8 @@ In total, 44,082 facts and 16 layers were added.
 
 - **What:** asked by the user. The ESM Atlas v1 (Biohub) holds 16,384 learned features for each of about 6.8 billion proteins, human ones included; a protein is found by the MD5 of its sequence (range reads, 53 requests and 4.5 MB per protein).
 - **Result:** on 424 proteins from known complexes the atlas features separate same-complex pairs at AUC 0.69-0.74; the sequence reader already in cycle 2 reaches 0.76, annotation 0.95, partners 0.98. Same kind of knowledge, not better: not added, KNOW-1 unchanged. Ledger `ESMATLAS-CHECK-1`.
+
+## AlphaFold kinome: checked, not added; a gap found on the drug side (rem/atlas/kinome_check.py; 2026-12-16; public data only)
+
+- **What:** asked by the user. AlphaFold2 models of all 437 human kinase domains in their active form (KinCoRe, February 2026). Kinases are 2.5% of our switch-off genes but 22% of our drugs. Test: does the shape tell which kinases the same drugs hit, judged by two measured kinase-drug binding tables in ChEMBL (Davis 2011, Klaeger 2017)?
+- **Result:** shape AUC 0.74 / 0.74; the plain sequence of the kinase part does the same (0.73 / 0.77); cycle 2 knowledge 0.52-0.65. Not added. For 48 of our drugs measured binding exists: the labels the AI uses name 15% of the kinases these drugs bind (median 2 named, 3 measured, a quarter 9 or more). Useful only for a drug nobody has measured, a test not built yet. Ledger `KINOME-CHECK-1`.
