@@ -7938,3 +7938,29 @@ ALPHAFOLD KINOME -- CHECKED, NOT ADDED; IT POINTED TO A GAP ON THE DRUG SIDE  (r
     That cannot lift the present drug test (0.975 vs 0.960, no room); it would matter for a drug nobody has measured -- a test that
     does not exist yet. Nothing built or declared. Cycle 2 (KNOW-1) is still waiting to be run.
   Ledger KINOME-CHECK-1.
+
+AIM, CYCLE 2: KNOWLEDGE ABOUT THE GENES' PROTEINS -- RESULT  (colab/xdata/know.py; 2026-12-17; user's Colab L4, 20 min, code
+  912ae5fb1c11a1d2; gates written first: ledger KNOW-1; practice data only)
+  Asked by the user: "what about ... data bases that can tell the features of proteins and also potentially their function".
+  OBTAINED  20,080 human proteins: what each is made of (ProtT5), what is recorded about it (UniProt terms), what curators wrote it
+            does (read by the reading neurons, 16,411), who it works with (STRING), how cells depend on it and switch it on (DepMap),
+            how fragile it is (AlphaMissense). 5,372 human genes were never tried in any screen we hold.
+  DO LOOK-ALIKE GENES BEHAVE ALIKE?  (a switch-off vs the average of its look-alikes in the same screen; training rows)
+            partners 0.20 | curators' text 0.18 | recorded terms 0.14 | needed together 0.14 | made of 0.09 | switched on together 0.06
+            the complexes + pathways the AI already used: 0.27          all six new kinds together: 0.24
+  GATES (share of a repeat; asked: paired gain >= +0.05)
+                                                        AI with      best other                paired gain
+                                                        knowledge
+    K-GENE  a gene nobody has measured, HCT116 + H1     0.418        AI without it 0.396       +0.002 (p 0.30)    FAIL
+            (648; every trace of the gene removed)                   wrong gene's knowledge 0.247 (control passes)
+    K-PERT  the same genes, measured in other cells     0.561        phase 4 AI 0.531          +0.002 (p 0.30)    FAIL
+    K-CELL  never-seen HCT116 + Jurkat (1,716)          0.513        phase 4 AI 0.513          -0.004             FAIL
+    a never-measured gene in the four older cell types (1,481, information): with knowledge 0.723, without 0.682 (K562 0.62 vs 0.58,
+    Jurkat 0.71 vs 0.67, HepG2 0.78 vs 0.76, RPE1 0.84 vs 0.84); hand-built learner with knowledge 0.710.
+  RESULT: all three gates fail; the sealed data stay sealed; the phase 4 AI stays. The AI does use the knowledge (a wrong gene's
+    knowledge costs 0.06-0.08), but the right knowledge tells it little it did not already have from complexes and pathways: +0.02 to
+    +0.04 by medians, not a reliable gain row by row. New fact: a gene nobody has measured is predicted at 0.40-0.42 of a repeat in
+    HCT116 + H1 and 0.68-0.72 in the older cell types (0.53-0.56 when it is measured in other cell types; the usual response alone 0.34).
+    Four kinds of outside information are now tested -- published hints, published experiments, public screens of our kind, protein
+    knowledge -- and none moves the score by 0.05. The one thing that did is measuring in the cell type itself (+0.06 to +0.09 for 50).
+  Outputs: outputs/xdata/know.json, outputs/xdata/aim_logbook.json (cycle 3); ledger KNOW-RESULT-1.
