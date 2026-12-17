@@ -687,6 +687,82 @@ def record_know(path):
     print("\n".join(r.get("report", [])))
 
 
+# ---------------------------------------------------------------- aim, cycle 3: learning from a few measurements (colab/xdata/learn.py, colab/cellbrain_learn.ipynb)
+FILES_LEARN = (("colab/xdata", "ai1x.py"), ("colab/xdata", "selfdx.py"), ("colab/xdata", "weblearn.py"), ("colab/xdata", "aim.py"), ("colab/xdata", "remote.py"), ("colab/xdata", "learn.py"),
+               ("colab/xdata", "xdata_bundle.npz"), ("colab/markov", "mc_bundle.npz"))
+
+
+def code_sha_learn():
+    h = hashlib.sha256()
+    for d, f in FILES_LEARN:
+        h.update(open(R(d, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+LEARN_NOTE = ("Aim, cycle 3: the AI learns from a few measurements of a never-seen cell type instead of only looking them up (colab/xdata/learn.py), chosen by the user after "
+              "KNOW-RESULT-1 ('Learn from measurements'). SETTING as A-SHOT of AIM-1: the cell type's screen is left out of training; the AI's 50 switch-offs (aim.choose: "
+              "k-means on the responses in the other cell types, same seeds) are taken from the held-out screen and added to the evidence pool; scored on the cell type's "
+              "other switch-offs with ceiling >= 0.45 (up to 800; the 50 and a random 50 excluded). LOOK-UP (as before): prediction with the 50 in the pool and the generic "
+              "screen vector. THREE WAYS TO LEARN: (1) CORRECT -- the look-up predictions of the 50 themselves (each from the other 49; never trained on) give honest errors; "
+              "one global scale for the prediction, then a ridge regression from the AI's 32-number summary of the switch-off (output of its switch-off side, taken from the "
+              "unchanged model; plus a constant) to the error of every read-out gene, weighted by ceiling^2; strength from {0.01, 0.03, 0.1, 0.3, 1, 3} x n by closed-form "
+              "leave-one-out over the 50 (mean correlation per switch-off); used only if it beats no correction by >= 0.002. (2) STUDY -- training continues with the 50 as "
+              "their own screen (screen vector initialised from the generic one; leave-one-out evidence as in all training): scope 'embedding' (only that vector moves, rate "
+              "0.02, every batch the 50) or 'all' (all weights, rates 0.0002 / 0.0005 / 0.001, half the batches the 50, half the old training data), 50 / 100 / 200 / 400 "
+              "steps. (3) BOTH -- study, then correct, with the errors from 4 rounds of studying three quarters of the 50 and predicting the fourth. CHOICE WITHOUT THE TEST "
+              "ROWS: two try-out cell types, RPE1 and HepG2 (models NEW-RPE1, NEW-HepG2 trained here as the phase 4 NEW models, that cell's screen left out): the study "
+              "setting (scope, rate, steps) with the highest mean over the two of the median share; then the way among {correct, study, both} with the highest such mean. The "
+              "choice is frozen and applied to HCT116 and Jurkat with the phase 4 models loaded unchanged. GATE (share = r / ceiling; PASS = median paired gain >= +0.05 and "
+              "one-sided sign test p < 0.05): L-SHOT -- HCT116 + Jurkat, the AI that learnt (the chosen way) vs the best of {look-up, the AI with nothing measured, carry-over, "
+              "the average of the 50, that average + the same switch-off elsewhere, hand-built learner with weights borrowed from the training screens, hand-built learner "
+              "with weights FITTED on the 50 by least squares}. Information only: each way vs look-up, each cell type, 200 measured switch-offs instead of 50 (own selection "
+              "and scoring rows), the try-out cell types. Check: look-up should reproduce AIM-RESULT-1 (phase 4 AI given the 50: HCT116 0.437, Jurkat 0.654). Verified on "
+              "synthetic screens end to end. The cycle is appended to aim_logbook.json. Practice data only; the sealed final-test data stay closed.")
+
+
+def learn_note():
+    committed4(); sha = code_sha_learn()
+    e = dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), id="LEARN-1", op="note", note=LEARN_NOTE, code_sha=sha, commit=head(),
+             runs_on="Colab L4 GPU (colab/cellbrain_learn.ipynb); no API key, no cost")
+    open(LEDGER, "a").write(json.dumps(e, sort_keys=True) + "\n"); print("LEARN-1", sha, head())
+
+
+def notebook_learn():
+    committed4(); sha, c = code_sha_learn(), head(); raw = f"https://raw.githubusercontent.com/{REPO}/{c}/"
+    md = lambda s: dict(cell_type="markdown", metadata={}, source=s)
+    code = lambda s: dict(cell_type="code", metadata={}, execution_count=None, outputs=[], source=s)
+    data, ai = "/content/drive/MyDrive/cellbrain_data", "/content/drive/MyDrive/cellbrain_ai"
+    cells = [
+        md("# The AI learns from a few measurements\n\n"
+           "Cycle 3 of the aim. Nothing from outside moved the score; measuring did. But so far the AI only *looked up* the 50 measured switch-offs of a new cell type. "
+           "Now it **studies** them (no Claude, no chat model, no key, no cost):\n\n"
+           "- **Correct** -- it predicts each of the 50 from the other 49, sees where it was wrong, and learns a correction for that cell type.\n"
+           "- **Study** -- it continues its training with the 50 as a small new lesson, without forgetting the old ones.\n"
+           "- **Both** -- study first, then correct.\n\n"
+           "To stay fair, the AI first tries the three ways on two *other* cell types (RPE1 and HepG2, pretending it never saw them) and keeps the way that works best there. "
+           "Only then comes the test on HCT116 and Jurkat. It must beat everything else that gets the same 50 -- including its own look-up and a simple method fitted on the 50 -- "
+           "by the usual margin. Rules written first (ledger LEARN-1); the locked final test stays closed.\n\n"
+           "**How to run:** Runtime -> Change runtime type -> **L4 GPU**, then **Run all**. About 40 minutes. When it says **tell Claude it is ready**, tell Claude."),
+        code("import torch\nprint('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE -- Runtime > Change runtime type > L4 GPU')"),
+        code(f"COMMIT = '{c}'\nCODE = '{sha}'\n!mkdir -p /content/ai\n" + "".join(f"!curl -fsSL -o /content/ai/{f} {raw}{d}/{f}\n" for d, f in FILES_LEARN) +
+             "import hashlib\nh = hashlib.sha256()\nfor f in " + repr(tuple(f for _, f in FILES_LEARN)) + ":\n    h.update(open('/content/ai/' + f, 'rb').read())\n"
+             "assert h.hexdigest()[:16] == CODE, 'the code is not the declared code'\nprint('code', CODE, 'at commit', COMMIT, '-- matches (LEARN-1)')"),
+        code("import os\nif not os.path.isdir('/content/drive/MyDrive'):\n    from google.colab import drive; drive.mount('/content/drive')\n"
+             f"assert os.path.exists('{ai}/ai1x_NEW-HCT116.pt') and os.path.exists('{ai}/ai1x_NEW-Jurkat.pt'), 'phase 4 models not found on Drive (cellbrain_ai/)'"),
+        code(f"!python3 /content/ai/learn.py run --data {data} --models {ai} --out {ai} --bundle /content/ai/xdata_bundle.npz --mc /content/ai/mc_bundle.npz --work /content/ai1x_work --code {sha}"),
+        code(f"assert os.path.exists('{ai}/learn.json'), 'not written -- paste the last lines above to Claude'\nprint('saved to Google Drive: cellbrain_ai/learn.json -- tell Claude it is ready')"),
+    ]
+    nb = dict(nbformat=4, nbformat_minor=5, metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU", kernelspec=dict(name="python3", display_name="Python 3"),
+                                                          language_info=dict(name="python")), cells=cells)
+    f = R("colab", "cellbrain_learn.ipynb"); json.dump(nb, open(f, "w"), indent=1); print(f, "code", sha, "commit", c)
+    print(f"https://colab.research.google.com/github/{REPO}/blob/claude/vectorize-gex-propensity-zp09w8/colab/cellbrain_learn.ipynb")
+
+
+def record_learn(path):
+    r = json.load(open(path)); os.makedirs(R("outputs", "xdata"), exist_ok=True); json.dump(r, open(R("outputs", "xdata", "learn.json"), "w"), indent=1)
+    print("\n".join(r.get("report", [])))
+
+
 if __name__ == "__main__":
     {"seal": seal, "notebook": notebook, "record": lambda: record(sys.argv[2]), "gate4": gate4, "notebook4": notebook4, "record4": lambda: record4(sys.argv[2]),
      "sdx_note": sdx_note, "notebook_sdx": notebook_sdx, "record_sdx": lambda: record_sdx(sys.argv[2]),
@@ -694,4 +770,5 @@ if __name__ == "__main__":
      "lit_note": lit_note, "notebook_lit": notebook_lit, "record_lit": lambda: record_lit(sys.argv[2]),
      "web_note": web_note, "read_note": read_note, "notebook_web": notebook_web, "record_web": lambda: record_web(sys.argv[2]),
      "aim_note": aim_note, "notebook_aim": notebook_aim, "record_aim": lambda: record_aim(sys.argv[2]),
-     "know_note": know_note, "notebook_know": notebook_know, "record_know": lambda: record_know(sys.argv[2])}[sys.argv[1]]()
+     "know_note": know_note, "notebook_know": notebook_know, "record_know": lambda: record_know(sys.argv[2]),
+     "learn_note": learn_note, "notebook_learn": notebook_learn, "record_learn": lambda: record_learn(sys.argv[2])}[sys.argv[1]]()
