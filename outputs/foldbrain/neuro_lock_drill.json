@@ -1,0 +1,64 @@
+{
+ "chromosomes": "DEV only: locked on 1, 3, 5, 7, 9, 11; run on 13, 15, 17, 19, 21",
+ "lessons": {
+  "copy_timing": {
+   "locked_as": "cf0ed1f88223c4d7",
+   "blocks_locked": 10,
+   "training_library_loaded_when_run": false,
+   "paper_neuron": "hh2",
+   "plain": 0.8423669047921747,
+   "locked_fluid_block": 0.8622091797091797,
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "inner_numbers": {
+    "dts": {
+     "low": 9.999999747378752e-05,
+     "middle": 0.14569426327943802,
+     "high": 0.38743127584457404
+    },
+    "rates": {
+     "low": 0.0,
+     "middle": 0.059710144996643066,
+     "high": 0.17386266738176348
+    }
+   },
+   "seconds_to_lock": 133,
+   "seconds_to_run": 1
+  },
+  "zone": {
+   "locked_as": "1d2442aa0503bb34",
+   "blocks_locked": 10,
+   "training_library_loaded_when_run": false,
+   "paper_neuron": "hh2",
+   "plain": 0.8413565921240217,
+   "locked_fluid_block": 0.8702935130159375,
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "inner_numbers": {
+    "dts": {
+     "low": 9.999999747378752e-05,
+     "middle": 0.14571277052164078,
+     "high": 0.290562117099762
+    },
+    "rates": {
+     "low": 0.0,
+     "middle": 0.04612216725945473,
+     "high": 0.25786071717739106
+    }
+   },
+   "seconds_to_lock": 92,
+   "seconds_to_run": 1
+  }
+ },
+ "tamper_check": {
+  "what": "one input weight of the locked copy_timing block changed by 0.000001",
+  "refused": true,
+  "message": "copy_timing: locked blocks ['hybrid'] no longer match their names"
+ }
+}

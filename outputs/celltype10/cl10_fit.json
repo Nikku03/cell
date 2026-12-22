@@ -1,0 +1,311 @@
+{
+ "code": "a95fb7746b821037",
+ "at": "2026-12-02T21:47:22Z",
+ "entries": {
+  "NADIG_K562": {
+   "training": 1129,
+   "training_source": "XCELL_K562ESS (switch-offs on DEV chromosomes)",
+   "queries": 61,
+   "weights": {
+    "context": 0.0,
+    "related": 0.4064,
+    "related_here": 0.0,
+    "k562": 0.1643,
+    "brain": 0.2473
+   },
+   "have": {
+    "context": 0,
+    "related": 45,
+    "related_here": 0,
+    "k562": 61,
+    "brain": 44
+   },
+   "dev_check": {
+    "units": 1129,
+    "median_r_learnt": 0.2189832345259742,
+    "median_r_usual": 0.1536475693237425,
+    "learnt_better_share": 0.8024800708591674
+   }
+  },
+  "NADIG_HEPG2": {
+   "training": 1299,
+   "training_source": "XCELL_HEPG2ESS (switch-offs on DEV chromosomes)",
+   "queries": 59,
+   "weights": {
+    "context": 0.0,
+    "related": 0.4303,
+    "related_here": 0.0,
+    "k562": 0.1086,
+    "brain": 0.1995
+   },
+   "have": {
+    "context": 0,
+    "related": 45,
+    "related_here": 0,
+    "k562": 59,
+    "brain": 51
+   },
+   "dev_check": {
+    "units": 1299,
+    "median_r_learnt": 0.2566245007568405,
+    "median_r_usual": 0.25273983415758666,
+    "learnt_better_share": 0.6374133949191686
+   }
+  },
+  "NADIG_JURKAT": {
+   "training": 1298,
+   "training_source": "XCELL_JURKATESS (switch-offs on DEV chromosomes)",
+   "queries": 62,
+   "weights": {
+    "context": 0.0,
+    "related": 0.4091,
+    "related_here": 0.0,
+    "k562": 0.1067,
+    "brain": 0.1645
+   },
+   "have": {
+    "context": 0,
+    "related": 45,
+    "related_here": 0,
+    "k562": 62,
+    "brain": 49
+   },
+   "dev_check": {
+    "units": 1298,
+    "median_r_learnt": 0.20585713719834645,
+    "median_r_usual": 0.18418359821691155,
+    "learnt_better_share": 0.7234206471494607
+   }
+  },
+  "NADIG_RPE1": {
+   "training": 1300,
+   "training_source": "XCELL_RPE1ESS (switch-offs on DEV chromosomes)",
+   "queries": 59,
+   "weights": {
+    "context": 0.0,
+    "related": 0.5515,
+    "related_here": 0.0,
+    "k562": 0.1233,
+    "brain": 0.1218
+   },
+   "have": {
+    "context": 0,
+    "related": 41,
+    "related_here": 0,
+    "k562": 59,
+    "brain": 45
+   },
+   "dev_check": {
+    "units": 1300,
+    "median_r_learnt": 0.47763100141669806,
+    "median_r_usual": 0.46803910991485037,
+    "learnt_better_share": 0.6461538461538462
+   }
+  },
+  "VCC": {
+   "training": 49,
+   "training_source": "PERTURB10_RUNS DEV units",
+   "queries": 49,
+   "weights": {
+    "context": 0.0,
+    "related": 0.3044,
+    "related_here": 0.0,
+    "k562": 0.0221,
+    "brain": 0.0462
+   },
+   "have": {
+    "context": 0,
+    "related": 23,
+    "related_here": 0,
+    "k562": 49,
+    "brain": 25
+   },
+   "dev_check": {
+    "units": 49,
+    "median_r_learnt": 0.09525187575840363,
+    "median_r_usual": 0.09441722445675194,
+    "learnt_better_share": 0.8367346938775511
+   }
+  },
+  "NORMAN": {
+   "training": 100,
+   "training_source": "PERTURB10_RUNS DEV units",
+   "queries": 50,
+   "weights": {
+    "context": 0.0,
+    "related": 0.6423,
+    "related_here": 0.0,
+    "k562": -0.0119,
+    "brain": 0.0173
+   },
+   "have": {
+    "context": 0,
+    "related": 21,
+    "related_here": 0,
+    "k562": 45,
+    "brain": 21
+   },
+   "dev_check": {
+    "units": 100,
+    "median_r_learnt": 0.6938071752286906,
+    "median_r_usual": 0.637281578699076,
+    "learnt_better_share": 0.7
+   }
+  },
+  "SCIPLEX": {
+   "training": 62,
+   "training_source": "PERTURB10_RUNS DEV units",
+   "queries": 88,
+   "weights": {
+    "context": 0.4225,
+    "related": 0.1824,
+    "related_here": -0.0514,
+    "k562": -0.0003,
+    "brain": 0.0278
+   },
+   "have": {
+    "context": 88,
+    "related": 42,
+    "related_here": 38,
+    "k562": 33,
+    "brain": 10
+   },
+   "dev_check": {
+    "units": 62,
+    "median_r_learnt": 0.11006823893885616,
+    "median_r_usual": 0.10239332516286939,
+    "learnt_better_share": 0.8064516129032258
+   }
+  },
+  "L1000": {
+   "training": 79,
+   "training_source": "PERTURB10_RUNS DEV units",
+   "queries": 71,
+   "weights": {
+    "context": -0.0157,
+    "related": -0.0329,
+    "related_here": 0.0026,
+    "k562": -0.0132,
+    "brain": 0.2921
+   },
+   "have": {
+    "context": 71,
+    "related": 35,
+    "related_here": 21,
+    "k562": 20,
+    "brain": 9
+   },
+   "dev_check": {
+    "units": 79,
+    "median_r_learnt": 0.009233405593250966,
+    "median_r_usual": 0.007093096717797345,
+    "learnt_better_share": 0.43037974683544306
+   }
+  },
+  "TAHOE": {
+   "training": 65,
+   "training_source": "PERTURB10_RUNS DEV units",
+   "queries": 85,
+   "weights": {
+    "context": 0.4094,
+    "related": 0.4799,
+    "related_here": -0.0313,
+    "k562": 0.0005,
+    "brain": -0.0003
+   },
+   "have": {
+    "context": 67,
+    "related": 46,
+    "related_here": 3,
+    "k562": 30,
+    "brain": 21
+   },
+   "dev_check": {
+    "units": 65,
+    "median_r_learnt": 0.5793550141502442,
+    "median_r_usual": 0.5209337709072431,
+    "learnt_better_share": 0.7076923076923077
+   }
+  },
+  "EMERALDBAY": {
+   "training": 75,
+   "training_source": "PERTURB10_RUNS DEV units",
+   "queries": 75,
+   "weights": {
+    "context": 0.1949,
+    "related": 0.5614,
+    "related_here": -0.0043,
+    "k562": -0.0001,
+    "brain": 0.0044
+   },
+   "have": {
+    "context": 60,
+    "related": 75,
+    "related_here": 38,
+    "k562": 54,
+    "brain": 30
+   },
+   "dev_check": {
+    "units": 75,
+    "median_r_learnt": 0.26413763633166065,
+    "median_r_usual": 0.1827205061928426,
+    "learnt_better_share": 0.76
+   }
+  },
+  "PARSE": {
+   "training": 54,
+   "training_source": "PERTURB10_RUNS DEV units",
+   "queries": 96,
+   "weights": {
+    "context": 0.1205,
+    "related": 0.5482,
+    "related_here": 0.0,
+    "k562": 0.0,
+    "brain": 0.0
+   },
+   "have": {
+    "context": 95,
+    "related": 0,
+    "related_here": 0,
+    "k562": 0,
+    "brain": 0
+   },
+   "dev_check": {
+    "units": 54,
+    "median_r_learnt": 0.552674276530108,
+    "median_r_usual": 0.4089070935853609,
+    "learnt_better_share": 0.7962962962962963
+   }
+  },
+  "TISCH": {
+   "training": 14,
+   "training_source": "PERTURB10_RUNS DEV units",
+   "queries": 9,
+   "weights": {
+    "context": 0.0,
+    "related": 0.6381,
+    "related_here": 0.0,
+    "k562": 0.0,
+    "brain": 0.0
+   },
+   "have": {
+    "context": 0,
+    "related": 9,
+    "related_here": 0,
+    "k562": 0,
+    "brain": 0
+   },
+   "dev_check": {
+    "units": 14,
+    "median_r_learnt": 0.3804509241354055,
+    "median_r_usual": 0.28654900861503585,
+    "learnt_better_share": 0.9285714285714286
+   }
+  },
+  "DONG": {
+   "training": 3,
+   "note": "too few training perturbations"
+  }
+ },
+ "seconds": 624
+}

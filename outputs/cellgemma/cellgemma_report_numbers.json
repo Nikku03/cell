@@ -1,0 +1,275 @@
+{
+ "source": "CellGemma technical report, Google DeepMind 2026-12-01, https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf -- Figure 1b (Pearson delta), Methods M.3.1 (split-half replicate upper bound: each condition's cells randomly split into two halves), M.3.3.2 (Pearson delta = Pearson r of predicted vs measured change from control over all measured genes), M.2.3 (held-out splits), Table M.4 (pseudobulk k and target library depth)",
+ "settings": [
+  {
+   "dataset": "Tahoe-100M",
+   "setting": "unseen pert.+cell",
+   "cellgemma": 0.76,
+   "mean_shift": 0.56,
+   "split_half_repeat": 0.96,
+   "share_of_repeat": 0.79
+  },
+  {
+   "dataset": "Tahoe-100M",
+   "setting": "unseen perturbation",
+   "cellgemma": 0.56,
+   "mean_shift": 0.26,
+   "split_half_repeat": 0.97,
+   "share_of_repeat": 0.58
+  },
+  {
+   "dataset": "Tahoe-100M",
+   "setting": "unseen mechanism",
+   "cellgemma": 0.56,
+   "mean_shift": 0.29,
+   "split_half_repeat": 0.98,
+   "share_of_repeat": 0.57
+  },
+  {
+   "dataset": "Tahoe-100M",
+   "setting": "unseen cell line",
+   "cellgemma": 0.73,
+   "mean_shift": 0.59,
+   "split_half_repeat": 0.97,
+   "share_of_repeat": 0.75
+  },
+  {
+   "dataset": "EmeraldBay",
+   "setting": "unseen pert.+cell",
+   "cellgemma": 0.48,
+   "mean_shift": 0.3,
+   "split_half_repeat": 0.82,
+   "share_of_repeat": 0.59
+  },
+  {
+   "dataset": "EmeraldBay",
+   "setting": "unseen perturbation",
+   "cellgemma": 0.25,
+   "mean_shift": 0.05,
+   "split_half_repeat": 0.83,
+   "share_of_repeat": 0.3
+  },
+  {
+   "dataset": "EmeraldBay",
+   "setting": "unseen mechanism",
+   "cellgemma": 0.34,
+   "mean_shift": 0.08,
+   "split_half_repeat": 0.81,
+   "share_of_repeat": 0.42
+  },
+  {
+   "dataset": "EmeraldBay",
+   "setting": "unseen cell line",
+   "cellgemma": 0.43,
+   "mean_shift": 0.25,
+   "split_half_repeat": 0.84,
+   "share_of_repeat": 0.51
+  },
+  {
+   "dataset": "SciPlex 3",
+   "setting": "unseen pert.+cell",
+   "cellgemma": 0.23,
+   "mean_shift": 0.08,
+   "split_half_repeat": 0.81,
+   "share_of_repeat": 0.28
+  },
+  {
+   "dataset": "SciPlex 3",
+   "setting": "unseen perturbation",
+   "cellgemma": 0.28,
+   "mean_shift": 0.09,
+   "split_half_repeat": 0.82,
+   "share_of_repeat": 0.34
+  },
+  {
+   "dataset": "SciPlex 3",
+   "setting": "unseen mechanism",
+   "cellgemma": 0.24,
+   "mean_shift": 0.09,
+   "split_half_repeat": 0.83,
+   "share_of_repeat": 0.29
+  },
+  {
+   "dataset": "L1000",
+   "setting": "unseen pert.+cell",
+   "cellgemma": 0.38,
+   "mean_shift": 0.27,
+   "split_half_repeat": 0.76,
+   "share_of_repeat": 0.5
+  },
+  {
+   "dataset": "L1000",
+   "setting": "unseen perturbation",
+   "cellgemma": 0.34,
+   "mean_shift": 0.15,
+   "split_half_repeat": 0.82,
+   "share_of_repeat": 0.41
+  },
+  {
+   "dataset": "L1000",
+   "setting": "unseen cell line",
+   "cellgemma": 0.15,
+   "mean_shift": 0.13,
+   "split_half_repeat": 0.59,
+   "share_of_repeat": 0.25
+  },
+  {
+   "dataset": "Nadig/Replogle",
+   "setting": "HepG2 unseen knockdown",
+   "cellgemma": 0.57,
+   "mean_shift": 0.48,
+   "split_half_repeat": 0.91,
+   "share_of_repeat": 0.63
+  },
+  {
+   "dataset": "Nadig/Replogle",
+   "setting": "Jurkat unseen knockdown",
+   "cellgemma": 0.45,
+   "mean_shift": 0.35,
+   "split_half_repeat": 0.89,
+   "share_of_repeat": 0.51
+  },
+  {
+   "dataset": "Nadig/Replogle",
+   "setting": "K562 unseen knockdown",
+   "cellgemma": 0.45,
+   "mean_shift": 0.34,
+   "split_half_repeat": 0.9,
+   "share_of_repeat": 0.5
+  },
+  {
+   "dataset": "Nadig/Replogle",
+   "setting": "RPE1 unseen knockdown",
+   "cellgemma": 0.6,
+   "mean_shift": 0.56,
+   "split_half_repeat": 0.92,
+   "share_of_repeat": 0.65
+  },
+  {
+   "dataset": "VCC",
+   "setting": "H1 unseen knockdown",
+   "cellgemma": 0.16,
+   "mean_shift": 0.11,
+   "split_half_repeat": 0.92,
+   "share_of_repeat": 0.17
+  },
+  {
+   "dataset": "Norman",
+   "setting": "both genes seen",
+   "cellgemma": 0.74,
+   "mean_shift": 0.53,
+   "split_half_repeat": 0.95,
+   "share_of_repeat": 0.78
+  },
+  {
+   "dataset": "Norman",
+   "setting": "one gene seen",
+   "cellgemma": 0.49,
+   "mean_shift": 0.45,
+   "split_half_repeat": 0.91,
+   "share_of_repeat": 0.54
+  },
+  {
+   "dataset": "Norman",
+   "setting": "both genes unseen",
+   "cellgemma": 0.55,
+   "mean_shift": 0.49,
+   "split_half_repeat": 0.94,
+   "share_of_repeat": 0.59
+  },
+  {
+   "dataset": "Parse 10M",
+   "setting": "unseen pert.+cell",
+   "cellgemma": 0.29,
+   "mean_shift": 0.2,
+   "split_half_repeat": 0.82,
+   "share_of_repeat": 0.35
+  },
+  {
+   "dataset": "Parse 10M",
+   "setting": "unseen cytokine",
+   "cellgemma": 0.16,
+   "mean_shift": 0.06,
+   "split_half_repeat": 0.81,
+   "share_of_repeat": 0.2
+  },
+  {
+   "dataset": "Parse 10M",
+   "setting": "unseen donor",
+   "cellgemma": 0.2,
+   "mean_shift": 0.16,
+   "split_half_repeat": 0.81,
+   "share_of_repeat": 0.25
+  },
+  {
+   "dataset": "Parse 10M",
+   "setting": "unseen cell type",
+   "cellgemma": 0.29,
+   "mean_shift": 0.21,
+   "split_half_repeat": 0.8,
+   "share_of_repeat": 0.36
+  },
+  {
+   "dataset": "Dong",
+   "setting": "unseen pert.+cell",
+   "cellgemma": 0.56,
+   "mean_shift": 0.39,
+   "split_half_repeat": 0.82,
+   "share_of_repeat": 0.68
+  },
+  {
+   "dataset": "Dong",
+   "setting": "unseen cytokine",
+   "cellgemma": 0.47,
+   "mean_shift": 0.35,
+   "split_half_repeat": 0.83,
+   "share_of_repeat": 0.57
+  },
+  {
+   "dataset": "Dong",
+   "setting": "unseen donor",
+   "cellgemma": 0.58,
+   "mean_shift": 0.47,
+   "split_half_repeat": 0.87,
+   "share_of_repeat": 0.67
+  },
+  {
+   "dataset": "Dong",
+   "setting": "unseen cell type",
+   "cellgemma": 0.53,
+   "mean_shift": 0.5,
+   "split_half_repeat": 0.87,
+   "share_of_repeat": 0.61
+  },
+  {
+   "dataset": "TISCH2",
+   "setting": "within study",
+   "cellgemma": 0.53,
+   "mean_shift": 0.23,
+   "split_half_repeat": 0.87,
+   "share_of_repeat": 0.61
+  },
+  {
+   "dataset": "TISCH2",
+   "setting": "cross study",
+   "cellgemma": 0.28,
+   "mean_shift": 0.05,
+   "split_half_repeat": 0.88,
+   "share_of_repeat": 0.32
+  }
+ ],
+ "report_summary": "normalized recovery 0.489 (0 = predicting no change, 1 = split-half repeat), averaged over the 32 settings",
+ "target_library_depth": {
+  "tahoe": 1543,
+  "emeraldbay": 1988,
+  "sciplex": 1063,
+  "norman": 12441,
+  "nadig_replogle": 12142,
+  "vcc": 52343,
+  "parse": 52998,
+  "dong": 2856,
+  "l1000": "pre-normalised",
+  "tisch": "pre-normalised"
+ },
+ "prompt_notes": "report prompts add Drug/Gene/Cell descriptions and a 'Mean Perturbation/Cell Line prediction' prior; the released model card prompt (used by ceiltest.py) has only the perturbation + Source + Mean Global prediction; CRISPRa is written 'Gene activation:'"
+}

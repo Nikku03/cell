@@ -1,0 +1,32 @@
+{
+ "what": "description from the 23 locked cell folds (not claims; A and S stopped at the DEV gate)",
+ "accuracy": {
+  "qubit": 0.4045,
+  "current": 0.4167,
+  "qubit_better_on": 11
+ },
+ "sureness_gap": {
+  "qubit": 0.1679,
+  "stand_in": 0.2365,
+  "qubit_bigger_on": 1,
+  "spread_alone": -0.0684
+ },
+ "by_share": {
+  "0.1": {
+   "surest": 0.7976548581798735,
+   "least_sure": 0.3116657459976775
+  },
+  "0.25": {
+   "surest": 0.6877215807131292,
+   "least_sure": 0.3240704021087002
+  },
+  "0.5": {
+   "surest": 0.5021064998259537,
+   "least_sure": 0.33047041937179245
+  }
+ },
+ "spearman_sureness_quality": {
+  "qubit": 0.3925370287496902,
+  "stand_in": 0.5082032976472883
+ }
+}

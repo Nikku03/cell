@@ -1,0 +1,13 @@
+{
+ "file": "kin_bundle.npz",
+ "bytes": 208138,
+ "sha256": "1ae216af163fadb9eca19a4956f50bbd0370b5f5eb2ecdc0b7ce3d8268cc2ca3",
+ "mrna_genes": 19480,
+ "mrna_median_h": 8.91937255859375,
+ "protein_genes": 6847,
+ "protein_median_h": 72.549,
+ "sources": {
+  "Agarwal & Kelley 2022 Genome Biol, Additional file 2 (doi 10.1186/s13059-022-02811-x)": "CC BY 4.0",
+  "Mathieson et al. 2018 Nat Commun, Supplementary Data 2 (doi 10.1038/s41467-018-03106-1)": "CC BY 4.0"
+ }
+}

@@ -1,0 +1,536 @@
+{
+ "NADIG_K562": {
+  "units": 70,
+  "eligible": 70,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": true,
+  "example_prompt_perturbation": "Gene knockdown: GABRG1\nGABRG1 functional PLCL1\nGABRG1 functional NSF\nGABRG1 functional TRAK2\nGABRG1 functional HAP1\nGABR",
+  "inputs_deleted_after_use": true
+ },
+ "NADIG_HEPG2": {
+  "units": 70,
+  "eligible": 70,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Gene knockdown: CEP68\nCEP68 functional VHL\nCEP68 functional CROCC\nCEP68 functional CDK5RAP2\nCEP68 functional IL27RA\nCEP6",
+  "inputs_deleted_after_use": true
+ },
+ "NADIG_JURKAT": {
+  "units": 70,
+  "eligible": 70,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Gene knockdown: CDCA4\nCDCA4 functional SERTAD1\nCDCA4 functional PPP2R2C\nCDCA4 functional PPP2R2A\nCDCA4 functional PPP2R1",
+  "inputs_deleted_after_use": true
+ },
+ "NADIG_RPE1": {
+  "units": 70,
+  "eligible": 70,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Gene knockdown: LIPK\nLIPK functional PALB2\nLIPK functional NDUFAB1\nLIPK functional AASDH\nLIPK functional ANKRD22\nPALB2 f",
+  "inputs_deleted_after_use": true
+ },
+ "NORMAN": {
+  "units": 50,
+  "eligible": 42,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Gene activation: KAT6B\nKAT6B functional ING5\nKAT6B functional BRPF1\nKAT6B functional KAT6A\nKAT6B functional MEAF6\nKAT6B ",
+  "inputs_deleted_after_use": true
+ },
+ "VCC": {
+  "units": 60,
+  "eligible": 60,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Gene knockdown: ANO7\nANO7 functional ACP3\nANO7 functional KLK2\nANO7 functional KLKB1\nANO7 functional KLK3\nANO7 functiona",
+  "inputs_deleted_after_use": true
+ },
+ "SCIPLEX": {
+  "units": 120,
+  "eligible": 120,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Drug name: Drug8\nDrug SMILES: CCO\nConcentration: 10 uM",
+  "inputs_deleted_after_use": true
+ },
+ "L1000": {
+  "units": 60,
+  "eligible": 60,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Drug name: compound007\nDrug SMILES: CCO\nConcentration: 10 uM",
+  "inputs_deleted_after_use": true
+ },
+ "TAHOE": {
+  "units": 96,
+  "eligible": 96,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Drug name: Drug2\nDrug SMILES: CCO\nConcentration: 5 uM",
+  "inputs_deleted_after_use": true
+ },
+ "EMERALDBAY": {
+  "units": 90,
+  "eligible": 90,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Drug name: Drug2\nDrug SMILES: CCO\nConcentration: 1 uM",
+  "inputs_deleted_after_use": true
+ },
+ "PARSE": {
+  "units": 45,
+  "eligible": 42,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "TNFSF13\nTNFSF13 functional TNFRSF13B\nTNFSF13 functional TNFRSF17\nTNFSF13 functional TNFRSF13C\nTNFSF13 functional TNFSF12",
+  "inputs_deleted_after_use": true
+ },
+ "TISCH": {
+  "units": 20,
+  "eligible": 20,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "Ibrutinib",
+  "inputs_deleted_after_use": true
+ },
+ "DONG": {
+  "units": 30,
+  "eligible": 30,
+  "exam": 15,
+  "dev": 5,
+  "genes_scored": 1200,
+  "sep": false,
+  "example_prompt_perturbation": "IFNB1\nIFNB1 functional IFNAR1\nIFNB1 functional IFNAR2\nIFNB1 functional TLR4\nIFNB1 functional TLR3\nIFNB1 functional IFNA1",
+  "inputs_deleted_after_use": true
+ },
+ "ORACLE": {
+  "CG10-NADIG_K562-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.229,
+   "comparison": 0.746,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NADIG_K562-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.229,
+   "comparison": 0.023,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NADIG_K562-SEP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.255,
+   "comparison": 0.865,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NADIG_HEPG2-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.259,
+   "comparison": 0.545,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NADIG_HEPG2-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.259,
+   "comparison": 0.009,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NADIG_JURKAT-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.38,
+   "comparison": 0.511,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NADIG_JURKAT-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.38,
+   "comparison": 0.017,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NADIG_RPE1-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.366,
+   "comparison": 0.759,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NADIG_RPE1-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.366,
+   "comparison": 0.023,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NORMAN-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.291,
+   "comparison": 0.618,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-NORMAN-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.291,
+   "comparison": -0.001,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-VCC-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.238,
+   "comparison": 0.521,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-VCC-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.238,
+   "comparison": 0.004,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-SCIPLEX-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.404,
+   "comparison": 0.811,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-SCIPLEX-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.404,
+   "comparison": 0.017,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-L1000-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.362,
+   "comparison": 0.606,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-L1000-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.362,
+   "comparison": 0.0,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-TAHOE-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.55,
+   "comparison": 0.835,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-TAHOE-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.55,
+   "comparison": 0.026,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-EMERALDBAY-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.14,
+   "comparison": 0.83,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-EMERALDBAY-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.14,
+   "comparison": -0.002,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-PARSE-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.369,
+   "comparison": 0.516,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-PARSE-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.369,
+   "comparison": 0.012,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-TISCH-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.603,
+   "comparison": 0.815,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-TISCH-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.603,
+   "comparison": 0.013,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-DONG-REP": {
+   "verdict": "FAIL",
+   "cellgemma": 0.378,
+   "comparison": 0.851,
+   "n": 15,
+   "controls_ok": true
+  },
+  "CG10-DONG-MS": {
+   "verdict": "PASS",
+   "cellgemma": 0.378,
+   "comparison": 0.007,
+   "n": 15,
+   "controls_ok": true
+  }
+ },
+ "RANDOM": {
+  "CG10-NADIG_K562-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": -0.012,
+   "comparison": 0.746,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NADIG_K562-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": -0.012,
+   "comparison": 0.023,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NADIG_K562-SEP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": -0.007,
+   "comparison": 0.865,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NADIG_HEPG2-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.009,
+   "comparison": 0.545,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NADIG_HEPG2-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.009,
+   "comparison": 0.009,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NADIG_JURKAT-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.009,
+   "comparison": 0.511,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NADIG_JURKAT-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.009,
+   "comparison": 0.017,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NADIG_RPE1-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.008,
+   "comparison": 0.759,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NADIG_RPE1-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.008,
+   "comparison": 0.023,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NORMAN-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.01,
+   "comparison": 0.618,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-NORMAN-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.01,
+   "comparison": -0.001,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-VCC-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": -0.002,
+   "comparison": 0.521,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-VCC-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": -0.002,
+   "comparison": 0.004,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-SCIPLEX-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.015,
+   "comparison": 0.811,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-SCIPLEX-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.015,
+   "comparison": 0.017,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-L1000-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": -0.004,
+   "comparison": 0.606,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-L1000-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": -0.004,
+   "comparison": 0.0,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-TAHOE-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.005,
+   "comparison": 0.835,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-TAHOE-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.005,
+   "comparison": 0.026,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-EMERALDBAY-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.019,
+   "comparison": 0.83,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-EMERALDBAY-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.019,
+   "comparison": -0.002,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-PARSE-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.003,
+   "comparison": 0.516,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-PARSE-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.003,
+   "comparison": 0.012,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-TISCH-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.017,
+   "comparison": 0.815,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-TISCH-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.017,
+   "comparison": 0.013,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-DONG-REP": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.003,
+   "comparison": 0.851,
+   "n": 15,
+   "controls_ok": false
+  },
+  "CG10-DONG-MS": {
+   "verdict": "VOID (controls)",
+   "cellgemma": 0.003,
+   "comparison": 0.007,
+   "n": 15,
+   "controls_ok": false
+  }
+ },
+ "summary": {
+  "oracle_no_void": true,
+  "random_passes_nothing": true,
+  "oracle_ms_passes": [
+   "CG10-DONG-MS",
+   "CG10-EMERALDBAY-MS",
+   "CG10-L1000-MS",
+   "CG10-NADIG_HEPG2-MS",
+   "CG10-NADIG_JURKAT-MS",
+   "CG10-NADIG_K562-MS",
+   "CG10-NADIG_RPE1-MS",
+   "CG10-NORMAN-MS",
+   "CG10-PARSE-MS",
+   "CG10-SCIPLEX-MS",
+   "CG10-TAHOE-MS",
+   "CG10-TISCH-MS",
+   "CG10-VCC-MS"
+  ],
+  "entries": 13,
+  "all_inputs_deleted": true
+ },
+ "pipeline_ok": true
+}

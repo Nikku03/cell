@@ -1,0 +1,22 @@
+{
+ "file": "xdata_bundle.npz",
+ "bytes": 1186051,
+ "sha256": "b028da2dcc7d4ccdce82e7f45a919038b06b4fb6395c4321efda6c2c1b13bb1e",
+ "counts": {
+  "measured": 8248,
+  "measured_sym": 8248,
+  "hgnc_sym_k": 42361,
+  "hgnc_sym_v": 42361,
+  "hgnc_ali_k": 56572,
+  "hgnc_ali_v": 56572,
+  "chrom_gene": 42914,
+  "chrom": 42914,
+  "vcc_exported": 98,
+  "tahoe_exported": 150
+ },
+ "sources": {
+  "HGNC complete set": "CC0",
+  "GENCODE 46 chromosomes (bank layer GENEWHOLE_K562)": "open",
+  "exported units (bank layer PERTURB10_RUNS)": "ids only"
+ }
+}

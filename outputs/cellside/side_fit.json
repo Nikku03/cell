@@ -1,0 +1,364 @@
+{
+ "fitted_on": "DEV (odd autosomes); two halves cross-check each other",
+ "unit": "hh2",
+ "learning_rates": {
+  "side": {
+   "chrom": 0.003,
+   "whole": 0.003
+  },
+  "cells": {
+   "whole": 0.003,
+   "readout": 0.003
+  }
+ },
+ "passes": {
+  "side_0": {
+   "chrom": [
+    21,
+    16,
+    16
+   ],
+   "whole": [
+    16,
+    16,
+    16
+   ]
+  },
+  "side_1": {
+   "chrom": [
+    16,
+    16,
+    16
+   ],
+   "whole": [
+    16,
+    16,
+    16
+   ]
+  },
+  "cells_0": {
+   "whole": [
+    16,
+    16,
+    16
+   ],
+   "readout": [
+    16,
+    16,
+    16
+   ]
+  },
+  "cells_1": {
+   "whole": [
+    16,
+    16,
+    16
+   ],
+   "readout": [
+    16,
+    16,
+    16
+   ]
+  }
+ },
+ "side": {
+  "cells_captured": {
+   "dev_median": {
+    "fluid_chrom": 0.07984803595356132,
+    "fluid_whole": 0.09850319224514911,
+    "ridge_chrom": 0.07984803595356132,
+    "ridge_whole": 0.09850319224514911
+   },
+   "whole_vs_chrom": {
+    "sign_p": 0.5,
+    "median_gain": 0.0030973564566076917
+   },
+   "fluid_vs_ridge_whole": 0.0,
+   "gate": false
+  },
+  "knockdown_left": {
+   "dev_median": {
+    "fluid_chrom": 0.23404424394872012,
+    "fluid_whole": 0.3273163272903128,
+    "ridge_chrom": 0.23404424394872012,
+    "ridge_whole": 0.3273163272903128
+   },
+   "whole_vs_chrom": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.12214338511016082
+   },
+   "fluid_vs_ridge_whole": 0.0,
+   "gate": true
+  },
+  "rna_per_cell": {
+   "dev_median": {
+    "fluid_chrom": 0.03879414117498585,
+    "fluid_whole": 0.20246580481780807,
+    "ridge_chrom": 0.03879414117498585,
+    "ridge_whole": 0.20246580481780807
+   },
+   "whole_vs_chrom": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.15922194904375453
+   },
+   "fluid_vs_ridge_whole": 0.0,
+   "gate": true
+  },
+  "mito_share": {
+   "dev_median": {
+    "fluid_chrom": 0.01650522038489757,
+    "fluid_whole": 0.18977005073382028,
+    "ridge_chrom": 0.01650522038489757,
+    "ridge_whole": 0.18977005073382028
+   },
+   "whole_vs_chrom": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.16029615992175916
+   },
+   "fluid_vs_ridge_whole": 0.0,
+   "gate": true
+  },
+  "chromosome_instability": {
+   "dev_median": {
+    "fluid_chrom": 0.10678330747880649,
+    "fluid_whole": 0.20584285756915638,
+    "ridge_chrom": 0.10678330747880649,
+    "ridge_whole": 0.20584285756915638
+   },
+   "whole_vs_chrom": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.0993173805865315
+   },
+   "fluid_vs_ridge_whole": 0.0,
+   "gate": true
+  },
+  "te_share": {
+   "dev_median": {
+    "fluid_chrom": 0.1350923285454719,
+    "fluid_whole": 0.2863448569590734,
+    "ridge_chrom": 0.1350923285454719,
+    "ridge_whole": 0.2863448569590734
+   },
+   "whole_vs_chrom": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.12922579361730346
+   },
+   "fluid_vs_ridge_whole": 0.0,
+   "gate": true
+  },
+  "response_size": {
+   "dev_median": {
+    "fluid_chrom": 0.1738524955579031,
+    "fluid_whole": 0.382435831245776,
+    "ridge_chrom": 0.1738524955579031,
+    "ridge_whole": 0.382435831245776
+   },
+   "whole_vs_chrom": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.17082917202015205
+   },
+   "fluid_vs_ridge_whole": 0.0,
+   "gate": true
+  },
+  "response_spread": {
+   "dev_median": {
+    "fluid_chrom": 0.06843921582504295,
+    "fluid_whole": 0.19478929141469123,
+    "ridge_chrom": 0.06843921582504295,
+    "ridge_whole": 0.19478929141469123
+   },
+   "whole_vs_chrom": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.11544807055798278
+   },
+   "fluid_vs_ridge_whole": 0.0,
+   "gate": true
+  }
+ },
+ "cells": {
+  "genes": {
+   "dev_median": {
+    "fluid_whole": 0.20447635882361945,
+    "fluid_readout": 0.22662322114029126,
+    "ridge_whole": 0.2044763593593102,
+    "ridge_readout": 0.22662322620090353
+   },
+   "readout_vs_whole": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.018276215149417213
+   },
+   "fluid_vs_ridge_readout": -2.414103916770216e-10,
+   "gate": true
+  },
+  "processes": {
+   "dev_median": {
+    "fluid_whole": 0.39826461706064964,
+    "fluid_readout": 0.4633061099674305,
+    "ridge_whole": 0.398264624095795,
+    "ridge_readout": 0.4633061105422597
+   },
+   "readout_vs_whole": {
+    "sign_p": 0.00048828125,
+    "median_gain": 0.06780479244965659
+   },
+   "fluid_vs_ridge_readout": -3.2408969397046405e-09,
+   "gate": true
+  }
+ },
+ "seconds": 61,
+ "trial": {
+  "NRN-SD-KD": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.02840157598342022,
+     "sign_p": 0.99951171875
+    },
+    "planted": {
+     "median_gain": 0.25787605372652667,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-SD-RNA": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.024975866184218737,
+     "sign_p": 0.88671875
+    },
+    "planted": {
+     "median_gain": 0.32348892466899065,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-SD-MITO": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.0046551878487660694,
+     "sign_p": 0.88671875
+    },
+    "planted": {
+     "median_gain": 0.35756848580619677,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-SD-CIN": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.04309728730134453,
+     "sign_p": 0.994140625
+    },
+    "planted": {
+     "median_gain": 0.27662596239099946,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-SD-TE": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.07423342596641697,
+     "sign_p": 0.99951171875
+    },
+    "planted": {
+     "median_gain": 0.29297512901851414,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-SD-SIZE": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.04530525298164975,
+     "sign_p": 0.994140625
+    },
+    "planted": {
+     "median_gain": 0.2897345946874601,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-SD-SPREAD": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": 0.0008849108276871992,
+     "sign_p": 0.5
+    },
+    "planted": {
+     "median_gain": 0.26808350658892305,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-CELLS-G": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": -0.0009081375671673997,
+     "sign_p": 0.96728515625
+    },
+    "planted": {
+     "median_gain": 0.23069160021495913,
+     "sign_p": 0.00048828125
+    }
+   }
+  },
+  "NRN-CELLS-P": {
+   "controls": {
+    "negative_passed": false,
+    "planted_passed": true,
+    "ok": true
+   },
+   "control_detail": {
+    "shuffled": {
+     "median_gain": 0.0005983277574047596,
+     "sign_p": 0.2744140625
+    },
+    "planted": {
+     "median_gain": 0.18288904116436955,
+     "sign_p": 0.00048828125
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-01T19:16:16Z",
+ "written": {
+  "side": {
+   "locked_sha": "3f38674634764a9f",
+   "trusted": [
+    "knockdown_left",
+    "rna_per_cell",
+    "mito_share",
+    "chromosome_instability",
+    "te_share",
+    "response_size",
+    "response_spread"
+   ]
+  },
+  "cells": {
+   "locked_sha": "165811b66cae87f6",
+   "trusted": [
+    "genes",
+    "processes"
+   ]
+  }
+ },
+ "passed": [
+  "NRN-SD-KD",
+  "NRN-SD-RNA",
+  "NRN-SD-MITO",
+  "NRN-SD-CIN",
+  "NRN-SD-TE",
+  "NRN-SD-SIZE",
+  "NRN-SD-SPREAD",
+  "NRN-CELLS-G",
+  "NRN-CELLS-P"
+ ],
+ "network_before": "NN-19DFF082E20B",
+ "network_after": "NN-984497835CF8"
+}

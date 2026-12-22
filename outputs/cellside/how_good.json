@@ -1,0 +1,386 @@
+{
+ "what": "description of the 23 locked folds of cellside.py (not a claim): every switch-off predicted by a frozen brain that never saw its chromosome",
+ "side": {
+  "cells_captured": {
+   "asked": "how many cells carried the switch-off (log10)",
+   "chrom": {
+    "top10_right": 0.09572301425661914,
+    "bottom10_right": 0.12016293279022404
+   },
+   "whole": {
+    "top10_right": 0.10285132382892057,
+    "bottom10_right": 0.18431771894093688
+   },
+   "brain_top8": [
+    [
+     "HRAS",
+     0.41
+    ],
+    [
+     "NRAS",
+     0.76
+    ],
+    [
+     "MAPK3",
+     0.83
+    ],
+    [
+     "KRAS",
+     0.66
+    ],
+    [
+     "MAPK1",
+     0.92
+    ],
+    [
+     "SHC1",
+     0.18
+    ],
+    [
+     "PIK3CA",
+     0.35
+    ],
+    [
+     "MAP2K1",
+     0.71
+    ]
+   ],
+   "tested": false
+  },
+  "knockdown_left": {
+   "asked": "how much of the target gene's RNA was left",
+   "chrom": {
+    "top10_right": 0.1360332294911734,
+    "bottom10_right": 0.3655244029075805
+   },
+   "whole": {
+    "top10_right": 0.21079958463136034,
+    "bottom10_right": 0.3582554517133956
+   },
+   "brain_top8": [
+    [
+     "SNRNP200",
+     0.9
+    ],
+    [
+     "PSMA6",
+     0.83
+    ],
+    [
+     "PSMB3",
+     0.81
+    ],
+    [
+     "POLR2L",
+     0.66
+    ],
+    [
+     "SF3A3",
+     0.87
+    ],
+    [
+     "PSMA3",
+     0.9
+    ],
+    [
+     "SF3B3",
+     0.94
+    ],
+    [
+     "PSMB5",
+     0.86
+    ]
+   ],
+   "tested": true
+  },
+  "rna_per_cell": {
+   "asked": "RNA per cell (z to same-lane controls)",
+   "chrom": {
+    "top10_right": 0.08655804480651731,
+    "bottom10_right": 0.14663951120162932
+   },
+   "whole": {
+    "top10_right": 0.17718940936863545,
+    "bottom10_right": 0.41140529531568226
+   },
+   "brain_top8": [
+    [
+     "POLD4",
+     0.3
+    ],
+    [
+     "RFC1",
+     0.89
+    ],
+    [
+     "RFC4",
+     1.0
+    ],
+    [
+     "RFC3",
+     1.0
+    ],
+    [
+     "RFC2",
+     1.0
+    ],
+    [
+     "XRCC3",
+     0.26
+    ],
+    [
+     "RFC5",
+     1.0
+    ],
+    [
+     "MRE11",
+     0.27
+    ]
+   ],
+   "tested": true
+  },
+  "mito_share": {
+   "asked": "share of the cell's RNA from the mitochondria",
+   "chrom": {
+    "top10_right": 0.062118126272912425,
+    "bottom10_right": 0.21181262729124237
+   },
+   "whole": {
+    "top10_right": 0.28818737270875766,
+    "bottom10_right": 0.4531568228105906
+   },
+   "brain_top8": [
+    [
+     "TAF13",
+     0.99
+    ],
+    [
+     "GTF2H2",
+     0.91
+    ],
+    [
+     "GTF2H5",
+     0.96
+    ],
+    [
+     "MNAT1",
+     0.99
+    ],
+    [
+     "TAF8",
+     1.0
+    ],
+    [
+     "SUPT4H1",
+     0.95
+    ],
+    [
+     "GTF2H3",
+     0.99
+    ],
+    [
+     "POLR2A",
+     0.96
+    ]
+   ],
+   "tested": true
+  },
+  "chromosome_instability": {
+   "asked": "the chromosome gain / loss (CIN) score",
+   "chrom": {
+    "top10_right": 0.1663265306122449,
+    "bottom10_right": 0.12551020408163266
+   },
+   "whole": {
+    "top10_right": 0.40714285714285714,
+    "bottom10_right": 0.11326530612244898
+   },
+   "brain_top8": [
+    [
+     "RPL11",
+     0.83
+    ],
+    [
+     "RPL4",
+     0.94
+    ],
+    [
+     "SPC24",
+     1.0
+    ],
+    [
+     "RPL17",
+     0.99
+    ],
+    [
+     "RPA1",
+     0.66
+    ],
+    [
+     "RPS3A",
+     0.88
+    ],
+    [
+     "RPL5",
+     0.92
+    ],
+    [
+     "RPL32",
+     0.8
+    ]
+   ],
+   "tested": true
+  },
+  "te_share": {
+   "asked": "share of RNA from transposable elements",
+   "chrom": {
+    "top10_right": 0.1955193482688391,
+    "bottom10_right": 0.12016293279022404
+   },
+   "whole": {
+    "top10_right": 0.49490835030549896,
+    "bottom10_right": 0.10590631364562118
+   },
+   "brain_top8": [
+    [
+     "POLR2B",
+     0.97
+    ],
+    [
+     "POLR2D",
+     0.3
+    ],
+    [
+     "POLR2E",
+     0.88
+    ],
+    [
+     "POLR2C",
+     0.95
+    ],
+    [
+     "POLR2L",
+     0.95
+    ],
+    [
+     "SNRPF",
+     0.97
+    ],
+    [
+     "WDR33",
+     0.98
+    ],
+    [
+     "EXOSC6",
+     1.0
+    ]
+   ],
+   "tested": true
+  },
+  "response_size": {
+   "asked": "how far the cells moved from normal (mean leverage score)",
+   "chrom": {
+    "top10_right": 0.23014256619144602,
+    "bottom10_right": 0.12321792260692464
+   },
+   "whole": {
+    "top10_right": 0.5376782077393075,
+    "bottom10_right": 0.12525458248472504
+   },
+   "brain_top8": [
+    [
+     "RPS3A",
+     0.95
+    ],
+    [
+     "RPS8",
+     0.94
+    ],
+    [
+     "RPL11",
+     0.93
+    ],
+    [
+     "RPL17",
+     1.0
+    ],
+    [
+     "RPL4",
+     0.95
+    ],
+    [
+     "RPL32",
+     0.94
+    ],
+    [
+     "RPS20",
+     0.92
+    ],
+    [
+     "RPL5",
+     0.94
+    ]
+   ],
+   "tested": true
+  },
+  "response_spread": {
+   "asked": "how different the cells were from each other (std of leverage scores)",
+   "chrom": {
+    "top10_right": 0.18635437881873726,
+    "bottom10_right": 0.11608961303462322
+   },
+   "whole": {
+    "top10_right": 0.4317718940936864,
+    "bottom10_right": 0.12219959266802444
+   },
+   "brain_top8": [
+    [
+     "RPS3A",
+     0.98
+    ],
+    [
+     "RPL4",
+     0.99
+    ],
+    [
+     "RPL11",
+     0.98
+    ],
+    [
+     "RPL17",
+     0.98
+    ],
+    [
+     "RPS8",
+     0.84
+    ],
+    [
+     "RPL32",
+     0.98
+    ],
+    [
+     "RPL8",
+     0.99
+    ],
+    [
+     "RPL5",
+     0.99
+    ]
+   ],
+   "tested": true
+  }
+ },
+ "response_with_readouts": {
+  "rule": "a clear move: a process changes by more than 2 sd of that process across all switch-offs; direction judged against the process's average change (as cellfluid_howgood.py)",
+  "clear_moves": 217471,
+  "switch_offs": 3740,
+  "direction_right": {
+   "whole": 0.833297313204979,
+   "readout": 0.9132206133231557
+  },
+  "process_tracked_median_r": {
+   "whole": 0.5628298207267788,
+   "readout": 0.6464683989530953
+  }
+ }
+}

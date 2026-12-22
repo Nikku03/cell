@@ -1,0 +1,63 @@
+{
+ "code": "79865fa14c117437",
+ "at": "2026-12-03T04:38:42Z",
+ "note": "controls only; no claim numbers shown",
+ "controls": {
+  "NADIG_K562 right vs wrong perturbation": {
+   "n": 808,
+   "p": 5.6168004671964326e-176
+  },
+  "NADIG_HEPG2 right vs wrong perturbation": {
+   "n": 961,
+   "p": 1.2489404190749578e-137
+  },
+  "NADIG_HEPG2 new cell: right vs wrong atlas": {
+   "n": 961,
+   "p": 0.9999999986863721
+  },
+  "NADIG_JURKAT right vs wrong perturbation": {
+   "n": 959,
+   "p": 1.0735727058055683e-148
+  },
+  "NADIG_JURKAT new cell: right vs wrong atlas": {
+   "n": 959,
+   "p": 2.8153601619369387e-79
+  },
+  "NADIG_RPE1 right vs wrong perturbation": {
+   "n": 960,
+   "p": 2.056710157025914e-157
+  },
+  "NADIG_RPE1 new cell: right vs wrong atlas": {
+   "n": 960,
+   "p": 1.0
+  },
+  "NORMAN right vs wrong perturbation": {
+   "n": 50,
+   "p": 0.16111816017877345
+  },
+  "VCC right vs wrong perturbation": {
+   "n": 49,
+   "p": 0.004699620761936529
+  },
+  "SCIPLEX right vs wrong perturbation": {
+   "n": 88,
+   "p": 0.315228245893399
+  },
+  "L1000 right vs wrong perturbation": {
+   "n": 71,
+   "p": 0.5512890865042848
+  },
+  "TAHOE right vs wrong perturbation": {
+   "n": 85,
+   "p": 0.07401609034637918
+  },
+  "EMERALDBAY right vs wrong perturbation": {
+   "n": 75,
+   "p": 0.2319088089484348
+  },
+  "PARSE right vs wrong perturbation": {
+   "n": 96,
+   "p": 1.0
+  }
+ }
+}

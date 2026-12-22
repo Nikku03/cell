@@ -1,0 +1,67 @@
+{
+ "lines": {
+  "HepG2": {
+   "acc": "ENCFF690FNR",
+   "cpg_rows": 51033978,
+   "genes": 19556,
+   "median_pct": 24.5
+  },
+  "H1": {
+   "acc": "ENCFF434CNG",
+   "cpg_rows": 52772977,
+   "genes": 19625,
+   "median_pct": 27.653846740722656
+  },
+  "A549": {
+   "acc": "ENCFF948WVD",
+   "cpg_rows": 52513745,
+   "genes": 19639,
+   "median_pct": 32.70769119262695
+  },
+  "HeLa": {
+   "acc": "ENCFF754RAW",
+   "cpg_rows": 54493684,
+   "genes": 19727,
+   "median_pct": 34.903099060058594
+  },
+  "K562": {
+   "acc": "ENCFF660IHA",
+   "cpg_rows": 51595108,
+   "genes": 19546,
+   "median_pct": 8.214637756347656
+  },
+  "CD14 monocyte": {
+   "acc": "ENCFF689TNG",
+   "cpg_rows": 33626285,
+   "genes": 18192,
+   "median_pct": 5.067989349365234
+  },
+  "T cell": {
+   "acc": "ENCFF953DKC",
+   "cpg_rows": 33231156,
+   "genes": 18159,
+   "median_pct": 6.696296215057373
+  },
+  "B cell": {
+   "acc": "ENCFF703XLD",
+   "cpg_rows": 35694365,
+   "genes": 18469,
+   "median_pct": 7.01694917678833
+  },
+  "NK cell": {
+   "acc": "ENCFF491ZQM",
+   "cpg_rows": 44249115,
+   "genes": 19450,
+   "median_pct": 10.619909286499023
+  },
+  "CD34+ progenitor": {
+   "acc": "ENCFF649RBS",
+   "cpg_rows": 40749088,
+   "genes": 18820,
+   "median_pct": 11.764705657958984
+  }
+ },
+ "layer": "rem/atlas/_cache/cellbrain/layers/lines_meth.npz",
+ "layer_fact": "LAYER-LINES_METH/a910ffa08f7cf6b77674",
+ "seconds": 878
+}

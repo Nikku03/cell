@@ -1,0 +1,154 @@
+{
+ "cycles": [
+  {
+   "cycle": 1,
+   "at": "2026-11-30T08:59:35Z",
+   "learnt": [
+    "copy_timing",
+    "zone"
+   ],
+   "failed": [
+    {
+     "lesson": "gene_on",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "gene_wakes",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "sign_in_use",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "rna_k562",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "rna_thp1",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "rna_a549",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "fold_thp1",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    },
+    {
+     "lesson": "fold_a549",
+     "stage": "gate on DEV",
+     "why": "plain weights + neurons were not better than the plain weights alone on DEV chromosomes they were not trained on"
+    }
+   ],
+   "waiting": {},
+   "network_before": "NN-FD2CE68908E6",
+   "network_after": "NN-C5AFF4C7F874",
+   "numpy_check": {
+    "copy_timing": {
+     "recorded": 0.8785490283683697,
+     "brain_numpy": 0.8785490283683697
+    },
+    "zone": {
+     "recorded": 0.8818411733385958,
+     "brain_numpy": 0.8818411733385958
+    }
+   },
+   "verdicts": {
+    "NRN-COPY-A": "PASS",
+    "NRN-ZONE-A": "PASS"
+   }
+  },
+  {
+   "cycle": 2,
+   "at": "2026-11-30T09:02:01Z",
+   "learnt": [],
+   "failed": [],
+   "held_in_other_cells": [
+    "copy_timing"
+   ],
+   "waiting": {},
+   "network_before": "NN-C5AFF4C7F874",
+   "network_after": "NN-C5AFF4C7F874",
+   "verdicts": {
+    "NRN-COPY-T": "PASS"
+   }
+  },
+  {
+   "cycle": 3,
+   "at": "2026-11-30T10:34:06Z",
+   "design": "fluid until learnt, locked for the test",
+   "learnt": [],
+   "failed": [
+    {
+     "lesson": "gene_on",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the plain weights alone on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "gene_wakes",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the plain weights alone on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "sign_in_use",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the plain weights alone on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "copy_timing",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the frozen design of cycle 1 on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "zone",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the frozen design of cycle 1 on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "rna_k562",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the plain weights alone on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "rna_thp1",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the plain weights alone on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "rna_a549",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the plain weights alone on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "fold_thp1",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the plain weights alone on DEV chromosomes it was not trained on"
+    },
+    {
+     "lesson": "fold_a549",
+     "stage": "gate on DEV",
+     "why": "the fluid block was not better than the plain weights alone on DEV chromosomes it was not trained on"
+    }
+   ],
+   "waiting": {},
+   "network_before": "NN-C5AFF4C7F874",
+   "network_after": "NN-C5AFF4C7F874",
+   "numpy_check": {},
+   "verdicts": {}
+  }
+ ],
+ "exam_uses": {
+  "K562 copy timing (100 kb)": 1,
+  "K562 large zones (100 kb)": 1,
+  "GM12878 / IMR-90 / HepG2 copy timing (100 kb)": 1
+ }
+}

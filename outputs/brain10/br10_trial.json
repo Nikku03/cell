@@ -1,0 +1,264 @@
+{
+ "code": "1c63d183f421d52e",
+ "at": "2026-12-02T21:17:20Z",
+ "entries": {
+  "NADIG_K562": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 89,
+    "with_bank": 89,
+    "with_brain": 57,
+    "mismatch_below_true_pair_p": 1.2624310189709658e-16,
+    "planted_median_r": 0.7766505350185442,
+    "bank_right_beats_wrong_p": 9.3684443400206e-15,
+    "brain_right_beats_wrong_p": 2.1183549220316067e-09
+   },
+   "claims_possible": [
+    "BR10-NADIG_K562-BANK-MS",
+    "BR10-NADIG_K562-BANK-REP",
+    "BR10-NADIG_K562-BRAIN-MS",
+    "BR10-NADIG_K562-BRAIN-REP"
+   ]
+  },
+  "NADIG_HEPG2": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 91,
+    "with_bank": 91,
+    "with_brain": 68,
+    "mismatch_below_true_pair_p": 9.238795890739382e-13,
+    "planted_median_r": 0.7686805185142078,
+    "bank_right_beats_wrong_p": 2.5047455267228153e-09,
+    "brain_right_beats_wrong_p": 0.0010931215888430853
+   },
+   "claims_possible": [
+    "BR10-NADIG_HEPG2-BANK-MS",
+    "BR10-NADIG_HEPG2-BANK-REP",
+    "BR10-NADIG_HEPG2-BRAIN-MS",
+    "BR10-NADIG_HEPG2-BRAIN-REP"
+   ]
+  },
+  "NADIG_JURKAT": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 88,
+    "with_bank": 88,
+    "with_brain": 67,
+    "mismatch_below_true_pair_p": 1.3448565739589948e-19,
+    "planted_median_r": 0.7625997544121008,
+    "bank_right_beats_wrong_p": 1.2007765867170906e-13,
+    "brain_right_beats_wrong_p": 8.864339387759895e-07
+   },
+   "claims_possible": [
+    "BR10-NADIG_JURKAT-BANK-MS",
+    "BR10-NADIG_JURKAT-BANK-REP",
+    "BR10-NADIG_JURKAT-BRAIN-MS",
+    "BR10-NADIG_JURKAT-BRAIN-REP"
+   ]
+  },
+  "NADIG_RPE1": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 91,
+    "with_bank": 91,
+    "with_brain": 68,
+    "mismatch_below_true_pair_p": 9.238795890739382e-13,
+    "planted_median_r": 0.8688084196292478,
+    "bank_right_beats_wrong_p": 3.622686840394617e-08,
+    "brain_right_beats_wrong_p": 0.0010931215888430853
+   },
+   "claims_possible": [
+    "BR10-NADIG_RPE1-BANK-MS",
+    "BR10-NADIG_RPE1-BANK-REP",
+    "BR10-NADIG_RPE1-BRAIN-MS",
+    "BR10-NADIG_RPE1-BRAIN-REP"
+   ]
+  },
+  "VCC": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 49,
+    "with_bank": 46,
+    "with_brain": 19,
+    "mismatch_below_true_pair_p": 1.7763568394002505e-15,
+    "planted_median_r": 0.9144351796590671,
+    "bank_right_beats_wrong_p": 9.15771636300633e-07,
+    "brain_right_beats_wrong_p": 0.1796417236328125
+   },
+   "claims_possible": [
+    "BR10-VCC-BANK-MS",
+    "BR10-VCC-BANK-REP",
+    "BR10-VCC-BRAIN-MS",
+    "BR10-VCC-BRAIN-REP"
+   ]
+  },
+  "NORMAN": {
+   "signs": {
+    "bank": -1.0,
+    "brain": -1.0
+   },
+   "controls": {
+    "units": 100,
+    "with_bank": 82,
+    "with_brain": 52,
+    "mismatch_below_true_pair_p": 7.967495142732219e-29,
+    "planted_median_r": 0.9379825307843903,
+    "bank_right_beats_wrong_p": 8.467915607930053e-06,
+    "brain_right_beats_wrong_p": 0.9405397737202819
+   },
+   "claims_possible": [
+    "BR10-NORMAN-BANK-MS",
+    "BR10-NORMAN-BANK-REP",
+    "BR10-NORMAN-BRAIN-MS",
+    "BR10-NORMAN-BRAIN-REP"
+   ]
+  },
+  "SCIPLEX": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 62,
+    "with_bank": 29,
+    "with_brain": 8,
+    "mismatch_below_true_pair_p": 6.071903850093149e-07,
+    "planted_median_r": 0.7444692196010354,
+    "bank_right_beats_wrong_p": 0.355535551905632,
+    "brain_right_beats_wrong_p": 0.36328125
+   },
+   "claims_possible": [
+    "BR10-SCIPLEX-BANK-MS",
+    "BR10-SCIPLEX-BANK-REP",
+    "BR10-SCIPLEX-BRAIN-MS",
+    "BR10-SCIPLEX-BRAIN-REP"
+   ]
+  },
+  "L1000": {
+   "signs": {
+    "bank": -1.0,
+    "brain": -1.0
+   },
+   "controls": {
+    "units": 79,
+    "with_bank": 29,
+    "with_brain": 14,
+    "mismatch_below_true_pair_p": 0.000733035973671168,
+    "planted_median_r": 0.7227160768474821,
+    "bank_right_beats_wrong_p": 0.355535551905632,
+    "brain_right_beats_wrong_p": 0.9713134765625
+   },
+   "claims_possible": [
+    "BR10-L1000-BANK-MS",
+    "BR10-L1000-BANK-REP",
+    "BR10-L1000-BRAIN-MS",
+    "BR10-L1000-BRAIN-REP"
+   ]
+  },
+  "TAHOE": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 65,
+    "with_bank": 17,
+    "with_brain": 5,
+    "mismatch_below_true_pair_p": 1.2421162189080182e-15,
+    "planted_median_r": 0.8744638013657748,
+    "bank_right_beats_wrong_p": 0.0717315673828125,
+    "brain_right_beats_wrong_p": 0.1875
+   },
+   "claims_possible": [
+    "BR10-TAHOE-BANK-MS",
+    "BR10-TAHOE-BANK-REP",
+    "BR10-TAHOE-BRAIN-MS",
+    "BR10-TAHOE-BRAIN-REP"
+   ]
+  },
+  "EMERALDBAY": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 75,
+    "with_bank": 68,
+    "with_brain": 33,
+    "mismatch_below_true_pair_p": 7.546534164443782e-20,
+    "planted_median_r": 0.8440524763552306,
+    "bank_right_beats_wrong_p": 0.8091336026033311,
+    "brain_right_beats_wrong_p": 0.002275692066177726
+   },
+   "claims_possible": [
+    "BR10-EMERALDBAY-BANK-MS",
+    "BR10-EMERALDBAY-BANK-REP",
+    "BR10-EMERALDBAY-BRAIN-MS",
+    "BR10-EMERALDBAY-BRAIN-REP"
+   ]
+  },
+  "PARSE": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 54,
+    "with_bank": 0,
+    "with_brain": 0,
+    "mismatch_below_true_pair_p": 8.248957072964913e-14,
+    "planted_median_r": 0.8871368304339701,
+    "bank_right_beats_wrong_p": null,
+    "brain_right_beats_wrong_p": null
+   },
+   "claims_possible": []
+  },
+  "TISCH": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 14,
+    "with_bank": 0,
+    "with_brain": 0,
+    "mismatch_below_true_pair_p": 0.91021728515625,
+    "planted_median_r": 0.6518468330345967,
+    "bank_right_beats_wrong_p": null,
+    "brain_right_beats_wrong_p": null
+   },
+   "claims_possible": []
+  },
+  "DONG": {
+   "signs": {
+    "bank": 1.0,
+    "brain": 1.0
+   },
+   "controls": {
+    "units": 3,
+    "with_bank": 0,
+    "with_brain": 0,
+    "mismatch_below_true_pair_p": 0.125,
+    "planted_median_r": 0.8726613504990962,
+    "bank_right_beats_wrong_p": null,
+    "brain_right_beats_wrong_p": null
+   },
+   "claims_possible": []
+  }
+ }
+}
