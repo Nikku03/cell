@@ -8005,3 +8005,13 @@ WAVE COMPUTER AND QUANTUM MACHINE ON OUR PROBLEM -- CHECKED, NEITHER ADOPTED  (r
   about 3% of our run, so light would save about 3% -- but the reason does: the obstacle is not the hardware's size, it is that our run
   does not spend its time there. (My first attempt at this gave 6.7e-02 because the gain was applied twice and the waist transposed the
   wrong way.) Ledger LIGHT-CHECK-1-FIX.
+
+  THE UNACCOUNTED DRAFT, EXAMINED (amends the note above). colab/xdata/three.py, 351 lines, born 2026-12-28 18:28:09 UTC in one write,
+  never committed. All printable ASCII, no encoded blobs, no network, no shell, no git, and no writes outside a run's own output folder.
+  It cannot reach the sealed screens even if run: it loads data only through A.Data, whose A.opn refuses any '__sealed' file, and it says
+  so itself. Whose it is: this session's own, on the weight of evidence -- this project's conventions exactly, the other repository's
+  commit b90cf81 cited (cloned 20 minutes earlier), our constants and signatures used correctly, not a copy of their three_run.py, and
+  written at the minute this turn began quoting this turn's instruction. It carries unfinished scaffolding and was never run. The likely
+  account is a first draft whose tool call is no longer in the assistant's visible context. No other file was touched in that window and
+  git status is clean. Kept out of the repository at /tmp/claude-0/s/258378717714/scratchpad/unaccounted/three.py.
+  Ledger LIGHT-CHECK-1-FILE.
