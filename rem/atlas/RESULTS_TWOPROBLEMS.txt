@@ -7996,3 +7996,12 @@ WAVE COMPUTER AND QUANTUM MACHINE ON OUR PROBLEM -- CHECKED, NEITHER ADOPTED  (r
     quantum machine has nothing here it can work out for itself. Neither is adopted. What would change the answer:
     a model whose cost really is one big dense multiplication, and a real chip of tens of thousands of channels.
   Ledger LIGHT-CHECK-1.
+
+  CORRECTION, same day: the first pass measured the WRONG SHAPE. Our prediction ends in a LOW-RANK product -- each read-out gene gets 32
+  numbers and each switch-off gets 32 (ai1x.K = 32), and the answer is their product. Written as psi = Q R, a PROGRAMMABLE MESH OF ONLY
+  32 CHANNELS (992 couplers) carries R and a fixed spreader carries Q; checked in their wave model on the real shapes, off by 3.4e-15.
+  So the programmable part FITS a chip as they are today (32 channels against about 100), and the fixed spreader (263,936 weights) is a
+  printed plate of about 90 x 90, which their experiment 54 already designed. The verdict does not change -- the whole multiplication is
+  about 3% of our run, so light would save about 3% -- but the reason does: the obstacle is not the hardware's size, it is that our run
+  does not spend its time there. (My first attempt at this gave 6.7e-02 because the gain was applied twice and the waist transposed the
+  wrong way.) Ledger LIGHT-CHECK-1-FIX.
