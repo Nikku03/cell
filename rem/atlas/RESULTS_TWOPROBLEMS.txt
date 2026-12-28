@@ -7964,3 +7964,35 @@ AIM, CYCLE 2: KNOWLEDGE ABOUT THE GENES' PROTEINS -- RESULT  (colab/xdata/know.p
     Four kinds of outside information are now tested -- published hints, published experiments, public screens of our kind, protein
     knowledge -- and none moves the score by 0.05. The one thing that did is measuring in the cell type itself (+0.06 to +0.09 for 50).
   Outputs: outputs/xdata/know.json, outputs/xdata/aim_logbook.json (cycle 3); ledger KNOW-RESULT-1.
+
+WAVE COMPUTER AND QUANTUM MACHINE ON OUR PROBLEM -- CHECKED, NEITHER ADOPTED  (rem/atlas/light_check.py; 2026-12-28;
+  public code and our own recorded sizes and times only; no screen responses read, nothing of ours changed)
+  Asked by the user: "Try on our problem", after reading the quantum thread of the other project (Nikku03/money,
+  research/quantum: experiment 52 the wave computer, 47/49 the quantum machine, 56 the three on one job).
+  1 IS OUR PROBLEM SHAPED LIKE A BIG MULTIPLICATION?  The AI's heaviest linear steps, at real size (70,416 rows,
+    8,248 read-out genes, 8,800 link tokens, batch 48):
+      which rows are related   TL[b] @ TLp.T    59.5 GFLOP a step   (114 ms on 4 CPU cores here)
+      their average response   link @ Yc0       55.8 GFLOP, four times a step   (112 ms)
+      one step 283 GFLOP; a run of 12,000 steps 3.4 PFLOP
+  2 CAN LIGHT DO OUR STEP, EXACTLY?  Yes. Our own matrices built as devices in their wave model (mesh, dimmers,
+    mesh) and compared with the arithmetic: the look-alike step of cycle 2 on REAL numbers (how alike is every pair
+    of genes) off by 2e-15 to 1.4e-14 at 8 to 64 channels; a slice of the AI's evidence step off by 5e-15 to 6e-14.
+  3 WOULD IT PAY?  No, twice over.
+      hardware   the look-alike search needs 20,080 channels and 0.40 billion couplers; the evidence step 70,416
+                 channels and 4.96 billion couplers. A photonic chip today is about 100 channels, 10,000 couplers.
+      bottleneck our measured phase 4 run was 1,002 s on an L4, about 120 PFLOP of capacity; the big multiplication
+                 is 3.4 PFLOP of it, about 3%. The time goes on many small steps, gathers and Python.
+  4 HAS THE QUANTUM MACHINE ANYTHING TO SEARCH?  No. Their experiment 56 measured the rule: a target given by a
+    RULE won 20 to 1 on the machine's own gates; a target that is MEASURED NUMBERS lost 91 to 1, because the
+    machine must be told them one by one. Every search of ours is the second kind: a gene's look-alikes, the 50
+    switch-offs to measure next, the best study setting.
+  ALSO FOUND, an exact saving of our own: the evidence step reassociates --
+      (TL[b] @ TLp.T, masked to dataset d) @ Yc0  ==  TL[b] @ ((TLp, rows of d) .T @ Yc0)
+    with the own-partner scatter as a cheap correction. Checked on 3,000 rows (gap 9.5e-07 against values of 24.7:
+    half-precision rounding). It cuts the per-batch response step 8 times, for a one-time table of 10.2 TFLOP and
+    1.3 GB a pool: about 2.3 of the 3.4 PFLOP, which is about 2% of the run. NOT applied -- the trainer is declared
+    and frozen, and 2% does not justify touching it.
+  RESULT: light can do our arithmetic exactly, and our arithmetic is not what our run spends its time on. The
+    quantum machine has nothing here it can work out for itself. Neither is adopted. What would change the answer:
+    a model whose cost really is one big dense multiplication, and a real chip of tens of thousands of channels.
+  Ledger LIGHT-CHECK-1.
