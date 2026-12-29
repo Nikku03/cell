@@ -1,0 +1,111 @@
+{
+ "built": "2026-11-30T19:53:13Z",
+ "genes": 19989,
+ "columns": 43,
+ "groups": {
+  "gene_body": [
+   "log10_gene_length",
+   "log10_intron_bp"
+  ],
+  "rna": [
+   "rna_level",
+   "reading_over_made",
+   "reading_measured",
+   "rna_level_depmap",
+   "nuclear_share",
+   "nuclear_share_measured"
+  ],
+  "protein": [
+   "protein_procan",
+   "protein_procan_measured",
+   "protein_ccle_relative",
+   "protein_ccle_relative_measured",
+   "protein_over_rna_offset"
+  ],
+  "function": [
+   "chronos",
+   "chronos_measured",
+   "ko_influence",
+   "knocked_down",
+   "ko_sensitivity",
+   "measured_in_screen"
+  ],
+  "switches": [
+   "enhancer_links",
+   "enhancer_score_sum",
+   "enhancer_best",
+   "tf_regulators",
+   "tf_targets"
+  ],
+  "network": [
+   "complexes",
+   "pathways",
+   "partners",
+   "paralogs",
+   "paralog_best_identity",
+   "partners_present_k562",
+   "room_nucleoplasm",
+   "room_nucleolus",
+   "room_nuclear_membrane",
+   "room_cytosol",
+   "room_mitochondria",
+   "room_er",
+   "room_golgi",
+   "room_vesicles",
+   "room_plasma_membrane",
+   "room_cytoskeleton",
+   "room_centrosome"
+  ],
+  "elsewhere": [
+   "start_open_elsewhere",
+   "cell_cycle_protein"
+  ]
+ },
+ "measured": {
+  "log10_gene_length": 19989,
+  "log10_intron_bp": 19989,
+  "rna_level": 19989,
+  "reading_over_made": 15440,
+  "reading_measured": 19989,
+  "rna_level_depmap": 19056,
+  "nuclear_share": 11212,
+  "nuclear_share_measured": 19989,
+  "protein_procan": 5438,
+  "protein_procan_measured": 19989,
+  "protein_ccle_relative": 10175,
+  "protein_ccle_relative_measured": 19989,
+  "protein_over_rna_offset": 8377,
+  "chronos": 17785,
+  "chronos_measured": 19989,
+  "ko_influence": 9838,
+  "knocked_down": 19989,
+  "ko_sensitivity": 7932,
+  "measured_in_screen": 19989,
+  "enhancer_links": 19989,
+  "enhancer_score_sum": 19989,
+  "enhancer_best": 19989,
+  "tf_regulators": 19989,
+  "tf_targets": 19989,
+  "complexes": 19989,
+  "pathways": 19989,
+  "partners": 19989,
+  "paralogs": 19989,
+  "paralog_best_identity": 19989,
+  "partners_present_k562": 19157,
+  "room_nucleoplasm": 19989,
+  "room_nucleolus": 19989,
+  "room_nuclear_membrane": 19989,
+  "room_cytosol": 19989,
+  "room_mitochondria": 19989,
+  "room_er": 19989,
+  "room_golgi": 19989,
+  "room_vesicles": 19989,
+  "room_plasma_membrane": 19989,
+  "room_cytoskeleton": 19989,
+  "room_centrosome": 19989,
+  "start_open_elsewhere": 19989,
+  "cell_cycle_protein": 19989
+ },
+ "keep_dnase_samples": 1319,
+ "seconds": 7
+}

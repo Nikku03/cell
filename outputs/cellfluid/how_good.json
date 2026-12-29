@@ -1,0 +1,107 @@
+{
+ "process_r_median": {
+  "average": 0.3380303060904934,
+  "chromosome": 0.34108080642975636,
+  "whole": 0.40678464757235233
+ },
+ "share_switchoffs_r_over": {
+  "0.3": 0.6371657754010696,
+  "0.5": 0.3788770053475936,
+  "0.7": 0.16684491978609625
+ },
+ "repeat_experiment": {
+  "switchoffs": 1565,
+  "process_r_median": 0.4690310070251049,
+  "brain_on_same": 0.583638065799747,
+  "average_on_same": 0.44340633501918836
+ },
+ "clear_moves": {
+  "count": 217144,
+  "per_switchoff_median": 0.0,
+  "direction_right": {
+   "average": 0.2989030320893048,
+   "chromosome": 0.529832737722433,
+   "whole": 0.8333041668201746
+  },
+  "repeat_experiment_direction_right": 0.8365280846908886,
+  "whole_on_same": 0.9066127641594007,
+  "switchoffs_with_any": 1748,
+  "median_per_switchoff_among_those": 14.5
+ },
+ "processes_tracked": {
+  "median_r": 0.5627508667036258,
+  "share_over_0_5": 0.8557114228456913,
+  "best": [
+   [
+    "Neddylation",
+    0.65
+   ],
+   [
+    "TCF dependent signaling in response to WNT",
+    0.65
+   ],
+   [
+    "Formation of TC-NER Pre-Incision Complex",
+    0.64
+   ],
+   [
+    "Protein ubiquitination",
+    0.64
+   ],
+   [
+    "Antigen processing: Ubiquitination & Proteasome degradation",
+    0.64
+   ],
+   [
+    "Somatic hypermutation of immunoglobulin genes",
+    0.64
+   ],
+   [
+    "Ub-specific processing proteases",
+    0.64
+   ],
+   [
+    "Nucleotide Excision Repair",
+    0.64
+   ]
+  ],
+  "worst": [
+   [
+    "Signaling by ROBO receptors",
+    0.16
+   ],
+   [
+    "SARS-CoV-1-host interactions",
+    0.22
+   ],
+   [
+    "Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide",
+    0.25
+   ],
+   [
+    "Influenza Infection",
+    0.28
+   ],
+   [
+    "Metabolism of amino acids and derivatives",
+    0.3
+   ]
+  ],
+  "chromosome_only_median_r": 0.06085670470401179,
+  "chromosome_only_share_over_0_5": 0.0
+ },
+ "by_strength": {
+  "weakest third": {
+   "whole": 0.28803704640418787,
+   "average": 0.1770858836298444
+  },
+  "middle third": {
+   "whole": 0.38614353482903446,
+   "average": 0.32576332373238304
+  },
+  "strongest third": {
+   "whole": 0.6128397499122755,
+   "average": 0.515094143732147
+  }
+ }
+}

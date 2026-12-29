@@ -1,0 +1,262 @@
+{
+ "added": "2026-11-28",
+ "facts_written": 6,
+ "layers": {
+  "LAYER-EPI_RAW_MARKS": "LAYER-EPI_RAW_MARKS/f3ce021a743d0cb67c15",
+  "LAYER-EPI_RAW_WGBS": "LAYER-EPI_RAW_WGBS/61da19c04960b46f320d",
+  "LAYER-EPI_RAW_REPLI": "LAYER-EPI_RAW_REPLI/b92d2699974e03ab36a8",
+  "LAYER-EPI_RAW_WGBS_HCT116": "LAYER-EPI_RAW_WGBS_HCT116/df7968d5b7783894833c",
+  "LAYER-EPI_RAW_MOTIF": "LAYER-EPI_RAW_MOTIF/9a6dee37c748cd1736bd",
+  "LAYER-EPI_ENCODE": "LAYER-EPI_ENCODE/81a1ea4e92593189f43c"
+ },
+ "build": {
+  "bins": 115009,
+  "motif_sites": 712290,
+  "k562": {
+   "genome_methylation": 0.26197120547294617,
+   "motif_sites_with_cpg": 366807,
+   "promoters_with_cpg": 18877,
+   "timing_bins": 26526
+  },
+  "gm12878": {
+   "genome_methylation": 0.4932539463043213,
+   "motif_sites_with_cpg": 366807,
+   "promoters_with_cpg": 18877,
+   "timing_bins": 25545
+  },
+  "imr90": {
+   "genome_methylation": 0.6756225228309631,
+   "motif_sites_with_cpg": 366807,
+   "promoters_with_cpg": 18877,
+   "timing_bins": 26458
+  },
+  "hepg2": {
+   "genome_methylation": 0.4550594687461853,
+   "motif_sites_with_cpg": 366807,
+   "promoters_with_cpg": 18877,
+   "timing_bins": 26748
+  },
+  "hct116": {
+   "genome_methylation": 0.7485957145690918,
+   "source": "Blattler 2014, GSM1465024 (local only)"
+  },
+  "mark_cover": {
+   "k562": [
+    0.0139,
+    0.0251,
+    0.0141,
+    0.014,
+    0.0078,
+    0.0029
+   ],
+   "hct116": [
+    0.0184,
+    0.0203,
+    0.0111,
+    0.0173,
+    0.0284,
+    0.012
+   ],
+   "gm12878": [
+    0.0203,
+    0.0213,
+    0.0144,
+    0.0158,
+    0.0029,
+    0.0016
+   ],
+   "imr90": [
+    0.0171,
+    0.0203,
+    0.0101,
+    0.0283,
+    0.0256,
+    0.021
+   ],
+   "hepg2": [
+    0.0192,
+    0.0645,
+    0.0196,
+    0.0437,
+    0.0253,
+    0.0629
+   ]
+  },
+  "files": {
+   "marks": {
+    "k562_H3K27ac": {
+     "experiment": "G19",
+     "file": "ENCFF038DDS"
+    },
+    "k562_H3K4me1": {
+     "experiment": "G19",
+     "file": "ENCFF135ZLM"
+    },
+    "k562_H3K4me3": {
+     "experiment": "G19",
+     "file": "ENCFF909PMV"
+    },
+    "k562_H3K36me3": {
+     "experiment": "G19",
+     "file": "ENCFF053DAC"
+    },
+    "k562_H3K27me3": {
+     "experiment": "G19",
+     "file": "ENCFF049HUP"
+    },
+    "k562_H3K9me3": {
+     "experiment": "G19",
+     "file": "ENCFF963GZJ"
+    },
+    "hct116_H3K27ac": {
+     "experiment": "ENCSR000EUT",
+     "file": "ENCFF083ADY"
+    },
+    "hct116_H3K4me1": {
+     "experiment": "ENCSR000EUS",
+     "file": "ENCFF963BLP"
+    },
+    "hct116_H3K4me3": {
+     "experiment": "ENCSR000DTQ",
+     "file": "ENCFF187LLD"
+    },
+    "hct116_H3K36me3": {
+     "experiment": "ENCSR000FCQ",
+     "file": "ENCFF528ZNP"
+    },
+    "hct116_H3K27me3": {
+     "experiment": "ENCSR810BDB",
+     "file": "ENCFF806AYM"
+    },
+    "hct116_H3K9me3": {
+     "experiment": "ENCSR000FCP",
+     "file": "ENCFF158YTR"
+    },
+    "gm12878_H3K27ac": {
+     "experiment": "ENCSR000AKC",
+     "file": "ENCFF367KIF"
+    },
+    "gm12878_H3K4me1": {
+     "experiment": "ENCSR000AKF",
+     "file": "ENCFF453PEP"
+    },
+    "gm12878_H3K4me3": {
+     "experiment": "ENCSR000AKA",
+     "file": "ENCFF228GWY"
+    },
+    "gm12878_H3K36me3": {
+     "experiment": "ENCSR000AKE",
+     "file": "ENCFF674TVF"
+    },
+    "gm12878_H3K27me3": {
+     "experiment": "ENCSR000AKD",
+     "file": "ENCFF153VOQ"
+    },
+    "gm12878_H3K9me3": {
+     "experiment": "ENCSR000AOX",
+     "file": "ENCFF218YZR"
+    },
+    "imr90_H3K27ac": {
+     "experiment": "ENCSR002YRE",
+     "file": "ENCFF730BVO"
+    },
+    "imr90_H3K4me1": {
+     "experiment": "ENCSR831JSP",
+     "file": "ENCFF129GMS"
+    },
+    "imr90_H3K4me3": {
+     "experiment": "ENCSR087PFU",
+     "file": "ENCFF018CAH"
+    },
+    "imr90_H3K36me3": {
+     "experiment": "ENCSR437ORF",
+     "file": "ENCFF639UBT"
+    },
+    "imr90_H3K27me3": {
+     "experiment": "ENCSR431UUY",
+     "file": "ENCFF247ZMO"
+    },
+    "imr90_H3K9me3": {
+     "experiment": "ENCSR055ZZY",
+     "file": "ENCFF028IKO"
+    },
+    "hepg2_H3K27ac": {
+     "experiment": "ENCSR000AMO",
+     "file": "ENCFF886SZT"
+    },
+    "hepg2_H3K4me1": {
+     "experiment": "ENCSR000APV",
+     "file": "ENCFF532AGT"
+    },
+    "hepg2_H3K4me3": {
+     "experiment": "ENCSR000AMP",
+     "file": "ENCFF497CNS"
+    },
+    "hepg2_H3K36me3": {
+     "experiment": "ENCSR000AMB",
+     "file": "ENCFF489ZNJ"
+    },
+    "hepg2_H3K27me3": {
+     "experiment": "ENCSR000AOL",
+     "file": "ENCFF337XQQ"
+    },
+    "hepg2_H3K9me3": {
+     "experiment": "ENCSR000ATD",
+     "file": "ENCFF353MWR"
+    }
+   },
+   "wgbs": {
+    "k562": {
+     "experiment": "ENCSR765JPC",
+     "file": "ENCFF867JRG"
+    },
+    "gm12878": {
+     "experiment": "ENCSR890UQO",
+     "file": "ENCFF279HCL"
+    },
+    "imr90": {
+     "experiment": "ENCSR467QPI",
+     "file": "ENCFF288YTY"
+    },
+    "hepg2": {
+     "experiment": "ENCSR786DCL",
+     "file": "ENCFF064GJQ"
+    }
+   },
+   "repli": {
+    "k562": {
+     "G1b": "ENCFF001GRX",
+     "S1": "ENCFF001GSF",
+     "S2": "ENCFF001GSJ",
+     "S3": "ENCFF001GSN",
+     "S4": "ENCFF001GSP",
+     "G2": "ENCFF001GSB"
+    },
+    "gm12878": {
+     "G1b": "ENCFF001GNK",
+     "S1": "ENCFF001GNR",
+     "S2": "ENCFF001GNT",
+     "S3": "ENCFF001GNX",
+     "S4": "ENCFF001GOA",
+     "G2": "ENCFF001GNN"
+    },
+    "imr90": {
+     "G1b": "ENCFF001GRA",
+     "S1": "ENCFF001GRG",
+     "S2": "ENCFF001GRJ",
+     "S3": "ENCFF001GRM",
+     "S4": "ENCFF001GRQ",
+     "G2": "ENCFF001GRD"
+    },
+    "hepg2": {
+     "G1b": "ENCFF001GPC",
+     "S1": "ENCFF001GPK",
+     "S2": "ENCFF001GPO",
+     "S3": "ENCFF001GPU",
+     "S4": "ENCFF001GPX",
+     "G2": "ENCFF001GPF"
+    }
+   }
+  }
+ }
+}

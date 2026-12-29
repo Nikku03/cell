@@ -1,0 +1,282 @@
+{
+ "what": "23 folds of the whole-cell test: each trained on the other 22 chromosomes (fluid until learnt) and locked here; the test only runs them",
+ "folds": {
+  "1": {
+   "sha": "4e0d73af6bc3bd92",
+   "blocks": {
+    "chrom": "6d9eb29dd5b3d55a",
+    "whole": "86296c6b166b9ff4",
+    "shuffled": "a2223eb9c537bea2",
+    "planted_chrom": "4062f0c97656b9c1",
+    "planted_whole": "096a8b35b4303f10"
+   },
+   "trained_on": 3362,
+   "seconds": 247
+  },
+  "4": {
+   "sha": "91f9b2c6bf567302",
+   "blocks": {
+    "chrom": "5f1b0df8e9861cf6",
+    "whole": "2369f839157efb2e",
+    "shuffled": "8df29ee2bceecc4b",
+    "planted_chrom": "dc525c5a3d802f1a",
+    "planted_whole": "8ce225eae88239a1"
+   },
+   "trained_on": 3623,
+   "seconds": 257
+  },
+  "2": {
+   "sha": "96800a923e23c1e4",
+   "blocks": {
+    "chrom": "be85804f1bf64b48",
+    "whole": "8996882ced915621",
+    "shuffled": "e43ce5c119eac896",
+    "planted_chrom": "f184617b33cfb283",
+    "planted_whole": "0efab12d447b362c"
+   },
+   "trained_on": 3481,
+   "seconds": 262
+  },
+  "3": {
+   "sha": "87668f21ff26c8ba",
+   "blocks": {
+    "chrom": "0b621a90b3d961a0",
+    "whole": "2e4d03b88908a18d",
+    "shuffled": "150184cd8a68c146",
+    "planted_chrom": "e2e5675a4c80b410",
+    "planted_whole": "48046743767f4973"
+   },
+   "trained_on": 3538,
+   "seconds": 262
+  },
+  "5": {
+   "sha": "30fd7c1b1df69c19",
+   "blocks": {
+    "chrom": "8f1d7527548129c7",
+    "whole": "495beb3f2ad21052",
+    "shuffled": "ae9d4800964903f6",
+    "planted_chrom": "99f05cef17b04f79",
+    "planted_whole": "0e6892f1923f0245"
+   },
+   "trained_on": 3571,
+   "seconds": 246
+  },
+  "6": {
+   "sha": "76d6bd3b7e648b6f",
+   "blocks": {
+    "chrom": "69f1e9fe992ea58b",
+    "whole": "a3365b487631d7b9",
+    "shuffled": "16432b74d7b417d0",
+    "planted_chrom": "3110b7706a10d526",
+    "planted_whole": "dd16dfb19e8d47c9"
+   },
+   "trained_on": 3535,
+   "seconds": 255
+  },
+  "7": {
+   "sha": "3d4224836db2690d",
+   "blocks": {
+    "chrom": "3df9c75c86305249",
+    "whole": "419d19e64ca0b8f9",
+    "shuffled": "e0825cc553a5a84a",
+    "planted_chrom": "aa6c24711718c4b7",
+    "planted_whole": "01aefa0abbffed7a"
+   },
+   "trained_on": 3578,
+   "seconds": 262
+  },
+  "8": {
+   "sha": "508dca4b221d5ebd",
+   "blocks": {
+    "chrom": "98820f452d5f3f0b",
+    "whole": "a7d6824c41d6d82d",
+    "shuffled": "899582c0dc4deef9",
+    "planted_chrom": "d7a6927040d3d015",
+    "planted_whole": "4e194547b4bec233"
+   },
+   "trained_on": 3621,
+   "seconds": 271
+  },
+  "9": {
+   "sha": "d365914a537359e7",
+   "blocks": {
+    "chrom": "46d5af5bac3ab03d",
+    "whole": "9019c78361c1339e",
+    "shuffled": "2ce755e29a32a5eb",
+    "planted_chrom": "6a9195f88ec8b5bb",
+    "planted_whole": "bb3e91a032dc00ba"
+   },
+   "trained_on": 3601,
+   "seconds": 245
+  },
+  "10": {
+   "sha": "33da44784749e8ff",
+   "blocks": {
+    "chrom": "091088c3c19a840b",
+    "whole": "655a4560ad089f7f",
+    "shuffled": "ed605f036f3675fe",
+    "planted_chrom": "9bdde52fccdb5f2c",
+    "planted_whole": "5cebe9bfa27c6da3"
+   },
+   "trained_on": 3615,
+   "seconds": 265
+  },
+  "11": {
+   "sha": "9cf59c64ec8de008",
+   "blocks": {
+    "chrom": "a01f1d4e5f5b4043",
+    "whole": "34e7c825881a524f",
+    "shuffled": "709a0b09b780cd1c",
+    "planted_chrom": "695f0562141238f0",
+    "planted_whole": "92a783f4bb99b758"
+   },
+   "trained_on": 3532,
+   "seconds": 265
+  },
+  "12": {
+   "sha": "0f2170f9c59723b2",
+   "blocks": {
+    "chrom": "dd485c92a888b39e",
+    "whole": "6b5c9b6fab0e5fc4",
+    "shuffled": "1fa64cba08b2b234",
+    "planted_chrom": "2aedf9b6e73a9287",
+    "planted_whole": "c5babe2724279427"
+   },
+   "trained_on": 3541,
+   "seconds": 259
+  },
+  "13": {
+   "sha": "d54b728b71101af2",
+   "blocks": {
+    "chrom": "270b5d2e4578c1c8",
+    "whole": "85d8129ff288bdce",
+    "shuffled": "1b9108c72e31a2da",
+    "planted_chrom": "ac6630c6eb323cb2",
+    "planted_whole": "762b7eead82bce35"
+   },
+   "trained_on": 3664,
+   "seconds": 273
+  },
+  "14": {
+   "sha": "089103ae1ee2e8bb",
+   "blocks": {
+    "chrom": "a59fb214003c63d5",
+    "whole": "b8295c1261a56fc8",
+    "shuffled": "1b10cc11e7acc8ae",
+    "planted_chrom": "7d1e0169d8ace6a7",
+    "planted_whole": "c54d886238276b33"
+   },
+   "trained_on": 3604,
+   "seconds": 251
+  },
+  "15": {
+   "sha": "f31acd4991c37331",
+   "blocks": {
+    "chrom": "0c0899fba70c7bc5",
+    "whole": "e06c17c2e65c6d81",
+    "shuffled": "9a902f2d54745db2",
+    "planted_chrom": "69660f7aca46a2a2",
+    "planted_whole": "e61592c7dd094549"
+   },
+   "trained_on": 3636,
+   "seconds": 269
+  },
+  "16": {
+   "sha": "8c7794b9ed3ad83e",
+   "blocks": {
+    "chrom": "46db35056299750f",
+    "whole": "7e26607a0d02f1c8",
+    "shuffled": "0ef152d1c788c52c",
+    "planted_chrom": "50d0ac4e90d8efa8",
+    "planted_whole": "87f66ccc14955c11"
+   },
+   "trained_on": 3548,
+   "seconds": 267
+  },
+  "17": {
+   "sha": "18b0c35db27d0a00",
+   "blocks": {
+    "chrom": "060fbb22ea43c480",
+    "whole": "e0e4d86ddd957ee4",
+    "shuffled": "3c59d3e4d4a90faa",
+    "planted_chrom": "c85015b5460ceda3",
+    "planted_whole": "0d7d3e54256a7350"
+   },
+   "trained_on": 3490,
+   "seconds": 262
+  },
+  "18": {
+   "sha": "036f811066e3dfda",
+   "blocks": {
+    "chrom": "c1afa549c0d5b4b0",
+    "whole": "bcc1eb83bfad8cb3",
+    "shuffled": "61d302530bef1f50",
+    "planted_chrom": "22a7da2222c81b9e",
+    "planted_whole": "b83ace19ac4dd5d5"
+   },
+   "trained_on": 3690,
+   "seconds": 273
+  },
+  "19": {
+   "sha": "cd4b1390e1407fa7",
+   "blocks": {
+    "chrom": "cc6fcd9705116f66",
+    "whole": "0f9bf639c0407ded",
+    "shuffled": "e0cf0ddd2638d9b5",
+    "planted_chrom": "bb2c7cc24bc493a1",
+    "planted_whole": "dbb241ce5f2985b9"
+   },
+   "trained_on": 3444,
+   "seconds": 252
+  },
+  "20": {
+   "sha": "818827ca96ffbf7b",
+   "blocks": {
+    "chrom": "d8c0e224f0ac6f86",
+    "whole": "774d84f782ea7f57",
+    "shuffled": "0c652a55d2cae2f2",
+    "planted_chrom": "075ede0e624037f7",
+    "planted_whole": "30f51bd6e2747b59"
+   },
+   "trained_on": 3639,
+   "seconds": 256
+  },
+  "21": {
+   "sha": "6893a54e12539225",
+   "blocks": {
+    "chrom": "05e8de1330c375f5",
+    "whole": "9dcb3886725e51f4",
+    "shuffled": "4cb14c6a9776d182",
+    "planted_chrom": "8456cc0ba0836166",
+    "planted_whole": "5052e75b9fb52de8"
+   },
+   "trained_on": 3699,
+   "seconds": 187
+  },
+  "22": {
+   "sha": "485cb0b0a84da5ec",
+   "blocks": {
+    "chrom": "aa01cc9bbd7ce4fa",
+    "whole": "1fdcfa2c9be7c6d7",
+    "shuffled": "8bee0bd71353d178",
+    "planted_chrom": "b9f9f6b4490a01bd",
+    "planted_whole": "0b213fbc923546e6"
+   },
+   "trained_on": 3654,
+   "seconds": 159
+  },
+  "X": {
+   "sha": "008a357e6784cde0",
+   "blocks": {
+    "chrom": "b739368ed454623f",
+    "whole": "492280da4f6da0b9",
+    "shuffled": "a310157daf3260f4",
+    "planted_chrom": "439c4c688f25897e",
+    "planted_whole": "e5418192c306b8f3"
+   },
+   "trained_on": 3614,
+   "seconds": 153
+  }
+ },
+ "at": "2026-12-01T00:27:05Z"
+}

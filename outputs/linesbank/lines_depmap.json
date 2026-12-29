@@ -1,0 +1,130 @@
+{
+ "lines": {
+  "ACH-000551": "K-562",
+  "ACH-000739": "Hep G2",
+  "ACH-000995": "JURKAT",
+  "ACH-000681": "A549",
+  "ACH-000019": "MCF7",
+  "ACH-000219": "A-375",
+  "ACH-001086": "HeLa",
+  "ACH-000552": "HT-29",
+  "ACH-000090": "PC-3",
+  "ACH-001310": "HA1E",
+  "ACH-000940": "AN3 CA",
+  "ACH-001190": "SK-MEL-2",
+  "ACH-000932": "SNU-1",
+  "ACH-000558": "A-172",
+  "ACH-000222": "AsPC-1",
+  "ACH-000927": "BT-474",
+  "ACH-000535": "BxPC-3",
+  "ACH-001039": "COLO 205",
+  "ACH-000997": "HCT-15",
+  "ACH-000954": "HEC-1-A",
+  "ACH-000148": "Hs 578T",
+  "ACH-000178": "Hs 766T",
+  "ACH-000396": "J82",
+  "ACH-000493": "SNU-423",
+  "ACH-000793": "KATO III",
+  "ACH-000957": "LS 180",
+  "ACH-000950": "LoVo",
+  "ACH-000601": "MIA PaCa-2",
+  "ACH-000463": "NCI-H460",
+  "ACH-000164": "PANC-1",
+  "ACH-000943": "RKO",
+  "ACH-000842": "SW 480",
+  "ACH-000274": "Hs 852.T",
+  "ACH-000757": "A427",
+  "ACH-000555": "A-498",
+  "ACH-001333": "C-33 A",
+  "ACH-000580": "C32",
+  "ACH-001021": "C3A",
+  "ACH-000329": "CCF-STTG1",
+  "ACH-000138": "CFPAC-1",
+  "ACH-000120": "CHP-212",
+  "ACH-000389": "H4",
+  "ACH-000861": "HOP-62",
+  "ACH-000750": "LOX IMVI",
+  "ACH-000916": "NCI-H1573",
+  "ACH-000496": "NCI-H1792",
+  "ACH-000521": "NCI-H2030",
+  "ACH-000311": "NCI-H2122",
+  "ACH-000900": "NCI-H23",
+  "ACH-000875": "NCI-H2347",
+  "ACH-000628": "NCI-H596",
+  "ACH-000853": "NCI-H661",
+  "ACH-000139": "Panc 03.27",
+  "ACH-000348": "RPMI-7951",
+  "ACH-000790": "SHP-77",
+  "ACH-000437": "SW 1088",
+  "ACH-000890": "SW 1271",
+  "ACH-000236": "SW1417",
+  "ACH-000958": "SW48",
+  "ACH-000669": "SW 900",
+  "ACH-002462": "RPE1-ss48",
+  "ACH-002463": "RPE1-ss77",
+  "ACH-002464": "RPE1-ss6",
+  "ACH-002465": "RPE1-ss119",
+  "ACH-002466": "RPE1-ss111",
+  "ACH-002467": "RPE1-ss51"
+ },
+ "tables": {
+  "LINES_DNA": {
+   "copy_number": {
+    "lines": 66,
+    "genes": 38574
+   },
+   "damaging_mutations": {
+    "lines": 66,
+    "genes_mutated_in_any": 5446
+   },
+   "hotspot": {
+    "lines": 66,
+    "genes": 542
+   },
+   "signatures": {
+    "lines": 66,
+    "cols": [
+     "MSIScore",
+     "Ploidy",
+     "LoHFraction",
+     "WGD",
+     "CIN",
+     "Aneuploidy"
+    ]
+   },
+   "fusions": 2378,
+   "path": "rem/atlas/_cache/cellbrain/layers/lines_dna.npz"
+  },
+  "LINES_CCLE2019": {
+   "promoter_methylation": {
+    "lines": 50,
+    "genes": 16273
+   },
+   "metabolites": {
+    "lines": 54,
+    "n": 225
+   },
+   "global_histone": {
+    "lines": 51,
+    "marks": 42
+   },
+   "rppa": {
+    "lines": 54,
+    "antibodies": 214
+   },
+   "path": "rem/atlas/_cache/cellbrain/layers/lines_ccle2019.npz"
+  },
+  "LINES_DRUGS": {
+   "drugs": 1489,
+   "lines": 53,
+   "filled": 0.7040688318106365,
+   "path": "rem/atlas/_cache/cellbrain/layers/lines_drugs.npz"
+  }
+ },
+ "layer_facts": [
+  "LAYER-LINES_DNA/eb88d04a834a7179eb87",
+  "LAYER-LINES_CCLE2019/a4e761d58d9ee52316c4",
+  "LAYER-LINES_DRUGS/afee0b41806bdd8b677b"
+ ],
+ "seconds": 104
+}

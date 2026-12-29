@@ -1,0 +1,106 @@
+{
+ "neighbours": {
+  "0-50 kb": {
+   "knockdowns": 5158,
+   "median_change": -0.076202392578125,
+   "share_clearly_down": 0.12034980335678282
+  },
+  "50-200 kb": {
+   "knockdowns": 7464,
+   "median_change": -0.0010781288146972656,
+   "share_clearly_down": 0.011722675398318484
+  },
+  "0.2-1 Mb": {
+   "knockdowns": 9411,
+   "median_change": 0.0121917724609375,
+   "share_clearly_down": 0.005794335439661613
+  },
+  "1-5 Mb": {
+   "knockdowns": 9831,
+   "median_change": 0.01617431640625,
+   "share_clearly_down": 0.005283431282976134
+  }
+ },
+ "other_chromosomes": {
+  "median_change": 0.013202667236328125,
+  "share_clearly_down": 0.004933317328026138
+ },
+ "whole_chromosome_shifts": {
+  "knockdowns_with_a_shift": 40,
+  "threshold": "robust z > 8",
+  "top": [
+   {
+    "knockdown": "ETV5",
+    "chromosome": "14",
+    "mean_shift": 0.275,
+    "z": 14.5
+   },
+   {
+    "knockdown": "SPC24",
+    "chromosome": "9",
+    "mean_shift": 0.206,
+    "z": 11.8
+   },
+   {
+    "knockdown": "TUBGCP3",
+    "chromosome": "14",
+    "mean_shift": 0.225,
+    "z": 11.8
+   },
+   {
+    "knockdown": "ZNF260",
+    "chromosome": "13",
+    "mean_shift": 0.247,
+    "z": 11.6
+   },
+   {
+    "knockdown": "SPC24",
+    "chromosome": "12",
+    "mean_shift": -0.16,
+    "z": -11.1
+   },
+   {
+    "knockdown": "GINS1",
+    "chromosome": "2",
+    "mean_shift": -0.145,
+    "z": -11.0
+   },
+   {
+    "knockdown": "NADSYN1",
+    "chromosome": "16",
+    "mean_shift": 0.16,
+    "z": 10.8
+   },
+   {
+    "knockdown": "NADSYN1",
+    "chromosome": "12",
+    "mean_shift": 0.157,
+    "z": 10.8
+   },
+   {
+    "knockdown": "AURKA",
+    "chromosome": "5",
+    "mean_shift": -0.173,
+    "z": -10.7
+   },
+   {
+    "knockdown": "ANAPC4",
+    "chromosome": "18",
+    "mean_shift": 0.264,
+    "z": 10.4
+   },
+   {
+    "knockdown": "PIK3C2A",
+    "chromosome": "5",
+    "mean_shift": -0.167,
+    "z": -10.3
+   },
+   {
+    "knockdown": "ANAPC10",
+    "chromosome": "10",
+    "mean_shift": 0.164,
+    "z": 10.3
+   }
+  ]
+ }
+}

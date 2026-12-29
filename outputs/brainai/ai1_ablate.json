@@ -1,0 +1,29 @@
+{
+ "note": "after the test; description only",
+ "results": {
+  "NADIG_K562": {
+   "n": 808,
+   "ai": 0.2767404317855835,
+   "ai_without_other_screens": 0.24738670885562897,
+   "current_brain_v0": 0.22515314971685985
+  },
+  "NADIG_HEPG2": {
+   "n": 961,
+   "ai": 0.26583585143089294,
+   "ai_without_other_screens": 0.24417084455490112,
+   "current_brain_v0": 0.23942763681105586
+  },
+  "NADIG_JURKAT": {
+   "n": 959,
+   "ai": 0.2414996474981308,
+   "ai_without_other_screens": 0.21505975723266602,
+   "current_brain_v0": 0.2089530172984346
+  },
+  "NADIG_RPE1": {
+   "n": 960,
+   "ai": 0.5355359613895416,
+   "ai_without_other_screens": 0.5211074352264404,
+   "current_brain_v0": 0.5181144613117901
+  }
+ }
+}

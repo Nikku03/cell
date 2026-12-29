@@ -1,0 +1,89 @@
+{
+ "what": "description of the 23 locked folds of qubitbrain.py (not a claim): for each switched-off gene, is the process that really moved most among the 10 the brain names?",
+ "genes": 3740,
+ "processes": 998,
+ "random_top10": 0.01,
+ "random_top1": 0.001,
+ "all_genes": {
+  "qubit_biggest": {
+   "hits_in_top10": 888,
+   "share_top10": 0.237,
+   "hits_in_top1": 277,
+   "share_top1": 0.074
+  },
+  "qubit_surest": {
+   "hits_in_top10": 454,
+   "share_top10": 0.121,
+   "hits_in_top1": 122,
+   "share_top1": 0.033
+  },
+  "current_brain": {
+   "hits_in_top10": 893,
+   "share_top10": 0.239,
+   "hits_in_top1": 310,
+   "share_top1": 0.083
+  },
+  "same_10_every_time": {
+   "hits_in_top10": 1244,
+   "share_top10": 0.333,
+   "hits_in_top1": 277,
+   "share_top1": 0.074
+  }
+ },
+ "surer_genes": {
+  "qubit_biggest": {
+   "hits_in_top10": 570,
+   "share_top10": 0.304,
+   "hits_in_top1": 183,
+   "share_top1": 0.098
+  },
+  "qubit_surest": {
+   "hits_in_top10": 310,
+   "share_top10": 0.165,
+   "hits_in_top1": 85,
+   "share_top1": 0.045
+  },
+  "current_brain": {
+   "hits_in_top10": 579,
+   "share_top10": 0.309,
+   "hits_in_top1": 198,
+   "share_top1": 0.106
+  },
+  "same_10_every_time": {
+   "hits_in_top10": 653,
+   "share_top10": 0.348,
+   "hits_in_top1": 143,
+   "share_top1": 0.076
+  }
+ },
+ "less_sure_genes": {
+  "qubit_biggest": {
+   "hits_in_top10": 318,
+   "share_top10": 0.171,
+   "hits_in_top1": 94,
+   "share_top1": 0.05
+  },
+  "qubit_surest": {
+   "hits_in_top10": 144,
+   "share_top10": 0.077,
+   "hits_in_top1": 37,
+   "share_top1": 0.02
+  },
+  "current_brain": {
+   "hits_in_top10": 314,
+   "share_top10": 0.168,
+   "hits_in_top1": 112,
+   "share_top1": 0.06
+  },
+  "same_10_every_time": {
+   "hits_in_top10": 591,
+   "share_top10": 0.317,
+   "hits_in_top1": 134,
+   "share_top1": 0.072
+  }
+ },
+ "right_answers": {
+  "different_processes": 277,
+  "most_common_share": 0.074
+ }
+}

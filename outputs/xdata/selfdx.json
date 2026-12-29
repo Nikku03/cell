@@ -1,0 +1,415 @@
+{
+ "code": "7722948c4489f9cc",
+ "device": "cuda",
+ "trial": false,
+ "Q1_where_I_fail": {
+  "n": 1273,
+  "ai": 0.5807,
+  "failing_share": 0.236,
+  "by_cell": {
+   "H1": {
+    "n": 294,
+    "ai": 0.4127
+   },
+   "HCT116": {
+    "n": 354,
+    "ai": 0.5833
+   },
+   "HepG2": {
+    "n": 93,
+    "ai": 0.6045
+   },
+   "Jurkat": {
+    "n": 113,
+    "ai": 0.683
+   },
+   "K562": {
+    "n": 306,
+    "ai": 0.5869
+   },
+   "RPE1": {
+    "n": 113,
+    "ai": 0.8241
+   }
+  },
+  "by_strength": {
+   "ceiling 0.45-0.6": {
+    "n": 382,
+    "ai": 0.3789,
+    "failing": 0.435
+   },
+   "0.6-0.75": {
+    "n": 329,
+    "ai": 0.5815,
+    "failing": 0.195
+   },
+   "0.75-0.9": {
+    "n": 367,
+    "ai": 0.6879,
+    "failing": 0.106
+   },
+   "0.9+": {
+    "n": 195,
+    "ai": 0.7046,
+    "failing": 0.159
+   }
+  },
+  "by_knockdown": {
+   "kd 10-50%": {
+    "n": 105,
+    "ai": 0.5044,
+    "failing": 0.333
+   },
+   "50-75%": {
+    "n": 338,
+    "ai": 0.58,
+    "failing": 0.228
+   },
+   "75-90%": {
+    "n": 490,
+    "ai": 0.5842,
+    "failing": 0.218
+   },
+   "90%+": {
+    "n": 340,
+    "ai": 0.6066,
+    "failing": 0.238
+   }
+  },
+  "by_target_level": {
+   "target low": {
+    "n": 351,
+    "ai": 0.5099,
+    "failing": 0.285
+   },
+   "mid": {
+    "n": 438,
+    "ai": 0.5998,
+    "failing": 0.224
+   },
+   "high": {
+    "n": 306,
+    "ai": 0.6318,
+    "failing": 0.163
+   },
+   "top 5%": {
+    "n": 130,
+    "ai": 0.7149,
+    "failing": 0.192
+   }
+  },
+  "by_target_essential": {
+   "essential (< -1)": {
+    "n": 280,
+    "ai": 0.7163,
+    "failing": 0.079
+   },
+   "partly (-1..-0.5)": {
+    "n": 226,
+    "ai": 0.677,
+    "failing": 0.111
+   },
+   "not essential": {
+    "n": 300,
+    "ai": 0.3883,
+    "failing": 0.383
+   }
+  },
+  "by_other_cells_measured": {
+   "0 other cell types": {
+    "n": 93,
+    "ai": 0.3757,
+    "failing": 0.452
+   },
+   "1": {
+    "n": 378,
+    "ai": 0.3522,
+    "failing": 0.423
+   },
+   "2": {
+    "n": 475,
+    "ai": 0.698,
+    "failing": 0.101
+   },
+   "3+": {
+    "n": 327,
+    "ai": 0.6303,
+    "failing": 0.153
+   }
+  },
+  "by_agreement_with_other_cells": {
+   "response unlike other cells (r < 0.1)": {
+    "n": 400,
+    "ai": 0.3944,
+    "failing": 0.425
+   },
+   "0.1-0.3": {
+    "n": 490,
+    "ai": 0.5848,
+    "failing": 0.169
+   },
+   "0.3-0.5": {
+    "n": 229,
+    "ai": 0.7421,
+    "failing": 0.022
+   },
+   "like other cells (> 0.5)": {
+    "n": 61,
+    "ai": 0.8398,
+    "failing": 0.0
+   }
+  },
+  "readout_genes_by_level": {
+   "low": 0.1889,
+   "mid": 0.3094,
+   "high": 0.4139,
+   "top 5%": 0.4982
+  },
+  "worst_readout_genes": [
+   {
+    "gene": "S100A4",
+    "r": 0.249
+   },
+   {
+    "gene": "COTL1",
+    "r": 0.267
+   },
+   {
+    "gene": "TPM1",
+    "r": 0.271
+   },
+   {
+    "gene": "TMSB4X",
+    "r": 0.33
+   },
+   {
+    "gene": "SPTBN1",
+    "r": 0.331
+   },
+   {
+    "gene": "GLRX",
+    "r": 0.335
+   },
+   {
+    "gene": "S100A10",
+    "r": 0.34
+   },
+   {
+    "gene": "KRT18",
+    "r": 0.341
+   },
+   {
+    "gene": "S100A11",
+    "r": 0.342
+   },
+   {
+    "gene": "DST",
+    "r": 0.346
+   },
+   {
+    "gene": "QPRT",
+    "r": 0.346
+   },
+   {
+    "gene": "BNIP3",
+    "r": 0.349
+   },
+   {
+    "gene": "KRT8",
+    "r": 0.355
+   },
+   {
+    "gene": "TPM4",
+    "r": 0.358
+   },
+   {
+    "gene": "EMP3",
+    "r": 0.368
+   }
+  ]
+ },
+ "design": {
+  "default (K 32, 64 / 128)": {
+   "new switch-offs (HCT116, H1)": {
+    "n": 648,
+    "ai": 0.5081,
+    "learner": 0.4004
+   },
+   "all practice switch-offs": {
+    "n": 1273,
+    "ai": 0.5807,
+    "learner": 0.4935
+   },
+   "drugs": {
+    "n": 332,
+    "ai": 0.9753,
+    "learner": 0.9612
+   }
+  },
+  "smaller (K 16, 32 / 64)": {
+   "new switch-offs (HCT116, H1)": {
+    "n": 648,
+    "ai": 0.5072,
+    "learner": 0.4048
+   },
+   "all practice switch-offs": {
+    "n": 1273,
+    "ai": 0.5753,
+    "learner": 0.4949
+   },
+   "drugs": {
+    "n": 332,
+    "ai": 0.971,
+    "learner": 0.9612
+   }
+  },
+  "bigger (K 64, 128 / 256)": {
+   "new switch-offs (HCT116, H1)": {
+    "n": 648,
+    "ai": 0.4996,
+    "learner": 0.4001
+   },
+   "all practice switch-offs": {
+    "n": 1273,
+    "ai": 0.5644,
+    "learner": 0.4931
+   },
+   "drugs": {
+    "n": 332,
+    "ai": 0.9744,
+    "learner": 0.9612
+   }
+  }
+ },
+ "data_curve": {
+  "100%": {
+   "new switch-offs (HCT116, H1)": {
+    "n": 648,
+    "ai": 0.5081,
+    "learner": 0.4004
+   },
+   "all practice switch-offs": {
+    "n": 1273,
+    "ai": 0.5807,
+    "learner": 0.4935
+   },
+   "drugs": {
+    "n": 332,
+    "ai": 0.9753,
+    "learner": 0.9612
+   }
+  },
+  "25%": {
+   "new switch-offs (HCT116, H1)": {
+    "n": 648,
+    "ai": 0.3403,
+    "learner": 0.3094
+   },
+   "all practice switch-offs": {
+    "n": 1273,
+    "ai": 0.4482,
+    "learner": 0.4267
+   },
+   "drugs": {
+    "n": 332,
+    "ai": 0.8901,
+    "learner": 0.8498
+   }
+  },
+  "50%": {
+   "new switch-offs (HCT116, H1)": {
+    "n": 648,
+    "ai": 0.4489,
+    "learner": 0.3591
+   },
+   "all practice switch-offs": {
+    "n": 1273,
+    "ai": 0.5294,
+    "learner": 0.4742
+   },
+   "drugs": {
+    "n": 332,
+    "ai": 0.9468,
+    "learner": 0.9204
+   }
+  }
+ },
+ "second_screen_same_cell": {
+  "n": 306,
+  "with_other_K562_screen": 0.5869,
+  "without": 0.5869
+ },
+ "atlas_value_Jurkat": {
+  "n": 579,
+  "right": 0.5551,
+  "wrong": 0.4731,
+  "none": 0.444
+ },
+ "few_measured_switch_offs_Jurkat": {
+  "n_eval": 579,
+  "by_shots": {
+   "0 (never seen)": {
+    "ai": 0.5551,
+    "carry_over": 0.5188
+   },
+   "10": {
+    "ai": 0.5924,
+    "cell_average_alone": 0.4153
+   },
+   "50": {
+    "ai": 0.644,
+    "cell_average_alone": 0.504
+   },
+   "200": {
+    "ai": 0.6664,
+    "cell_average_alone": 0.5415
+   },
+   "797 (about all)": {
+    "ai": 0.672,
+    "cell_average_alone": 0.542
+   }
+  }
+ },
+ "cell_types_curve_Jurkat": {
+  "3 training cell types (K562, RPE1, HepG2)": 0.5579,
+  "5 training cell types": 0.5551
+ },
+ "atlas_value_HCT116": {
+  "n": 533,
+  "right": 0.4048,
+  "wrong": 0.4093,
+  "none": 0.3952
+ },
+ "report": [
+  "WHY I FAIL AND WHAT WOULD MAKE ME BETTER (practice data; share of a repeat; the gate asked for +0.05)",
+  "Where I fail: median 0.5807 of a repeat on 1273 practice switch-offs; 24% below 0.3.",
+  "  by cell type: H1 0.4127 (n 294), HCT116 0.5833 (n 354), HepG2 0.6045 (n 93), Jurkat 0.683 (n 113), K562 0.5869 (n 306), RPE1 0.8241 (n 113)",
+  "  by how much the response agrees with other cell types: response unlike other cells (r < 0.1) 0.3944 (n 400), 0.1-0.3 0.5848 (n 490), 0.3-0.5 0.7421 (n 229), like other cells (> 0.5) 0.8398 (n 61)",
+  "  by how many other cell types measured the same switch-off: 0 other cell types 0.3757 (n 93), 1 0.3522 (n 378), 2 0.698 (n 475), 3+ 0.6303 (n 327)",
+  "  by strength: ceiling 0.45-0.6 0.3789 (n 382), 0.6-0.75 0.5815 (n 329), 0.75-0.9 0.6879 (n 367), 0.9+ 0.7046 (n 195)",
+  "  by how essential the gene is: essential (< -1) 0.7163 (n 280), partly (-1..-0.5) 0.677 (n 226), not essential 0.3883 (n 300)",
+  "  by the gene's level: target low 0.5099 (n 351), mid 0.5998 (n 438), high 0.6318 (n 306), top 5% 0.7149 (n 130)",
+  "  read-out genes I predict worst: S100A4, COTL1, TPM1, TMSB4X, SPTBN1, GLRX, S100A10, KRT18, S100A11, DST",
+  "More of the same data: 25% -> 0.3403, 50% -> 0.4489, 100% -> 0.5081 (new switch-offs).",
+  "More cell types (never-seen Jurkat): 3 cell types -> 0.5579, 5 -> 0.5551.",
+  "A few measured switch-offs in the new cell type: 0 (never seen): 0.5551, 10: 0.5924, 50: 0.644, 200: 0.6664, 797 (about all): 0.672",
+  "The cell's atlas (Jurkat): right 0.5551, wrong 0.4731, none 0.444.",
+  "The cell's atlas (HCT116): right 0.4048, wrong 0.4093, none 0.3952.",
+  "A second screen of the same switch-off in the same cell type (K562): with 0.5869, without 0.5869.",
+  "Design smaller (K 16, 32 / 64): -0.001 on new switch-offs.",
+  "Design bigger (K 64, 128 / 256): -0.009 on new switch-offs.",
+  "WHAT WOULD HELP ME MOST (measured gain, best first):",
+  "  1. measure 797 switch-offs in each new cell type: +0.117  <- more than the gate's 0.05",
+  "  2. measure 200 switch-offs in each new cell type: +0.111  <- more than the gate's 0.05",
+  "  3. the atlas we have (Jurkat, right vs none): +0.111  <- more than the gate's 0.05",
+  "  4. measure 50 switch-offs in each new cell type: +0.089  <- more than the gate's 0.05",
+  "  5. double the data of the same kind: +0.059  <- more than the gate's 0.05",
+  "  6. measure 10 switch-offs in each new cell type: +0.037",
+  "  7. the atlas we have (HCT116, right vs none): +0.010",
+  "  8. a second screen in the same cell type: +0.000",
+  "  9. a smaller network: -0.001",
+  "  10. two more training cell types: -0.003",
+  "  11. a bigger network: -0.009"
+ ],
+ "seconds": 1439
+}

@@ -1,0 +1,18 @@
+{
+ "claim": "G22-D2",
+ "recorded": {
+  "r": 0.579,
+  "p_mc": 0.01,
+  "control": "one other-region comparison, judged against random-place runs scored on the K562 matrix: p 0.74"
+ },
+ "audit": {
+  "date": "2026-11-30",
+  "control": "38 other-region windows, each judged against random-place runs scored on that window",
+  "r": 0.568,
+  "p_mc": 0.0099,
+  "share_of_windows_reaching_p_below_0_05": 0.289,
+  "median_p": 0.757,
+  "bar": 0.2
+ },
+ "conclusion": "the old 3D chain also 'matches' 29% of other regions' matrices; G22-D2 is not counted as confirmed"
+}

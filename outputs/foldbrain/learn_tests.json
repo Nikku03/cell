@@ -1,0 +1,183 @@
+{
+ "LRN-M1": {
+  "genes": 8046,
+  "tracks": [
+   "open_start",
+   "polycomb_cover"
+  ],
+  "auc_mask": 0.8517522539191281,
+  "auc_zone": 0.6494753160028619,
+  "sign_p": 0.00048828125,
+  "median_gain": 0.20093833543357165,
+  "passed": true,
+  "weights": {
+   "open_start": 1.3456595334909285,
+   "polycomb_cover": -0.4797241522184387
+  },
+  "bias": 0.7603893846935678,
+  "scale": {
+   "open_start": [
+    5.84341203101659,
+    4.3623176777682255
+   ],
+   "polycomb_cover": [
+    0.014073033387234852,
+    0.04244388452402253
+   ]
+  },
+  "controls": {
+   "negative_passed": false,
+   "planted_passed": true,
+   "ok": true
+  },
+  "gate": {
+   "real": true,
+   "controls_ok": true,
+   "verdict": "PASS"
+  },
+  "bh_q": 0.000624687656171914,
+  "counts_for_learning": true
+ },
+ "LRN-M2": {
+  "off_genes": 2576,
+  "woken_most_unmasked_third": 0.17819460726846426,
+  "woken_most_masked_third": 0.0632617527568195,
+  "difference": 0.11493285451164476,
+  "perm_p": 0.0004997501249375312,
+  "n_third": [
+   853,
+   1723
+  ],
+  "passed": true,
+  "controls": {
+   "negative_passed": false,
+   "planted_passed": true,
+   "ok": true
+  },
+  "gate": {
+   "real": true,
+   "controls_ok": true,
+   "verdict": "PASS"
+  },
+  "bh_q": 0.000624687656171914,
+  "counts_for_learning": true
+ },
+ "LRN-B1": {
+  "regions": 33,
+  "sign_p": 3.958120942115784e-09,
+  "median_gain": 0.08083651016025234,
+  "advantage": {
+   "untreated": 0.16767760927138792,
+   "auxin": 0.01574984089429804,
+   "back_20": 0.016813087334003662,
+   "back_40": 0.04948703099070226,
+   "back_60": 0.0747040096425928,
+   "back_180": 0.12278247785967386
+  },
+  "share_of_untreated": {
+   "untreated": 1.0,
+   "auxin": 0.0939293025630319,
+   "back_20": 0.1002703187805565,
+   "back_40": 0.2951320167656195,
+   "back_60": 0.4455216767891985,
+   "back_180": 0.7322532709835406
+  },
+  "passed": true,
+  "controls": {
+   "negative_passed": false,
+   "planted_passed": true,
+   "ok": true
+  },
+  "gate": {
+   "real": true,
+   "controls_ok": true,
+   "verdict": "PASS"
+  },
+  "bh_q": 9.89530235528946e-09,
+  "counts_for_learning": true
+ },
+ "LRN-B2": {
+  "regions": 33,
+  "median_rho": 0.8999999999999998,
+  "sign_p": 3.958120942115784e-09,
+  "share_rising": 0.9696969696969697,
+  "passed": true,
+  "controls": {
+   "negative_passed": false,
+   "planted_passed": true,
+   "ok": true
+  },
+  "gate": {
+   "real": true,
+   "controls_ok": true,
+   "verdict": "PASS"
+  },
+  "bh_q": 9.89530235528946e-09,
+  "counts_for_learning": true
+ },
+ "LRN-Z1": {
+  "cells": {
+   "k562": {
+    "regions": 27,
+    "sign_p": 0.8761057183146477,
+    "median_gain": -0.008045271863392267,
+    "passed": false,
+    "median_version3": 0.6051143846866831,
+    "median_not_rescaled": 0.6048492765759256
+   },
+   "gm12878": {
+    "regions": 31,
+    "sign_p": 0.23656482994556427,
+    "median_gain": 0.00833490903723566,
+    "passed": false,
+    "median_version3": 0.514007840422332,
+    "median_not_rescaled": 0.518483021227845
+   },
+   "imr90": {
+    "regions": 32,
+    "sign_p": 0.99649981665425,
+    "median_gain": -0.016885920588642328,
+    "passed": false,
+    "median_version3": 0.48937102992391845,
+    "median_not_rescaled": 0.44652078403901707
+   },
+   "hepg2": {
+    "regions": 32,
+    "sign_p": 0.5699749670457095,
+    "median_gain": 0.00045693093564783127,
+    "passed": false,
+    "median_version3": 0.5275917015931718,
+    "median_not_rescaled": 0.5189395101095244
+   },
+   "hct116": {
+    "regions": 33,
+    "sign_p": 0.24342512083239853,
+    "median_gain": 0.015685454258874576,
+    "passed": false,
+    "median_version3": 0.6285904587219152,
+    "median_not_rescaled": 0.610258993686143
+   }
+  },
+  "cells_passed": 0,
+  "multiplier": 2.0,
+  "strengths": {
+   "H3K27ac": 0.0,
+   "H3K4me1": 0.12,
+   "methylation": 0.12
+  },
+  "p_third_best": 0.5699749670457095,
+  "passed": false,
+  "controls": {
+   "negative_passed": false,
+   "planted_passed": true,
+   "ok": true
+  },
+  "gate": {
+   "real": false,
+   "controls_ok": true,
+   "verdict": "FAIL"
+  },
+  "bh_q": 0.5699749670457095,
+  "counts_for_learning": false
+ }
+}

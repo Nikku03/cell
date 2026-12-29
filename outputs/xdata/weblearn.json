@@ -1,0 +1,257 @@
+{
+ "code": "10bbbe8bd2558415",
+ "device": "cuda",
+ "trial": false,
+ "eyes": {
+  "atlas_experiments": 8453,
+  "single_gene_KD_KO_with_all_samples_in_archive": 2515,
+  "shared_control_part_removed": 672,
+  "passed_knockdown_check": 1645,
+  "dropped": {
+   "target_not_measured": 727,
+   "target_not_down": 143,
+   "unreliable": 62
+  },
+  "kept": 1583,
+  "contexts": 809,
+  "cells": 372,
+  "genes": 680,
+  "studies": 536,
+  "by_cell_family": {
+   "other cells": 1024,
+   "HepG2": 235,
+   "K562": 211,
+   "HEK293T": 79,
+   "HCT116": 22,
+   "Jurkat": 9,
+   "RPE1": 2,
+   "H1": 1
+  },
+  "median_ceiling": 0.957
+ },
+ "identify": {
+  "literature_experiments": 1583,
+  "in_our_cell_types": 480,
+  "already_have_gene_and_cell": 339,
+  "new_gene_for_a_cell_we_have": 141,
+  "in_cells_we_do_not_have": 1103,
+  "distinct_other_cells": 350,
+  "gene_in_none_of_our_screens": 44,
+  "agreement": {
+   "n": 301,
+   "literature_vs_our_screen_same_cell": 0.0491,
+   "literature_vs_our_screens_other_cells": 0.0299,
+   "same_minus_other": 0.0193,
+   "sign_p": 0.010490330846881243
+  }
+ },
+ "literature_cells_with_depmap_atlas": 398,
+ "literature_contexts": 809,
+ "reference_without_literature": {
+  "pert": {
+   "ai": 0.5305,
+   "usual": 0.3415
+  },
+  "HCT116": {
+   "ai": 0.4048,
+   "carry": 0.2905,
+   "generic": 0.32,
+   "nearest": 0.2196
+  },
+  "Jurkat": {
+   "ai": 0.5618,
+   "carry": 0.521,
+   "generic": 0.3638,
+   "nearest": 0.3942
+  }
+ },
+ "screens": {
+  "practice switch-offs (HCT116, H1)": {
+   "n": 648,
+   "share": {
+    "ai": 0.511,
+    "no_literature": 0.5305,
+    "learner_with_literature": 0.4261,
+    "usual": 0.3415,
+    "wrong": 0.2287
+   }
+  },
+  "never-seen HCT116": {
+   "n": 533,
+   "share": {
+    "ai": 0.3955,
+    "no_literature": 0.4048,
+    "carry": 0.2905,
+    "carry_with_literature": 0.2888,
+    "generic": 0.32,
+    "nearest": 0.2196,
+    "wrong": 0.3962,
+    "without_own_cell_literature": 0.3983
+   },
+   "own_cell_literature": 22
+  },
+  "never-seen Jurkat": {
+   "n": 1183,
+   "share": {
+    "ai": 0.5616,
+    "no_literature": 0.5618,
+    "carry": 0.521,
+    "carry_with_literature": 0.519,
+    "generic": 0.3638,
+    "nearest": 0.3942,
+    "wrong": 0.5263,
+    "without_own_cell_literature": 0.5521
+   },
+   "own_cell_literature": 9
+  }
+ },
+ "gates": {
+  "L-PERT": {
+   "n": 648,
+   "best_baseline": "no_literature",
+   "share": {
+    "ai": 0.511,
+    "no_literature": 0.5305,
+    "learner_with_literature": 0.4261,
+    "usual": 0.3415,
+    "wrong": 0.2287
+   },
+   "median_gain": -0.003,
+   "sign_p": 0.9372795050422649,
+   "controls": {
+    "wrong": {
+     "median_gain": 0.1843,
+     "sign_p": 3.2812039701498917e-50,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "info-L-CELL-HCT116": {
+   "n": 533,
+   "best_baseline": "no_literature",
+   "share": {
+    "ai": 0.3955,
+    "no_literature": 0.4048,
+    "carry": 0.2905,
+    "carry_with_literature": 0.2888,
+    "generic": 0.32,
+    "nearest": 0.2196,
+    "wrong": 0.3962,
+    "without_own_cell_literature": 0.3983
+   },
+   "median_gain": 0.0054,
+   "sign_p": 0.13003369265587547,
+   "controls": {
+    "wrong": {
+     "median_gain": 0.0042,
+     "sign_p": 5.618739561219248e-07,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "info-L-CELL-Jurkat": {
+   "n": 1183,
+   "best_baseline": "no_literature",
+   "share": {
+    "ai": 0.5616,
+    "no_literature": 0.5618,
+    "carry": 0.521,
+    "carry_with_literature": 0.519,
+    "generic": 0.3638,
+    "nearest": 0.3942,
+    "wrong": 0.5263,
+    "without_own_cell_literature": 0.5521
+   },
+   "median_gain": 0.0078,
+   "sign_p": 9.770440529154506e-05,
+   "controls": {
+    "wrong": {
+     "median_gain": 0.0322,
+     "sign_p": 3.155974976163625e-201,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "L-CELL": {
+   "n": 1716,
+   "best_baseline": "no_literature",
+   "share": {
+    "ai": 0.524,
+    "no_literature": 0.5132,
+    "carry": 0.4802,
+    "carry_with_literature": 0.4745,
+    "generic": 0.3549,
+    "nearest": 0.3593,
+    "wrong": 0.4913,
+    "without_own_cell_literature": 0.5081
+   },
+   "median_gain": 0.0075,
+   "sign_p": 9.05191345643743e-05,
+   "controls": {
+    "wrong": {
+     "median_gain": 0.0211,
+     "sign_p": 1.5110077835904812e-161,
+     "pass": true
+    }
+   },
+   "verdict": "FAIL"
+  },
+  "info-own-cell-literature": {
+   "n": 1716,
+   "best_baseline": "without_own_cell_literature",
+   "share": {
+    "ai": 0.524,
+    "no_literature": 0.5132,
+    "carry": 0.4802,
+    "carry_with_literature": 0.4745,
+    "generic": 0.3549,
+    "nearest": 0.3593,
+    "wrong": 0.4913,
+    "without_own_cell_literature": 0.5081
+   },
+   "median_gain": 0.0145,
+   "sign_p": 5.500803635304046e-16,
+   "controls": {},
+   "verdict": "FAIL"
+  }
+ },
+ "fit": {
+  "MAIN": {
+   "best_val": 0.6408,
+   "steps": 4500
+  },
+  "NEW-HCT116": {
+   "best_val": 0.6705,
+   "steps": 4500
+  },
+  "NEW-Jurkat": {
+   "best_val": 0.6349,
+   "steps": 4000
+  }
+ },
+ "held_out_literature": {
+  "n": 191,
+  "ai": 0.0824,
+  "usual": 0.0747,
+  "same_switch_off_elsewhere": 0.0747
+ },
+ "seconds": 5665,
+ "report": [
+  "THE EYES: IDENTIFY WHAT WE HAVE, LEARN WHAT WE DON'T (practice data; share of a repeat; the gates ask for +0.05)",
+  "FOUND: 8453 published human switch-off experiments; 2515 single-gene knockdowns / knockouts with full data in the archive",
+  "CHECKED: kept 1583 (dropped: gene not among our read-outs 727, switched-off gene did not go down 143, unreliable 62); 680 genes, 372 cell lines / tissues, 536 studies; shared control part removed in 672",
+  "  by cell: other cells 1024, HepG2 235, K562 211, HEK293T 79, HCT116 22, Jurkat 9, RPE1 2, H1 1",
+  "IDENTIFIED: 339 we already have (same gene, same cell type); 141 are a new gene for a cell type we have; 1103 are in 350 cells we do not have; 44 are genes in none of our screens",
+  "  does the literature agree with our screens (301 overlaps)? same cell type r 0.0491, other cell types r 0.0299 (difference 0.0193, p 0.010490330846881243)",
+  "Held-out literature experiments (191; plain r): AI 0.0824, usual 0.0747, same switch-off elsewhere 0.0747",
+  "practice switch-offs (HCT116, H1) (648): ai 0.511, no_literature 0.5305, learner_with_literature 0.4261, usual 0.3415, wrong 0.2287",
+  "never-seen HCT116 (533): ai 0.3955, no_literature 0.4048, carry 0.2905, carry_with_literature 0.2888, generic 0.32, nearest 0.2196, wrong 0.3962, without_own_cell_literature 0.3983",
+  "never-seen Jurkat (1183): ai 0.5616, no_literature 0.5618, carry 0.521, carry_with_literature 0.519, generic 0.3638, nearest 0.3942, wrong 0.5263, without_own_cell_literature 0.5521",
+  "L-PERT: FAIL -- AI + literature 0.511, best other (no_literature) 0.5305, paired gain -0.003 (p 0.9372795050422649); controls {\"wrong\": [0.1843, 3.2812039701498917e-50]}",
+  "L-CELL: FAIL -- AI + literature 0.524, best other (no_literature) 0.5132, paired gain 0.0075 (p 9.05191345643743e-05); controls {\"wrong\": [0.0211, 1.5110077835904812e-161]}",
+  "what the literature about the cell's own kind adds: paired gain 0.0145 (p 5.500803635304046e-16)"
+ ]
+}
